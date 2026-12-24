@@ -3,7 +3,7 @@
 | Komposition | Inhalt |
 |---|---|
 | `Reel` | Anpassbare Vorlage mit Szenen, Voiceover und Untertiteln |
-| `Juwelenraub` | True-Crime-Video mit Silhouetten |
+| `` |  |
 | `Manni` | 3D-Comedy im Retro-Look |
 | `BlackRed` | „Toxische Liebe“ im Stil black-red |
 
