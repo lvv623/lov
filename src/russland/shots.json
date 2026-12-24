@@ -1,0 +1,1009 @@
+[
+{
+"scene": 0,
+"on": 0,
+"kind": "card",
+"title": "RUSSLAND",
+"lines": "rings"
+},
+{
+"scene": 0,
+"on": 2,
+"kind": "map",
+"title": "DAS GRÖSSTE\nLAND DER ERDE"
+},
+{
+"scene": 0,
+"on": 6,
+"kind": "BearRun",
+"title": "WILDNIS",
+"cam": [
+3.4,
+1.5,
+4.4,
+0,
+0.85,
+0.2
+],
+"to": [
+2.6,
+1.1,
+4.6,
+0,
+0.9,
+0.4
+]
+},
+{
+"scene": 0,
+"on": 12,
+"kind": "TigerWalk",
+"title": "KAUM ZU\nGLAUBEN",
+"cam": [
+1.5,
+1.2,
+4.3,
+0,
+0.95,
+0.8
+],
+"to": [
+1.1,
+1.1,
+3.7,
+0,
+0.95,
+0.9
+]
+},
+{
+"scene": 1,
+"on": 0,
+"kind": "card",
+"title": "17 MIO.\nKM²",
+"lines": "diag",
+"count": [
+17,
+" MIO.\nKM²"
+]
+},
+{
+"scene": 1,
+"on": 3,
+"kind": "clocks",
+"title": "11 ZEITZONEN"
+},
+{
+"scene": 1,
+"on": 5,
+"kind": "daynight",
+"title": "IM WESTEN:\nMORGEN"
+},
+{
+"scene": 1,
+"on": 14,
+"kind": "daynight",
+"title": "IM OSTEN:\nABEND"
+},
+{
+"scene": 2,
+"on": 0,
+"kind": "People",
+"title": "ÜBER 140 MIO.\nMENSCHEN",
+"cam": [
+3,
+3.4,
+8.6,
+0,
+0.9,
+-0.6
+],
+"to": [
+1.8,
+2.8,
+7.4,
+0,
+0.9,
+-0.6
+]
+},
+{
+"scene": 2,
+"on": 6,
+"kind": "card",
+"title": "ÜBER 100\nVÖLKER",
+"lines": "stripes"
+},
+{
+"scene": 2,
+"on": 11,
+"kind": "map",
+"title": "DIE MEISTEN\nIM WESTEN",
+"pin": "Moskau",
+"z": 3
+},
+{
+"scene": 2,
+"on": 17,
+"kind": "Moscow",
+"title": "MOSKAU",
+"cam": [
+1.5,
+1.6,
+12.5,
+0,
+3.6,
+-4
+],
+"to": [
+0,
+1.6,
+10.5,
+0,
+3.8,
+-4
+]
+},
+{
+"scene": 3,
+"on": 0,
+"kind": "Flag",
+"title": "DIE FLAGGE"
+},
+{
+"scene": 3,
+"on": 6,
+"kind": "arms",
+"title": "DER DOPPELADLER"
+},
+{
+"scene": 3,
+"on": 11,
+"kind": "portrait",
+"title": "WLADIMIR PUTIN"
+},
+{
+"scene": 4,
+"on": 0,
+"kind": "card",
+"title": "DER CHEF\nIM WALD",
+"lines": "rings"
+},
+{
+"scene": 4,
+"on": 5,
+"kind": "BearWalk",
+"title": "DER BRAUNBÄR",
+"cam": [
+1.6,
+1.2,
+4.3,
+0,
+1,
+0.9
+],
+"to": [
+3.6,
+1.4,
+4.4,
+-0.1,
+0.9,
+0.3
+]
+},
+{
+"scene": 4,
+"on": 9,
+"kind": "card",
+"title": "100.000+",
+"lines": "diag",
+"count": [
+100000,
+"+"
+]
+},
+{
+"scene": 4,
+"on": 12,
+"kind": "BearRun",
+"title": "QUER DURCH\nRUSSLAND",
+"cam": [
+6.6,
+1.4,
+2.2,
+0,
+0.85,
+0.1
+],
+"to": [
+5.4,
+1.0,
+3.8,
+0,
+0.85,
+0.2
+]
+},
+{
+"scene": 4,
+"on": 17,
+"kind": "BearRun",
+"title": "DIE MEISTEN\nDER WELT",
+"cam": [
+0.5,
+0.7,
+5.4,
+0,
+0.95,
+0
+],
+"to": [
+0.3,
+0.6,
+4.2,
+0,
+0.95,
+0
+]
+},
+{
+"scene": 5,
+"on": 0,
+"kind": "map",
+"title": "KAMTSCHATKA",
+"pin": "Kamtschatka",
+"z": 4
+},
+{
+"scene": 5,
+"on": 4,
+"kind": "Volcano",
+"title": "RUND 30 AKTIVE\nVULKANE",
+"cam": [
+8.6,
+1.7,
+4.4,
+-3,
+2.2,
+-0.7
+],
+"to": [
+7.4,
+1.4,
+3.6,
+-3,
+2.3,
+-0.7
+]
+},
+{
+"scene": 5,
+"on": 11,
+"kind": "card",
+"title": "1,7 MIO.\nLACHSE",
+"lines": "stripes"
+},
+{
+"scene": 5,
+"on": 19,
+"kind": "River",
+"title": "AB IN DEN\nKURILENSEE",
+"cam": [
+4.1,
+1.8,
+5.2,
+-0.2,
+0.9,
+0.2
+],
+"to": [
+3.4,
+1.6,
+4.8,
+-0.2,
+0.9,
+0.3
+]
+},
+{
+"scene": 5,
+"on": 23,
+"kind": "River",
+"title": "FESTMAHL!",
+"cam": [
+2.2,
+1.4,
+4.6,
+-0.1,
+1,
+0.3
+],
+"to": [
+1.8,
+1.2,
+3.9,
+-0.1,
+1,
+0.4
+]
+},
+{
+"scene": 6,
+"on": 0,
+"kind": "map",
+"title": "GANZ IM OSTEN",
+"pin": "Amur",
+"z": 4
+},
+{
+"scene": 6,
+"on": 3,
+"kind": "TigerWalk",
+"title": "DER AMURTIGER",
+"cam": [
+4.8,
+1.2,
+3.9,
+0,
+0.7,
+0.1
+],
+"to": [
+3.7,
+1.0,
+4.5,
+0,
+0.75,
+0.3
+]
+},
+{
+"scene": 6,
+"on": 9,
+"kind": "TigerWalk",
+"title": "RIESENKATZE",
+"cam": [
+2.6,
+1.1,
+4.1,
+0,
+0.95,
+0.8
+],
+"to": [
+1.8,
+1,
+3.8,
+0,
+0.95,
+0.9
+]
+},
+{
+"scene": 6,
+"on": 15,
+"kind": "card",
+"title": "NUR NOCH\nRUND 750",
+"lines": "rings"
+},
+{
+"scene": 6,
+"on": 19,
+"kind": "TigerWalk",
+"title": "IN FREIHEIT",
+"cam": [
+0.5,
+0.7,
+4.6,
+0,
+0.85,
+0.3
+],
+"to": [
+0.3,
+0.6,
+3.6,
+0,
+0.85,
+0.4
+]
+},
+{
+"scene": 7,
+"on": 0,
+"kind": "green",
+"title": "NOCH\nSELTENER!",
+"lines": "stripes"
+},
+{
+"scene": 7,
+"on": 5,
+"kind": "LeopardWalk",
+"title": "AMURLEOPARD",
+"cam": [
+4.4,
+1.3,
+4.1,
+0,
+0.75,
+0.1
+],
+"to": [
+3.4,
+1.1,
+4.2,
+0,
+0.8,
+0.3
+]
+},
+{
+"scene": 7,
+"on": 9,
+"kind": "dots",
+"title": "NUR ETWA 130"
+},
+{
+"scene": 7,
+"on": 13,
+"kind": "LeopardWalk",
+"title": "WELTWEIT",
+"cam": [
+1.5,
+1.1,
+4.0,
+0,
+0.95,
+0.8
+],
+"to": [
+1.2,
+1,
+3.5,
+0,
+0.95,
+0.9
+]
+},
+{
+"scene": 8,
+"on": 0,
+"kind": "map",
+"title": "SIBIRIEN",
+"pin": "Oimjakon",
+"z": 2.4
+},
+{
+"scene": 8,
+"on": 2,
+"kind": "Village",
+"title": "OIMJAKON",
+"cam": [
+4.6,
+1.9,
+5.4,
+-1,
+1.2,
+-0.2
+],
+"to": [
+3.9,
+1.7,
+4.7,
+-1,
+1.2,
+-0.2
+]
+},
+{
+"scene": 8,
+"on": 5,
+"kind": "thermo",
+"title": "FAST −68 °C"
+},
+{
+"scene": 8,
+"on": 10,
+"kind": "Car",
+"title": "MOTOR LÄUFT\nTAG UND NACHT",
+"cam": [
+6.4,
+2.0,
+6.6,
+-0.1,
+0.9,
+0
+],
+"to": [
+6.6,
+1.6,
+-5.2,
+-0.1,
+0.9,
+-0.6
+]
+},
+{
+"scene": 9,
+"on": 0,
+"kind": "Wolves",
+"title": "DER WOLF",
+"cam": [
+4.3,
+1.5,
+6.4,
+0,
+0.7,
+0
+],
+"to": [
+3.0,
+1.0,
+6.0,
+0,
+0.7,
+0.3
+]
+},
+{
+"scene": 9,
+"on": 5,
+"kind": "Wolves",
+"title": "JAGT IM RUDEL",
+"cam": [
+0.9,
+0.6,
+6.2,
+0,
+0.7,
+0
+],
+"to": [
+0.5,
+0.5,
+4.9,
+0,
+0.7,
+0
+]
+},
+{
+"scene": 10,
+"on": 0,
+"kind": "card",
+"title": "UND DER\nHUSKY?",
+"lines": "diag"
+},
+{
+"scene": 10,
+"on": 3,
+"kind": "HuskyWalk",
+"title": "VOM VOLK DER\nTSCHUKTSCHEN",
+"cam": [
+2.6,
+1.0,
+3.7,
+0,
+0.75,
+0.1
+],
+"to": [
+1.6,
+0.95,
+3.4,
+0,
+0.8,
+0.3
+]
+},
+{
+"scene": 10,
+"on": 10,
+"kind": "map",
+"title": "GANZ IM\nNORDOSTEN",
+"pin": "Tschukotka",
+"z": 3
+},
+{
+"scene": 10,
+"on": 14,
+"kind": "Sled",
+"title": "SCHLITTENHUND",
+"cam": [
+7,
+2,
+7.4,
+0,
+0.7,
+0.6
+],
+"to": [
+8.6,
+2.0,
+4.2,
+0,
+0.8,
+0.2
+]
+},
+{
+"scene": 11,
+"on": 0,
+"kind": "map",
+"title": "HOHER NORDEN",
+"pin": "Jamal",
+"z": 3
+},
+{
+"scene": 11,
+"on": 5,
+"kind": "Reindeer",
+"title": "DIE NENZEN",
+"cam": [
+4.2,
+1.7,
+6.2,
+-0.7,
+1,
+0
+],
+"to": [
+3.2,
+1.4,
+6.0,
+-0.7,
+1,
+0.1
+]
+},
+{
+"scene": 11,
+"on": 13,
+"kind": "card",
+"title": "HUNDERTE\nKILOMETER",
+"lines": "stripes"
+},
+{
+"scene": 11,
+"on": 17,
+"kind": "Camp",
+"title": "ZUHAUSE ZUM\nMITNEHMEN",
+"cam": [
+5.2,
+2,
+7.2,
+-0.8,
+1.4,
+0.3
+],
+"to": [
+4.3,
+1.7,
+6.6,
+-0.8,
+1.4,
+0.3
+]
+},
+{
+"scene": 12,
+"on": 0,
+"kind": "map",
+"title": "BAIKALSEE",
+"pin": "Baikalsee",
+"z": 6
+},
+{
+"scene": 12,
+"on": 2,
+"kind": "depth",
+"title": "ÜBER 1600 M TIEF"
+},
+{
+"scene": 12,
+"on": 11,
+"kind": "Under",
+"title": "DIE\nBAIKALROBBE",
+"cam": [
+3.8,
+1.7,
+4.0,
+-0.1,
+1.4,
+0
+],
+"to": [
+3.1,
+1.5,
+4.3,
+0,
+1.35,
+0.1
+]
+},
+{
+"scene": 12,
+"on": 16,
+"kind": "card",
+"title": "DIE EINZIGE\nIHRER ART",
+"lines": "rings"
+},
+{
+"scene": 12,
+"on": 18,
+"kind": "Under",
+"title": "NUR IM\nSÜSSWASSER",
+"cam": [
+1.8,
+1.6,
+4.5,
+0,
+1.4,
+0.4
+],
+"to": [
+1.3,
+1.5,
+3.8,
+0,
+1.4,
+0.5
+]
+},
+{
+"scene": 13,
+"on": 0,
+"kind": "map",
+"title": "WRANGELINSEL",
+"pin": "Wrangelinsel",
+"z": 4
+},
+{
+"scene": 13,
+"on": 3,
+"kind": "Polar",
+"title": "BABY-EISBÄREN",
+"cam": [
+4.9,
+1.4,
+4.6,
+0.1,
+0.6,
+0.1
+],
+"to": [
+4.0,
+1.2,
+4.7,
+0.1,
+0.6,
+0.2
+]
+},
+{
+"scene": 13,
+"on": 9,
+"kind": "card",
+"title": "UND GENAU\nHIER …",
+"lines": "diag"
+},
+{
+"scene": 13,
+"on": 12,
+"kind": "Mammoths",
+"title": "DIE LETZTEN\nMAMMUTS",
+"cam": [
+5.6,
+1.4,
+7.0,
+-0.3,
+1.35,
+0.3
+],
+"to": [
+4.4,
+1.0,
+6.6,
+-0.2,
+1.35,
+0.4
+]
+},
+{
+"scene": 13,
+"on": 16,
+"kind": "card",
+"title": "VOR 4000\nJAHREN",
+"lines": "rings"
+},
+{
+"scene": 13,
+"on": 20,
+"kind": "Pyramids",
+"title": "PYRAMIDEN\nSTANDEN SCHON",
+"cam": [
+7.4,
+1.4,
+5.0,
+-2,
+1.9,
+0
+],
+"to": [
+6.6,
+1.2,
+4.4,
+-2,
+1.9,
+0
+]
+},
+{
+"scene": 14,
+"on": 0,
+"kind": "Moscow",
+"title": "MITTEN IN\nMOSKAU",
+"cam": [
+-4,
+1.4,
+11.5,
+0,
+3.6,
+-4
+],
+"to": [
+-2.6,
+1.4,
+10,
+0,
+3.8,
+-4
+]
+},
+{
+"scene": 14,
+"on": 4,
+"kind": "Metro",
+"title": "HUNDE FAHREN\nU-BAHN",
+"cam": [
+2.6,
+1.5,
+3.6,
+-0.5,
+1.05,
+-0.1
+],
+"to": [
+1.6,
+1.25,
+3.0,
+-0.4,
+1.0,
+-0.1
+]
+},
+{
+"scene": 14,
+"on": 10,
+"kind": "green",
+"title": "KEIN WITZ!",
+"lines": "rings"
+},
+{
+"scene": 15,
+"on": 0,
+"kind": "BearWalk",
+"title": "BÄR",
+"cam": [
+1.2,
+1.2,
+3.6,
+0,
+1.05,
+1
+],
+"to": [
+1,
+1.15,
+3.3,
+0,
+1.05,
+1
+]
+},
+{
+"scene": 15,
+"on": 1,
+"kind": "TigerWalk",
+"title": "TIGER",
+"cam": [
+1.4,
+1.15,
+4.0,
+0,
+0.95,
+0.9
+],
+"to": [
+1.2,
+1,
+3.7,
+0,
+0.95,
+0.9
+]
+},
+{
+"scene": 15,
+"on": 2,
+"kind": "Under",
+"title": "ROBBE",
+"cam": [
+1.6,
+1.6,
+3.2,
+0,
+1.45,
+0.6
+],
+"to": [
+1.3,
+1.5,
+2.9,
+0,
+1.45,
+0.6
+]
+},
+{
+"scene": 15,
+"on": 3,
+"kind": "Mammoths",
+"title": "MAMMUT",
+"cam": [
+2.6,
+1.5,
+6.0,
+0,
+1.4,
+0.7
+],
+"to": [
+2.2,
+1.4,
+5.5,
+0,
+1.4,
+0.7
+]
+},
+{
+"scene": 15,
+"on": 5,
+"kind": "Parade",
+"title": "WELCHES TIER?",
+"cam": [
+5.6,
+2.2,
+11.5,
+-1.5,
+1.15,
+0
+],
+"to": [
+4.4,
+1.8,
+10.8,
+-1.5,
+1.15,
+0
+]
+},
+{
+"scene": 15,
+"on": 12,
+"kind": "end",
+"title": "SCHREIB'S\nJETZT!",
+"lines": "rings"
+}
+]
