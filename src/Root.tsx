@@ -1,0 +1,93 @@
+import { type CalculateMetadataFunction, Composition } from "remotion";
+import { Heist, HEIST_FRAMES } from "./heist/Heist";
+import { Manni, MANNI_FRAMES } from "./manni/Manni";
+import { BlackRed } from "./blackred/BlackRed";
+import { TOTAL } from "./blackred/timing";
+import { FPS, HEIGHT, WIDTH } from "./layout";
+import { Reel } from "./Reel";
+import { type ReelProps, reelSchema, sceneFrames } from "./schema";
+
+// Die Videolänge ergibt sich aus der Summe der Szenen.
+const calculateMetadata: CalculateMetadataFunction<ReelProps> = ({
+  props,
+}) => ({
+  durationInFrames: props.scenes.reduce((sum, s) => sum + sceneFrames(s), 0),
+});
+
+export const RemotionRoot: React.FC = () => {
+  return (
+    <>
+      <Composition
+        id="Reel"
+        component={Reel}
+        schema={reelSchema}
+        calculateMetadata={calculateMetadata}
+        width={WIDTH}
+        height={HEIGHT}
+        fps={FPS}
+        durationInFrames={300}
+        defaultProps={{
+          accentColor: "#ffd84d",
+          backgroundColor: "#14213d",
+          textColor: "#ffffff",
+          handle: "@deinname",
+          scenes: [
+            {
+              kicker: "",
+              text: "Hier steht dein *Hook*",
+              media: "",
+              durationInSeconds: 2.5,
+            },
+            {
+              kicker: "Punkt 1",
+              text: "Eine Aussage *pro Szene*",
+              media: "",
+              durationInSeconds: 3,
+            },
+            {
+              kicker: "Punkt 2",
+              text: "Bild oder Video als *Hintergrund*",
+              media: "",
+              durationInSeconds: 3,
+            },
+            {
+              kicker: "",
+              text: "Zum Schluss dein *Aufruf*",
+              media: "",
+              durationInSeconds: 2.5,
+            },
+          ],
+          voiceover: "",
+          music: "",
+          musicVolume: 0.15,
+          captions: "",
+          showSafeZone: false,
+        }}
+      />
+      <Composition
+        id="Juwelenraub"
+        component={Heist}
+        width={WIDTH}
+        height={HEIGHT}
+        fps={FPS}
+        durationInFrames={HEIST_FRAMES}
+      />
+      <Composition
+        id="Manni"
+        component={Manni}
+        width={WIDTH}
+        height={HEIGHT}
+        fps={FPS}
+        durationInFrames={MANNI_FRAMES}
+      />
+      <Composition
+        id="BlackRed"
+        component={BlackRed}
+        width={WIDTH}
+        height={HEIGHT}
+        fps={FPS}
+        durationInFrames={TOTAL}
+      />
+    </>
+  );
+};

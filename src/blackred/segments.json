@@ -1,0 +1,732 @@
+[
+  {
+    "text": "Warum lässt du jemanden nicht los, der dich verletzt?",
+    "words": [
+      {
+        "text": "Warum",
+        "start": 0,
+        "end": 0.32
+      },
+      {
+        "text": "lässt",
+        "start": 0.36,
+        "end": 0.56
+      },
+      {
+        "text": "du",
+        "start": 0.613,
+        "end": 0.72
+      },
+      {
+        "text": "jemanden",
+        "start": 0.766,
+        "end": 1.12
+      },
+      {
+        "text": "nicht",
+        "start": 1.16,
+        "end": 1.36
+      },
+      {
+        "text": "los,",
+        "start": 1.46,
+        "end": 1.92
+      },
+      {
+        "text": "der",
+        "start": 1.94,
+        "end": 2
+      },
+      {
+        "text": "dich",
+        "start": 2.048,
+        "end": 2.24
+      },
+      {
+        "text": "verletzt?",
+        "start": 2.28,
+        "end": 2.88
+      }
+    ]
+  },
+  {
+    "text": "Eins. Mal Nähe, mal Kälte. Genau dieses Unvorhersehbare lässt dich weiter hoffen.",
+    "words": [
+      {
+        "text": "Eins.",
+        "start": 0,
+        "end": 0.72
+      },
+      {
+        "text": "Mal",
+        "start": 0.8,
+        "end": 1.04
+      },
+      {
+        "text": "Nähe,",
+        "start": 1.093,
+        "end": 1.84
+      },
+      {
+        "text": "mal",
+        "start": 1.88,
+        "end": 2
+      },
+      {
+        "text": "Kälte.",
+        "start": 2.08,
+        "end": 2.56
+      },
+      {
+        "text": "Genau",
+        "start": 2.78,
+        "end": 3.6
+      },
+      {
+        "text": "dieses",
+        "start": 3.657,
+        "end": 4
+      },
+      {
+        "text": "Unvorhersehbare",
+        "start": 4.133,
+        "end": 5.2
+      },
+      {
+        "text": "lässt",
+        "start": 5.227,
+        "end": 5.36
+      },
+      {
+        "text": "dich",
+        "start": 5.408,
+        "end": 5.6
+      },
+      {
+        "text": "weiter",
+        "start": 5.634,
+        "end": 5.84
+      },
+      {
+        "text": "hoffen.",
+        "start": 5.88,
+        "end": 6.32
+      }
+    ]
+  },
+  {
+    "text": "Zwei. Zurückweisung kann ähnliche Hirnregionen aktivieren wie körperlicher Schmerz.",
+    "words": [
+      {
+        "text": "Zwei.",
+        "start": 0,
+        "end": 0.96
+      },
+      {
+        "text": "Zurückweisung",
+        "start": 1.02,
+        "end": 1.84
+      },
+      {
+        "text": "kann",
+        "start": 1.936,
+        "end": 2.32
+      },
+      {
+        "text": "ähnliche",
+        "start": 2.4,
+        "end": 2.8
+      },
+      {
+        "text": "Hirnregionen",
+        "start": 2.86,
+        "end": 3.6
+      },
+      {
+        "text": "aktivieren",
+        "start": 3.653,
+        "end": 4.16
+      },
+      {
+        "text": "wie",
+        "start": 4.24,
+        "end": 4.48
+      },
+      {
+        "text": "körperlicher",
+        "start": 4.56,
+        "end": 5.12
+      },
+      {
+        "text": "Schmerz.",
+        "start": 5.18,
+        "end": 5.84
+      }
+    ]
+  },
+  {
+    "text": "Drei. Erst die Verletzung, dann die Versöhnung. Dieser Kreislauf kann euch aneinander ketten.",
+    "words": [
+      {
+        "text": "Drei.",
+        "start": 0,
+        "end": 0.4
+      },
+      {
+        "text": "Erst",
+        "start": 0.64,
+        "end": 1.2
+      },
+      {
+        "text": "die",
+        "start": 1.22,
+        "end": 1.28
+      },
+      {
+        "text": "Verletzung,",
+        "start": 1.34,
+        "end": 2.32
+      },
+      {
+        "text": "dann",
+        "start": 2.368,
+        "end": 2.56
+      },
+      {
+        "text": "die",
+        "start": 2.58,
+        "end": 2.64
+      },
+      {
+        "text": "Versöhnung.",
+        "start": 2.704,
+        "end": 3.36
+      },
+      {
+        "text": "Dieser",
+        "start": 3.488,
+        "end": 4.16
+      },
+      {
+        "text": "Kreislauf",
+        "start": 4.2,
+        "end": 4.64
+      },
+      {
+        "text": "kann",
+        "start": 4.688,
+        "end": 4.88
+      },
+      {
+        "text": "euch",
+        "start": 4.912,
+        "end": 5.04
+      },
+      {
+        "text": "aneinander",
+        "start": 5.12,
+        "end": 5.6
+      },
+      {
+        "text": "ketten.",
+        "start": 5.68,
+        "end": 6.16
+      }
+    ]
+  },
+  {
+    "text": "Vier. Dopamin. Schon das Warten auf Zuneigung kann dein Belohnungssystem aktivieren.",
+    "words": [
+      {
+        "text": "Vier.",
+        "start": 0,
+        "end": 0.64
+      },
+      {
+        "text": "Dopamin.",
+        "start": 0.72,
+        "end": 1.44
+      },
+      {
+        "text": "Schon",
+        "start": 1.64,
+        "end": 2.32
+      },
+      {
+        "text": "das",
+        "start": 2.38,
+        "end": 2.56
+      },
+      {
+        "text": "Warten",
+        "start": 2.64,
+        "end": 3.04
+      },
+      {
+        "text": "auf",
+        "start": 3.1,
+        "end": 3.28
+      },
+      {
+        "text": "Zuneigung",
+        "start": 3.32,
+        "end": 3.92
+      },
+      {
+        "text": "kann",
+        "start": 4,
+        "end": 4.32
+      },
+      {
+        "text": "dein",
+        "start": 4.352,
+        "end": 4.48
+      },
+      {
+        "text": "Belohnungssystem",
+        "start": 4.54,
+        "end": 5.52
+      },
+      {
+        "text": "aktivieren.",
+        "start": 5.587,
+        "end": 6.8
+      }
+    ]
+  },
+  {
+    "text": "Fünf. Love Bombing. Zu viel. Zu früh. Zu perfekt. Das kann Manipulation sein.",
+    "words": [
+      {
+        "text": "Fünf.",
+        "start": 0,
+        "end": 0.48
+      },
+      {
+        "text": "Love",
+        "start": 0.592,
+        "end": 1.04
+      },
+      {
+        "text": "Bombing.",
+        "start": 1.104,
+        "end": 1.6
+      },
+      {
+        "text": "Zu",
+        "start": 1.813,
+        "end": 2.24
+      },
+      {
+        "text": "viel.",
+        "start": 2.336,
+        "end": 2.88
+      },
+      {
+        "text": "Zu",
+        "start": 3.013,
+        "end": 3.28
+      },
+      {
+        "text": "früh.",
+        "start": 3.36,
+        "end": 4
+      },
+      {
+        "text": "Zu",
+        "start": 4.08,
+        "end": 4.24
+      },
+      {
+        "text": "perfekt.",
+        "start": 4.32,
+        "end": 4.96
+      },
+      {
+        "text": "Das",
+        "start": 5.08,
+        "end": 5.44
+      },
+      {
+        "text": "kann",
+        "start": 5.504,
+        "end": 5.76
+      },
+      {
+        "text": "Manipulation",
+        "start": 5.813,
+        "end": 6.64
+      },
+      {
+        "text": "sein.",
+        "start": 6.704,
+        "end": 7.04
+      }
+    ]
+  },
+  {
+    "text": "Sechs. Gaslighting. Bis du deiner eigenen Wahrnehmung nicht mehr traust.",
+    "words": [
+      {
+        "text": "Sechs.",
+        "start": 0,
+        "end": 0.8
+      },
+      {
+        "text": "Gaslighting.",
+        "start": 0.9,
+        "end": 1.68
+      },
+      {
+        "text": "Bis",
+        "start": 1.88,
+        "end": 2.48
+      },
+      {
+        "text": "du",
+        "start": 2.533,
+        "end": 2.64
+      },
+      {
+        "text": "deiner",
+        "start": 2.693,
+        "end": 3.04
+      },
+      {
+        "text": "eigenen",
+        "start": 3.09,
+        "end": 3.44
+      },
+      {
+        "text": "Wahrnehmung",
+        "start": 3.48,
+        "end": 4
+      },
+      {
+        "text": "nicht",
+        "start": 4.053,
+        "end": 4.32
+      },
+      {
+        "text": "mehr",
+        "start": 4.352,
+        "end": 4.48
+      },
+      {
+        "text": "traust.",
+        "start": 4.54,
+        "end": 5.12
+      }
+    ]
+  },
+  {
+    "text": "Sieben. Verlustangst. Um jemanden zu halten, gibst du deine Grenzen auf.",
+    "words": [
+      {
+        "text": "Sieben.",
+        "start": 0,
+        "end": 0.72
+      },
+      {
+        "text": "Verlustangst.",
+        "start": 0.76,
+        "end": 2
+      },
+      {
+        "text": "Um",
+        "start": 2.133,
+        "end": 2.4
+      },
+      {
+        "text": "jemanden",
+        "start": 2.446,
+        "end": 2.88
+      },
+      {
+        "text": "zu",
+        "start": 2.933,
+        "end": 3.04
+      },
+      {
+        "text": "halten,",
+        "start": 3.097,
+        "end": 3.92
+      },
+      {
+        "text": "gibst",
+        "start": 3.94,
+        "end": 4.08
+      },
+      {
+        "text": "du",
+        "start": 4.133,
+        "end": 4.24
+      },
+      {
+        "text": "deine",
+        "start": 4.28,
+        "end": 4.48
+      },
+      {
+        "text": "Grenzen",
+        "start": 4.528,
+        "end": 4.88
+      },
+      {
+        "text": "auf.",
+        "start": 4.98,
+        "end": 5.36
+      }
+    ]
+  },
+  {
+    "text": "Acht. Dauerstress. Dein Schlaf leidet. Deine Konzentration. Dein Körper.",
+    "words": [
+      {
+        "text": "Acht.",
+        "start": 0,
+        "end": 0.4
+      },
+      {
+        "text": "Dauerstress.",
+        "start": 0.72,
+        "end": 2
+      },
+      {
+        "text": "Dein",
+        "start": 2.107,
+        "end": 2.4
+      },
+      {
+        "text": "Schlaf",
+        "start": 2.448,
+        "end": 2.88
+      },
+      {
+        "text": "leidet.",
+        "start": 2.933,
+        "end": 3.84
+      },
+      {
+        "text": "Deine",
+        "start": 3.867,
+        "end": 4.08
+      },
+      {
+        "text": "Konzentration.",
+        "start": 4.16,
+        "end": 5.2
+      },
+      {
+        "text": "Dein",
+        "start": 5.413,
+        "end": 5.92
+      },
+      {
+        "text": "Körper.",
+        "start": 6,
+        "end": 7.04
+      }
+    ]
+  },
+  {
+    "text": "Neun. Kognitive Dissonanz. Du entschuldigst, was dich verletzt, um das schöne Bild zu retten.",
+    "words": [
+      {
+        "text": "Neun.",
+        "start": 0,
+        "end": 0.8
+      },
+      {
+        "text": "Kognitive",
+        "start": 0.84,
+        "end": 1.44
+      },
+      {
+        "text": "Dissonanz.",
+        "start": 1.5,
+        "end": 2.56
+      },
+      {
+        "text": "Du",
+        "start": 2.667,
+        "end": 2.88
+      },
+      {
+        "text": "entschuldigst,",
+        "start": 2.96,
+        "end": 3.92
+      },
+      {
+        "text": "was",
+        "start": 3.96,
+        "end": 4.08
+      },
+      {
+        "text": "dich",
+        "start": 4.112,
+        "end": 4.24
+      },
+      {
+        "text": "verletzt,",
+        "start": 4.3,
+        "end": 5.2
+      },
+      {
+        "text": "um",
+        "start": 5.253,
+        "end": 5.36
+      },
+      {
+        "text": "das",
+        "start": 5.4,
+        "end": 5.52
+      },
+      {
+        "text": "schöne",
+        "start": 5.566,
+        "end": 5.84
+      },
+      {
+        "text": "Bild",
+        "start": 5.888,
+        "end": 6.08
+      },
+      {
+        "text": "zu",
+        "start": 6.107,
+        "end": 6.16
+      },
+      {
+        "text": "retten.",
+        "start": 6.22,
+        "end": 6.72
+      }
+    ]
+  },
+  {
+    "text": "Zehn. Emotionale Abhängigkeit. Dein Glück hängt am Verhalten eines anderen.",
+    "words": [
+      {
+        "text": "Zehn.",
+        "start": 0,
+        "end": 0.4
+      },
+      {
+        "text": "Emotionale",
+        "start": 0.613,
+        "end": 1.68
+      },
+      {
+        "text": "Abhängigkeit.",
+        "start": 1.76,
+        "end": 2.64
+      },
+      {
+        "text": "Dein",
+        "start": 2.827,
+        "end": 3.28
+      },
+      {
+        "text": "Glück",
+        "start": 3.333,
+        "end": 3.6
+      },
+      {
+        "text": "hängt",
+        "start": 3.64,
+        "end": 3.96
+      },
+      {
+        "text": "am",
+        "start": 4,
+        "end": 4.08
+      },
+      {
+        "text": "Verhalten",
+        "start": 4.12,
+        "end": 4.56
+      },
+      {
+        "text": "eines",
+        "start": 4.613,
+        "end": 4.88
+      },
+      {
+        "text": "anderen.",
+        "start": 4.95,
+        "end": 5.52
+      }
+    ]
+  },
+  {
+    "text": "Das ist keine Schwäche. Das ist Psychologie. Und du kannst dich daraus lösen.",
+    "words": [
+      {
+        "text": "Das",
+        "start": 0,
+        "end": 0.16
+      },
+      {
+        "text": "ist",
+        "start": 0.2,
+        "end": 0.32
+      },
+      {
+        "text": "keine",
+        "start": 0.387,
+        "end": 0.72
+      },
+      {
+        "text": "Schwäche.",
+        "start": 0.768,
+        "end": 1.64
+      },
+      {
+        "text": "Das",
+        "start": 1.73,
+        "end": 2
+      },
+      {
+        "text": "ist",
+        "start": 2.06,
+        "end": 2.24
+      },
+      {
+        "text": "Psychologie.",
+        "start": 2.307,
+        "end": 3.28
+      },
+      {
+        "text": "Und",
+        "start": 3.42,
+        "end": 3.84
+      },
+      {
+        "text": "du",
+        "start": 3.893,
+        "end": 4
+      },
+      {
+        "text": "kannst",
+        "start": 4.046,
+        "end": 4.32
+      },
+      {
+        "text": "dich",
+        "start": 4.368,
+        "end": 4.56
+      },
+      {
+        "text": "daraus",
+        "start": 4.608,
+        "end": 4.96
+      },
+      {
+        "text": "lösen.",
+        "start": 5.04,
+        "end": 6.08
+      }
+    ]
+  }
+]

@@ -1,0 +1,82 @@
+# Reels mit Remotion
+
+| Komposition | Inhalt |
+|---|---|
+| `Reel` | Anpassbare Vorlage mit Szenen, Voiceover und Untertiteln |
+| `Juwelenraub` | True-Crime-Video mit Silhouetten |
+| `Manni` | 3D-Comedy im Retro-Look |
+| `BlackRed` | „Toxische Liebe“ im Stil black-red |
+
+Vorlage für Instagram Reels: 1080 × 1920, 30 fps, H.264.
+
+```bash
+npm install
+npm run dev      # Studio mit Vorschau öffnen
+npm run render   # Video nach out/reel.mp4
+npm run cover    # erstes Bild als Cover nach out/cover.png
+npm run lint     # ESLint und TypeScript
+```
+
+## Ein Reel anpassen
+
+Im Studio rechts unter „Props“ oder direkt in `src/Root.tsx` (`defaultProps`).
+
+- **scenes**: Text, Zeile darüber, Hintergrund und Dauer pro Szene. Die Videolänge ergibt sich automatisch. `*Sternchen*` heben Wörter hervor.
+- **media, voiceover, music, captions**: Datei in `public/` legen und nur den Dateinamen eintragen. Hintergrundvideos laufen stumm.
+- **showSafeZone**: zeigt im Studio, was die Instagram-Oberfläche verdeckt. Wird nie mitgerendert.
+
+## Mehrere Reels
+
+Pro Reel eine JSON-Datei mit den Werten, die von den Standardwerten abweichen:
+
+```bash
+npx remotion render Reel out/mein-reel.mp4 --props=./mein-reel.json
+```
+
+## Voiceover mit ElevenLabs
+
+`.env.example` nach `.env` kopieren und den API-Schlüssel eintragen (`.env` wird nicht von Git erfasst). Dann den Sprechertext in eine Datei schreiben:
+
+```bash
+npm run voiceover -- mein-text.txt
+```
+
+Das erzeugt `public/mein-text.mp3` und `public/mein-text.json`. Beide Namen bei `voiceover` und `captions` eintragen.
+
+## Untertitel
+
+JSON-Datei in `public/`, Zeiten in Millisekunden ab Videostart. Das Leerzeichen vor jedem Wort gehört dazu:
+
+```json
+[
+  { "text": " Hallo", "startMs": 0, "endMs": 400, "timestampMs": null, "confidence": null },
+  { "text": " zusammen", "startMs": 400, "endMs": 900, "timestampMs": null, "confidence": null }
+]
+```
+
+## Lizenz
+
+Remotion ist für Einzelpersonen und kleine Teams kostenlos, größere Firmen brauchen eine Lizenz: https://remotion.dev/license
+
+## Juwelenraub-Video
+
+Komposition `Juwelenraub`, rendern mit `npx remotion render Juwelenraub out/juwelenraub.mp4`.
+
+**Fehlende Bilder:** Die Fotos in `public/heist/` stammen aus der Presse und sind aus rechtlichen Gründen nicht im Repository. Ohne sie lässt sich nur diese Komposition nicht rendern. Benötigt werden `mann.png`, `gericht.png`, `polizei.png`, `polizei2.png`, `haus.jpg`, `degen.png`, `stern.png`, `perlen.png`, `aigrette.png`, `mond.png` und `schleife.png`.
+
+- `src/heist/scenes.tsx`: Szenen und Texte. `at(n)` ist der Moment, in dem die Stimme das n-te Wort aus `src/heist/words.json` spricht.
+- `src/heist/fx.tsx`: Effekte (Silhouetten, Texteinschläge, Partikel, Klappziffern, Stempel, Kamera).
+- `scripts/heist/sound.py`: erzeugt Musik und Soundeffekte.
+
+## Manni-Video (3D-Comedy)
+
+Komposition `Manni`, rendern mit `npx remotion render Manni out/manni.mp4`. Ohne Grafikkarte `--gl=swangle` anhängen.
+
+- `src/manni/Manni.tsx`: Liste `SHOTS` mit Kamera, Pausen, Geräuschen und Szene pro Einstellung.
+- `src/manni/people.tsx`: Figuren und Armhaltungen. `sets.tsx`: Kulissen und Lieferwagen. `tex.ts`: gemalte Texturen.
+- `scripts/manni/voices.mjs`: Dialoge und Stimmen. Zeile ändern, die passende MP3 in `public/manni/` löschen und neu ausführen: `node --env-file=.env scripts/manni/voices.mjs`.
+- `scripts/manni/sound.py`: Geräusche und Musik.
+
+## Stil „black-red“
+
+Komposition `BlackRed`, rendern mit `npx remotion render BlackRed out/toxische-liebe.mp4`. Die Stil-Vorlage steht in `.claude/skills/black-red/SKILL.md`. Öffnest du dieses Projekt mit Claude Code, reicht `/black-red` und dein Thema.

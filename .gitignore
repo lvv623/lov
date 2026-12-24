@@ -1,0 +1,20 @@
+node_modules/
+out/
+build/
+dist/
+.remotion/
+__pycache__/
+*.log
+.DS_Store
+
+# Geheimnisse
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Pressefotos Dritter: nicht öffentlich hochladen (Details in der README)
+public/heist/*.png
+public/heist/*.jpg
+!public/heist/grain.png

@@ -1,0 +1,36 @@
+{
+  "name": "reels",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "remotion studio",
+    "render": "remotion render Reel out/reel.mp4",
+    "cover": "remotion still Reel out/cover.png",
+    "lint": "eslint src && tsc",
+    "upgrade": "remotion upgrade",
+    "voiceover": "node --env-file-if-exists=.env scripts/voiceover.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource/patua-one": "5.3.1",
+    "@react-three/fiber": "9.8.2",
+    "@remotion/captions": "4.0.551",
+    "@remotion/cli": "4.0.551",
+    "@remotion/media": "4.0.551",
+    "@remotion/three": "4.0.551",
+    "@remotion/zod-types": "4.0.551",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551",
+    "three": "0.180.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@remotion/eslint-config-flat": "4.0.551",
+    "@types/react": "19.3.0",
+    "@types/three": "0.180.0",
+    "eslint": "10.15.0",
+    "prettier": "3.8.1",
+    "typescript": "5.9.3"
+  }
+}

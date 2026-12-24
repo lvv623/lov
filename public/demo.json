@@ -1,0 +1,100 @@
+[
+  {
+    "text": " Hier",
+    "startMs": 0,
+    "endMs": 255,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": " steht",
+    "startMs": 290,
+    "endMs": 522,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": " dein",
+    "startMs": 546,
+    "endMs": 697,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": " Hook.",
+    "startMs": 766,
+    "endMs": 1184,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": " Und",
+    "startMs": 1567,
+    "endMs": 1707,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": " so",
+    "startMs": 1753,
+    "endMs": 1869,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": " klingt",
+    "startMs": 1916,
+    "endMs": 2159,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": " dein",
+    "startMs": 2183,
+    "endMs": 2322,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": " Reel",
+    "startMs": 2403,
+    "endMs": 2670,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": " mit",
+    "startMs": 2740,
+    "endMs": 2879,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": " einer",
+    "startMs": 2926,
+    "endMs": 3100,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": " Stimme",
+    "startMs": 3146,
+    "endMs": 3448,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": " von",
+    "startMs": 3495,
+    "endMs": 3646,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": " ElevenLabs.",
+    "startMs": 3715,
+    "endMs": 4783,
+    "timestampMs": null,
+    "confidence": null
+  }
+]
