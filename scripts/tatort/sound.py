@@ -109,6 +109,74 @@ for i, c in enumerate(shots):
         if v == 1: h = T(max(.1, d-.5)); add(np.sin(2*np.pi*960*h)*env(h, d-.5, .01, .05), t+.5, .15)
     if k == "Caught": add(clang[:int(.6*R)]*np.linspace(1, 0, int(.6*R)), t+.15, .35); h = T(1.2); add(sum(np.sin(2*np.pi*hz(n)*h) for n in (62, 63, 68, 69))/4*np.exp(-h*2.2), t+.6, .4)
     if k == "Graves": h = T(d); add(noise(d, 200, 700)*(.6+.4*np.sin(2*np.pi*.6*h)), t, .2); [add(thud, t+.2+q*.12, .16) for q in range(15)]
+# --- Zweite Klangebene: Spannung, Übergänge, Atmosphäre ---
+def load(n, peak=.8):
+    q = subprocess.run(["ffmpeg", "-v", "error", "-i", f"{root}/public/tatort/fx/{n}.mp3", "-ac", "1", "-ar", str(R), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    a = np.frombuffer(q, np.float32).astype(float); return norm(a)*peak
+clip = {n: load(n) for n in ("zellentuer", "handschellen", "schritte", "funk", "fluestern", "atmen", "donner", "tuer", "tresor")}
+fit = lambda a, d, r=.3: (lambda n: a[:n]*np.minimum(1, (n-np.arange(n))/(r*R)))(min(len(a), int(d*R)))
+saw = lambda f, x: 2*((f*x) % 1)-1
+def braam(d=2.2):
+    x = T(d); s = sum(saw(f*q, x) for f in (36.7, 55, 73.4) for q in (.994, 1, 1.007)); return norm(np.tanh(F(s, 700, "low")*.6)+.7*np.sin(2*np.pi*36.7*x))*np.minimum(1, x/.03)*np.exp(-x*1.5)
+def stinger(d=1.6):
+    x = T(d); return norm(sum(saw(hz(n)*(1+.004*np.sin(2*np.pi*6.5*x)), x) for n in (74, 75, 80, 81, 86)))*np.minimum(1, x/.012)*np.exp(-x*2.6)
+def riser(d=1.3):
+    x = T(d); k = x/d; f = 110*2**(k*2.2); s = .5*norm(saw(1, np.cumsum(f)/R)+saw(1, np.cumsum(f*1.012)/R)); return (F(s, 1800, "low")*.6+.6*sweep(d, 400, 6000))*k**2.5
+revpiano = lambda n=62, d=1.4: (sum(np.sin(2*np.pi*hz(n+o)*h*T(d))*np.exp(-T(d)*(1.8+h))/h for o in (0, 3, 6) for h in range(1, 6))/3)[::-1]
+def drop(): x = T(1.1); return np.tanh(3.5*np.sin(2*np.pi*np.cumsum(28+130*np.exp(-x*5))/R))*np.exp(-x*2.6)
+def digital(d=.22):
+    n = int(d*R); s = np.repeat(rng.uniform(-1, 1, n//24+1), 24)[:n]*(np.repeat(rng.random(n//900+1) > .35, 900)[:n]); return s*env(T(d), d, .002, .01)[:n]
+def static(d): x = T(d); return norm(F(N(d), [900, 3600], "band"))*(.5+.5*np.repeat(rng.random(int(d*22)+1), R//22+1)[:len(x)])*env(x, d, .03, .1)
+def morse(d): x = T(d); return np.sin(2*np.pi*np.repeat(rng.choice([900, 1250, 1700, 2100], int(d*18)+1), R//18+1)[:len(x)]*x)*env(x, d)
+shutter = np.concatenate([key()*1., np.zeros(int(.05*R)), key()*.8, F(N(.12), [2500, 8000], "band")*np.exp(-T(.12)*30)*.3])
+tick = lambda k: np.sin(2*np.pi*(2100 if k % 2 else 1700)*T(.05))*np.exp(-T(.05)*120)+.5*key()[:1]*0
+def wind(d): x = T(d); return (norm(F(N(d), [180, 620], "band"))*(.55+.45*np.sin(2*np.pi*.23*x))+.3*norm(F(N(d), [700, 950], "band"))*(.5+.5*np.sin(2*np.pi*.37*x+1)))*env(x, d, .4, .4)
+def ring(): x = T(1.0); return (np.sin(2*np.pi*440*x)+np.sin(2*np.pi*554*x))*.5*(np.sin(2*np.pi*22*x) > 0)*env(x, 1.0, .01, .1)
+def swell(d): x = T(d); return norm(sum(saw(hz(n)*(1+.003*np.sin(2*np.pi*5.2*x+n)), x) for n in (50, 57, 62, 65)))*(x/d)**1.6*env(x, d, .1, .12)
+def heart(d, g=1.):
+    s = np.zeros(int((d+.4)*R))
+    for q in np.arange(.1, d, .86):
+        for o, a in ((0, 1), (.2, .65)): h = T(.32); add(np.tanh(2.4*np.sin(2*np.pi*(48+14*np.exp(-h*20))*h))*np.exp(-h*15)*a*g, q+o, 1, s)
+    return s
+silent = lambda a, b: duck.__setitem__(slice(max(0, int(a*R)), int(b*R)), 0.)
+nth = {}
+for i, c in enumerate(shots):
+    t, d, k, v = c["t"], c["d"], c["kind"], c.get("v"); n = nth[k] = nth.get(k, -1)+1
+    case = c["title"].startswith("FALL ")
+    if case:  # neuer Fall: Anstieg, kurze Stille, Schlag
+        add(riser(), t-1.42, .42); add(revpiano(), t-1.5, .3); silent(t-.14, t); add(braam(), t, .62); add(clang, t, .22); add(drop(), t+.02, .2)
+    elif k in ("card", "end"): add(whooshes[2][::-1], t-.42, .35); add(braam(1.4), t, .34)
+    elif i % 6 == 4: add(revpiano(65, .9), t-.92, .22)
+    if k == "Akte":
+        add(shutter, t+.06, .55); add(static(.12), t, .1)
+        if not v: add(swell(.7), t+.02, .2); add(boom, t+.72, .6); add(stinger(1.2), t+.72, .1)
+        else: add(clip["zellentuer"] if v == 2 else clip["handschellen"], t+.95, .5)
+    if k in ("News", "River"): add(stinger(), t+(.55 if k == "News" else d*.62), .17)
+    if k == "Shoot": silent(t+c["n"]-.3, t+c["n"]); add(drop(), t+c["n"]+.02, .5); add(riser(max(.3, c["n"]-.05)), t, .2)
+    if k in ("Plan", "Court", "Cell"): [add(tick(q), t+.2+q*.5, .2) for q in range(int((d-.2)/.5))]
+    if k in ("Lamp", "Alley", "Caught", "DarkHouse"): add(heart(d), t, .3)
+    if k in ("Graves", "Ruins", "Alley", "Guillotine", "Robbery"): add(wind(d), t, .2)
+    if k in ("Alley", "Lamp"): add(fit(clip["schritte"], d), t+.1, .32)
+    if k == "Lamp": add(fit(clip["fluestern"], d), t, .28)
+    if k == "DarkHouse": add(clip["donner"], t+.1, .5); add(clip["tuer"], t+.4, .22)
+    if k == "Guillotine": add(clip["donner"], t+.1, .35); add(swell(max(.5, min(d-.7, d*.6))), t+.05, .17)
+    if k == "Plan": add(fit(clip["atmen"], d), t, .24)
+    if k == "Alley": add(clip["tuer"], t+.9, .3)
+    if k == "Church": add(clip["handschellen"], t+.7, .75)
+    if k == "Cell": add(clip["zellentuer"], t+.02, .8); add(fit(clip["schritte"], d), t+1.1, .2); add(beep, t+.3, .06)
+    if k == "Police": add(fit(clip["funk"], d), t+.2, .3); add(ring(), t+.15, .06 if v else 0.); add(morse(.5), t+d-.6, .05)
+    if k == "Siege": add(fit(clip["funk"], d), t+.05, .34); add(static(.3), t, .13)
+    if k == "Couple" and v: add(key(), t+.1, .6); add(key(), t+.16, .5); add(F(N(d), [2000, 5000], "band")*env(T(d), d, .1, .2), t, .008); add(fit(clip["atmen"], d), t+.2, .14)
+    if k == "Robbery": add(clip["tresor"] if not v else thud, t+.2, .42)
+    if k == "Clothes": [add(noise(.05, 2500, 9000), t+.3+q*.075, .16) for q in range(14)]
+    if k == "Jar": add(fit(clip["fluestern"], d), t+.1, .2)
+    if k == "Ward" and v == 1: add(stinger(1.2), t+.5, .13); add(boom, t+.5, .5)
+    if k == "Caught": add(clip["tuer"][int(.3*R):], t+.05, .35)
+    if k == "Graves": add(clip["donner"], t+.3, .3)
+    if k in ("News", "Caught", "Siege", "Court", "Clothes"):  # gleiche Zeitpunkte wie die Bildfehler
+        for q in (1.05, 2.6):
+            if q < d-.15: add(digital(), t+q-.1, .15); add(static(.25), t+q-.08, .1)
+    if k == "Board": add(shutter, t+.1, .5); add(morse(.7), t+.5, .04)
 # --- Musik: dunkler Puls, 96 Schläge pro Minute, eigene Tonfolge ---
 B = .625; x = T(.4); kick = np.sin(2*np.pi*(44*x+5*(1-np.exp(-x*26))))*np.exp(-x*9)
 piano = lambda f, d=2.4: sum(np.sin(2*np.pi*f*h*(1+.0004*h*h)*T(d))*np.exp(-T(d)*(1.6+h*.9))/h**1.35 for h in range(1, 7))
@@ -122,8 +190,19 @@ for k in range(int(D/B)):
         h = T(4*B+.6); pad = sum(np.sin(2*np.pi*hz(n)*h+np.sin(2*np.pi*.3*h+n)) for n in ch)/3; add(pad*env(h, 4*B+.6, .5, .6), t, .11, music)
     n = tune[k % 16]
     if n and (k//16) % 3 != 2: add(piano(hz(n)), t, .12, music)
+# Dunkler Grundton mit Tiefbass und Streichern über das ganze Video
+x = np.arange(L)/R
+for f, g in ((36.7, .1), (55.1, .06), (73.6, .035)): music += g*np.sin(2*np.pi*f*x+2.2*np.sin(2*np.pi*.11*x+f))*(.7+.3*np.sin(2*np.pi*.07*x+f))
+music += .035*norm(F(rng.standard_normal(L), [90, 260], "band"))*(.6+.4*np.sin(2*np.pi*.05*x))
+for k in range(0, int(D/(8*B))): add(F(swell(4*B), 1400, "low"), (k*8+4)*B, .07, music)
 music += .4*fftconvolve(music, ir)[:L]; fx += .16*fftconvolve(fx, ir)[:L]
 smooth = np.convolve(duck, np.ones(int(.12*R))/int(.12*R), "same")
-mix = (.62*music*smooth+fx)[:int(D*R)]; mix *= np.clip((D-np.arange(len(mix))/R)/1.4, 0, 1); mix = np.tanh(mix*.8)*.88
+talk = np.ones(L)  # beim Sprechen tritt alles andere zurück, Schüsse bleiben laut
+for a, q in zip(start, seg):
+    for w in q["words"]: talk[int((a+w["start"]-.05)*R):int((a+w["end"]+.08)*R)] = .6
+for c in shots:
+    if c["kind"] == "Shoot": talk[int((c["t"]+c["n"]-.05)*R):int((c["t"]+c["n"]+.35)*R)] = 1
+talk = np.convolve(talk, np.ones(int(.09*R))/int(.09*R), "same")
+mix = ((.62*music*smooth+fx)*talk)[:int(D*R)]; mix *= np.clip((D-np.arange(len(mix))/R)/1.4, 0, 1); mix = np.tanh(mix*.72)*.88
 wavfile.write("/tmp/ta.wav", R, (mix*32767).astype(np.int16))
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "/tmp/ta.wav", "-b:a", "192k", root+"/public/tatort/sound.mp3"], check=True); os.remove("/tmp/ta.wav"); print(f"{D:.1f} s, Spitze {np.abs(mix).max():.2f}, NaN {np.isnan(mix).any()}")

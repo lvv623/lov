@@ -131,7 +131,7 @@ export const RemotionRoot: React.FC = () => {
         component={Tatort}
         width={WIDTH}
         height={HEIGHT}
-        fps={FPS}
+        fps={60}
         durationInFrames={TATORT_FRAMES}
       />
     </>

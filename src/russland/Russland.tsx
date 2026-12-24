@@ -173,7 +173,7 @@ const Scene3D: React.FC<{ s: Shot; t: number; b: number; k: number }> = ({
   );
 };
 
-export const Headline: React.FC<{
+const Headline: React.FC<{
   text: string;
   t: number;
   b: number;

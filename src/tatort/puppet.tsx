@@ -1,4 +1,6 @@
 // Papierfiguren: flach ausgeschnitten, mit hellem Rand, Schatten und Bewegung wie im Stop-Motion-Film
+import { useContext } from "react";
+import { depthOf, Lens } from "./effects";
 export type Look = {
   coat: string;
   pants?: string;
@@ -304,11 +306,13 @@ export const Puppet: React.FC<{
   t: number;
   walk?: number;
 }> = ({ x, y, s = 1, dir = 1, look, pose = {}, t, walk }) => {
-  const q = Math.floor(t * 12) / 12,
+  const lens = useContext(Lens),
+    soft = depthOf(lens).front;
+  const q = t,
     skin = look.skin ?? "#e6b996",
     pants = look.pants ?? "#2a2224";
   const c = Math.sin(q * 7.2 * (walk ?? 0)),
-    wob = Math.sin(Math.floor(t * 12) * 12.9) * 0.7;
+    wob = Math.sin(t * 2.3 + x) * 0.8;
   const w = walk ? 27 * c : 0;
   const lR = pose.legR ?? (walk ? [w, w - Math.max(0, -c) * 34 - 4] : [7, 3]),
     lL = pose.legL ?? (walk ? [-w, -w - Math.max(0, c) * 34 - 4] : [-7, -5]);
@@ -318,7 +322,9 @@ export const Puppet: React.FC<{
   return (
     <g
       transform={`translate(${x} ${y - lift}) scale(${s * dir} ${s}) rotate(${wob})`}
-      filter="url(#paper)"
+      style={{
+        filter: `url(#${lens.neon ? "neon" : "paper"})${soft > 0.2 ? ` blur(${soft}px)` : ""}`,
+      }}
     >
       <g transform={`rotate(${pose.lean ?? 0} 0 -200)`}>
         <Limb

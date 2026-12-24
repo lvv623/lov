@@ -101,6 +101,6 @@ Wolf, Husky und Hirsch: Modelle von Quaternius (CC0). Karte: Natural Earth (geme
 
 ## Tatort Deutschland
 
-Komposition `Tatort`, rendern mit `npx remotion render Tatort out/tatort.mp4 --gl=swangle`. Schnitte, Titel und Akten stehen in `scripts/tatort/shots.py`, die Texte in `scripts/tatort/voices.mjs`, Musik und alle Geräusche erzeugt `python3 scripts/tatort/sound.py`. Nach Textänderungen in dieser Reihenfolge ausführen: Stimmen, Schnittliste, Ton.
+Komposition `Tatort`, rendern mit `npx remotion render Tatort out/tatort.mp4 --gl=swangle`. Schnitte, Titel und Akten stehen in `scripts/tatort/shots.py`, die Texte in `scripts/tatort/voices.mjs`, Musik und alle Geräusche erzeugt `python3 scripts/tatort/sound.py`. Neun Geräusche (Zellentür, Funk, Donner usw.) kommen über `scripts/tatort/geraeusche.mjs` von ElevenLabs. Nach Textänderungen in dieser Reihenfolge ausführen: Stimmen, Schnittliste, Ton.
 
-Figuren (`src/tatort/puppet.tsx`) und Bühnen (`src/tatort/sets.tsx`) sind selbst gezeichnet, es sind keine Fotos enthalten.
+Figuren (`src/tatort/puppet.tsx`) und Bühnen (`src/tatort/sets.tsx`) sind selbst gezeichnet, Licht-, Kamera- und Störeffekte stehen in `src/tatort/effects.tsx`, Titelanimationen in `src/tatort/text.tsx`. Das Video läuft mit 60 Bildern pro Sekunde. Es sind keine Fotos enthalten.

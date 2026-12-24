@@ -4,6 +4,7 @@ import "@fontsource/barlow-condensed/800.css";
 import { Audio } from "@remotion/media";
 import {
   AbsoluteFill,
+  Easing,
   Img,
   interpolate,
   Sequence,
@@ -11,9 +12,24 @@ import {
   useCurrentFrame,
 } from "remotion";
 import { Card, ease, RED, TEXT } from "../russland/graphics";
-import { Headline } from "../russland/Russland";
+import {
+  camera,
+  Atmosphere,
+  BloomFilter,
+  glitchAt,
+  lookOf,
+  Dissolve,
+  Lens,
+  LENS,
+  LensFilter,
+  Overlay,
+  Rays,
+  ShadowReveal,
+  Shadows,
+} from "./effects";
 import * as sets from "./sets";
 import shots from "./shots.json";
+import { Title } from "./text";
 import { beat, FPS, TIMED, TOTAL } from "./timing";
 
 type Shot = {
@@ -77,11 +93,17 @@ const Caption: React.FC<{ f: number; card: boolean }> = ({ f, card }) => {
         <span
           key={i}
           style={{
-            opacity: w.start <= lt ? 1 : 0.4,
-            color: !card && w === now ? "#ff4a4a" : undefined,
+            display: "inline-block",
+            whiteSpace: "pre",
+            opacity: ease(lt, w.start - 0.05, w.start + 0.05),
+            transform: `translateY(${-9 * Math.exp(-Math.max(0, lt - w.start) * 9) * (w.start <= lt ? 1 : 0)}px) scale(${1 + (w.start <= lt ? 0.07 * Math.exp(-(lt - w.start) * 9) : 0)})`,
+            color: w === now ? "#fff" : undefined,
+            borderRadius: 10,
+            background: `linear-gradient(${card ? "#120003,#120003" : "#d8141b,#d8141b"}) no-repeat 0 60%/${w === now ? 100 * ease(lt, w.start, w.start + 0.12) : 0}% 88%`,
+            padding: "2px 9px",
           }}
         >
-          {w.text}{" "}
+          {w.text}
         </span>
       ))}
     </div>
@@ -90,7 +112,10 @@ const Caption: React.FC<{ f: number; card: boolean }> = ({ f, card }) => {
 
 /** Fünf Arten von Wisch-Übergängen, passend zum Geräusch */
 const Wipe: React.FC<{ f: number; k: number }> = ({ f, k }) => {
-  const p = interpolate(f, [0, 8], [0, 1], { extrapolateRight: "clamp" });
+  const p = interpolate(f / FPS, [0, 0.3], [0, 1], {
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
   if (p >= 1) return null;
   const x = p * 1500;
   if (k % 4 === 3)
@@ -129,14 +154,33 @@ const View: React.FC<{ s: (typeof SHOTS)[number] }> = ({ s }) => {
   const card = s.kind === "card" || s.kind === "end",
     slow = s.kind === "Bullet";
   const C = sets[s.kind as keyof typeof sets] as React.FC<sets.P>;
+  const mode = card || slow ? undefined : LENS[s.i % 4];
+  const look = lookOf(s.kind, s.i, card),
+    gl = look.glitch ? glitchAt(t) : 0;
+  const cam = camera(t, dur, s.i, slow, mode);
+  const lens = Math.max(cam.v, gl * 0.6);
   const n = s.count
     ? Math.round(s.count[0] * ease(t, 0, Math.min(0.9, dur * 0.6))) + s.count[1]
     : s.title;
   return (
     <AbsoluteFill>
+      {lens > 0.02 ? (
+        <LensFilter
+          id={`lens${s.i}`}
+          bx={cam.bx}
+          by={cam.by}
+          split={cam.split + gl * 24}
+        />
+      ) : null}
       <AbsoluteFill
         style={{
-          transform: `scale(${1.03 + t * 0.011 + (slow ? 0 : b * 0.008)})`,
+          transform: cam.transform,
+          filter:
+            lens > 0.02
+              ? `url(#lens${s.i})`
+              : look.bloom
+                ? "url(#bloom)"
+                : undefined,
           transformOrigin: "50% 36%",
         }}
       >
@@ -145,17 +189,19 @@ const View: React.FC<{ s: (typeof SHOTS)[number] }> = ({ s }) => {
         ) : (
           <svg
             viewBox="0 0 1080 1920"
-            style={{ position: "absolute", inset: 0 }}
+            style={{ position: "absolute", inset: 0, overflow: "visible" }}
           >
-            <C
-              t={t}
-              b={b}
-              dur={dur}
-              who={s.who}
-              n={s.n}
-              v={s.v}
-              lines={s.lines}
-            />
+            <Lens.Provider value={{ mode, neon: look.neon, t, dur }}>
+              <C
+                t={t}
+                b={b}
+                dur={dur}
+                who={s.who}
+                n={s.n}
+                v={s.v}
+                lines={s.lines}
+              />
+            </Lens.Provider>
           </svg>
         )}
       </AbsoluteFill>
@@ -167,6 +213,11 @@ const View: React.FC<{ s: (typeof SHOTS)[number] }> = ({ s }) => {
           }}
         />
       )}
+      {!card && s.i % 3 === 0 ? <Rays t={t} i={s.i} /> : null}
+      {!card && s.i % 3 === 1 ? <Shadows t={t} i={s.i} /> : null}
+      {mode === "shadow" ? <ShadowReveal t={t} /> : null}
+      {card ? null : <Atmosphere t={t} b={b} i={s.i} look={look} />}
+      <Overlay t={t} b={b} i={s.i} kind={s.kind} card={card} dur={dur} />
       <Img
         src={staticFile("heist/grain.png")}
         style={{
@@ -177,12 +228,16 @@ const View: React.FC<{ s: (typeof SHOTS)[number] }> = ({ s }) => {
           objectFit: "cover",
           mixBlendMode: "overlay",
           opacity: 0.3,
-          transform: `translate(${(Math.floor(lf / 3) % 3) * 9 - 9}px,${(Math.floor(lf / 3) % 2) * 12 - 6}px) scale(1.04)`,
+          transform: `translate(${(Math.floor(lf / 6) % 3) * 9 - 9}px,${(Math.floor(lf / 6) % 2) * 12 - 6}px) scale(1.04)`,
         }}
       />
-      <Headline text={n} t={t} b={b} card={card} mid={card} />
+      <Title text={n} t={t} b={b} card={card} i={s.i} />
       <Caption f={f} card={card} />
-      {slow ? null : <Wipe f={lf} k={s.i} />}
+      {slow ? null : s.i % 5 === 2 ? (
+        <Dissolve t={t} i={s.i} />
+      ) : mode === "shadow" ? null : (
+        <Wipe f={lf} k={s.i} />
+      )}
     </AbsoluteFill>
   );
 };
@@ -203,10 +258,37 @@ export const Tatort: React.FC = () => (
         <feComposite in2="o" operator="in" result="rim" />
         <feGaussianBlur in="o" stdDeviation="9" />
         <feOffset dx="12" dy="14" result="sh" />
+        {/* Kantenlicht: warmer Streifen an der lichtzugewandten Seite */}
+        <feOffset in="SourceAlpha" dx="-9" dy="7" result="sl" />
+        <feComposite in="SourceAlpha" in2="sl" operator="out" result="em" />
+        <feFlood floodColor="#ffc27a" floodOpacity="0.7" />
+        <feComposite in2="em" operator="in" result="edge" />
         <feFlood floodColor="#000" floodOpacity="0.55" />
         <feComposite in2="sh" operator="in" result="s" />
         <feMerge>
           <feMergeNode in="s" />
+          <feMergeNode in="rim" />
+          <feMergeNode in="SourceGraphic" />
+          <feMergeNode in="edge" />
+        </feMerge>
+      </filter>
+      <BloomFilter />
+      {/* Neon-Kontur: leuchtender roter Rand */}
+      <filter id="neon" x="-35%" y="-20%" width="170%" height="140%">
+        <feMorphology
+          in="SourceAlpha"
+          operator="dilate"
+          radius="6"
+          result="o"
+        />
+        <feGaussianBlur in="o" stdDeviation="20" result="g" />
+        <feFlood floodColor="#ff1a2e" />
+        <feComposite in2="g" operator="in" result="halo" />
+        <feFlood floodColor="#ff4a55" />
+        <feComposite in2="o" operator="in" result="rim" />
+        <feMerge>
+          <feMergeNode in="halo" />
+          <feMergeNode in="halo" />
           <feMergeNode in="rim" />
           <feMergeNode in="SourceGraphic" />
         </feMerge>

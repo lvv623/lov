@@ -1,5 +1,5 @@
 import segments from "./segments.json";
-export const FPS = 30;
+export const FPS = 60;
 const GAP = 0.45,
   TAIL = 2.8;
 export const TIMED = segments.reduce<

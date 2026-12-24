@@ -1,5 +1,7 @@
+import { useContext } from "react";
 import { random } from "remotion";
 import { ease } from "../russland/graphics";
+import { depthOf, Lens } from "./effects";
 import { BLOOD, CREAM, INK, type Look, Puppet, WHO } from "./puppet";
 
 export type P = {
@@ -14,21 +16,25 @@ export type P = {
 const FLOOR = 985;
 const arr = (n: number) => Array.from({ length: n }, (_, i) => i);
 const r = (k: string) => random(`tat${k}`);
-const step = (t: number, f = 12) => Math.floor(t * f) / f;
 /** Pappebene: je größer d, desto näher, desto mehr Verschiebung */
 const Layer: React.FC<{
   t: number;
   d: number;
   children: React.ReactNode;
   flat?: boolean;
-}> = ({ t, d, children, flat }) => (
-  <g
-    transform={`translate(${-t * 13 * d + d * 14} 0)`}
-    filter={flat ? undefined : "url(#card)"}
-  >
-    {children}
-  </g>
-);
+}> = ({ t, d, children, flat }) => {
+  const z = depthOf(useContext(Lens));
+  return (
+    <g
+      style={{
+        filter: `${flat ? "" : "url(#card)"}${z.back > 0.2 ? ` blur(${z.back}px)` : ""}`,
+      }}
+      transform={`translate(540 700) scale(${z.grow}) translate(-540 -700) translate(${-t * 26 * d + d * 24} ${Math.exp(-t * 7) * 420 * d})`}
+    >
+      {children}
+    </g>
+  );
+};
 const Sky: React.FC<{ a?: string; b?: string; moon?: boolean; t: number }> = ({
   a = "#3a0a10",
   b = "#8e1a1e",
@@ -115,7 +121,7 @@ const Flames: React.FC<{ x: number; y: number; s?: number; t: number }> = ({
   s = 1,
   t,
 }) => {
-  const q = step(t);
+  const q = t;
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`} filter="url(#card)">
       {[
@@ -164,7 +170,7 @@ const Candle: React.FC<{
   t: number;
   h?: number;
 }> = ({ x, y, s = 1, t, h = 90 }) => {
-  const f = Math.sin(step(t) * 23 + x) * 5;
+  const f = Math.sin(t * 11 + x) * 5;
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
       <circle cy={-h - 26} r={74} fill="#ffb648" opacity={0.17} />
@@ -341,7 +347,7 @@ export const Akte: React.FC<P> = ({ t, who = 0, lines = [], v }) => {
         />
       ))}
       <g
-        transform={`translate(540 ${640 + (1 - k) * 300}) rotate(${-2.5 + (1 - k) * 9})`}
+        transform={`translate(540 ${640 + (1 - k) * 300}) rotate(${-2.5 + (1 - k) * 9}) scale(0.92)`}
         filter="url(#card)"
       >
         <path d="M-478 -372H-140L-104 -330H478V352H-478Z" fill="#c79a5c" />
@@ -354,7 +360,10 @@ export const Akte: React.FC<P> = ({ t, who = 0, lines = [], v }) => {
         <clipPath id="ak">
           <path d="M-430 -278H-76V240H-430Z" />
         </clipPath>
-        <g clipPath="url(#ak)">
+        <g
+          clipPath="url(#ak)"
+          style={v ? undefined : { filter: `brightness(${ease(t, 0.55, 1)})` }}
+        >
           {arr(5).map((i) => (
             <path
               key={i}
@@ -527,7 +536,7 @@ export const Plan: React.FC<P> = ({ t }) => (
       pose={{
         lean: 13,
         head: 12,
-        armR: [48, 86 + Math.sin(step(t) * 14) * 7],
+        armR: [48, 86 + Math.sin(t * 14) * 7],
         armL: [30, 70],
       }}
     />
@@ -566,7 +575,7 @@ export const DarkHouse: React.FC<P> = ({ t }) => {
   );
 };
 export const Train: React.FC<P> = ({ t }) => {
-  const q = step(t, 24),
+  const q = t,
     x = -900 + t * 640;
   return (
     <>
@@ -958,7 +967,7 @@ export const Cell: React.FC<P> = ({ t, who = 0, v }) => {
     <>
       <path
         d="M-100 -100H1200V2000H-100Z"
-        fill={v === 1914 ? "#6f6a5c" : "#3b3034"}
+        fill={v === 1914 ? "#6f6a5c" : "#5a4a50"}
       />
       <Layer t={t} d={0.3}>
         {arr(8).map((i) => (
@@ -1561,7 +1570,7 @@ export const Lamp: React.FC<P> = ({ t, who = 2, v }) => (
     <path
       d="M250 400L350 400L620 1100H-20Z"
       fill="#ffd27a"
-      opacity={0.22 + Math.sin(step(t) * 40) * 0.02}
+      opacity={0.22 + Math.sin(t * 9) * 0.02}
     />
     <g filter="url(#card)">
       <path d="M290 420H310V1000H290Z" fill="#17100f" />
@@ -1998,7 +2007,7 @@ export const Robbery: React.FC<P> = ({ t, v }) => (
 export const Siege: React.FC<P> = ({ t, v }) => {
   const fl = (i: number) =>
       !!v && Math.sin(Math.floor(t * 9) * (3.7 + i) + i) > 0.35,
-    blue = Math.floor(t * 4) % 2;
+    blue = Math.sin(t * 9) * 0.5 + 0.5;
   return (
     <g
       transform={
@@ -2031,7 +2040,7 @@ export const Siege: React.FC<P> = ({ t, v }) => {
       <Floor c="#190e12" />
       <path
         d="M-100 -100H1200V2000H-100Z"
-        fill={blue ? "#2a5aa8" : "#a81c20"}
+        fill={`rgb(${168 - blue * 126},${28 + blue * 62},${32 + blue * 136})`}
         opacity={0.16}
       />
       {[0, 1, 2].map((i) => (
@@ -2313,7 +2322,7 @@ const Heart: React.FC<{ t: number; flat?: boolean; at: number }> = ({
   );
 };
 export const Ward: React.FC<P> = ({ t, v }) => {
-  const alarm = v === 1 && t > 0.5 && Math.floor(t * 5) % 2;
+  const alarm = v === 1 && t > 0.5 ? 0.5 - 0.5 * Math.cos((t - 0.5) * 9) : 0;
   return (
     <>
       <path d="M-100 -100H1200V2000H-100Z" fill="#2c4448" />
@@ -2335,7 +2344,11 @@ export const Ward: React.FC<P> = ({ t, v }) => {
       </Layer>
       <Floor c="#1b2b2e" />
       {alarm ? (
-        <path d="M-100 -100H1200V2000H-100Z" fill="#e0141a" opacity={0.25} />
+        <path
+          d="M-100 -100H1200V2000H-100Z"
+          fill="#e0141a"
+          opacity={0.25 * alarm}
+        />
       ) : null}
       <g filter="url(#card)">
         <path
