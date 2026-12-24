@@ -558,6 +558,7 @@ export class Stage {
       }
       p.p.z -= 0.035 * k;
     }
+    f.jaw = Math.min(f.jaw, 0.17);
     if (a.guard) {
       // Hände vors Gesicht, an den Kopf gebunden
       f.apply(p, { ground: !a.lie });
@@ -1039,7 +1040,7 @@ export class Stage {
         return orb(
           f.x + mx((a.x - f.x) * 0.36, 0.17, sm(t, 48.1, 49.0)),
           0,
-          mx(2.75, 1.3, sm(t, 47.4, 49.2)),
+          mx(3.4, 1.3, sm(t, 47.4, 49.2)),
           f.y - 0.05,
           mx(0.55, -0.45, sm(t, 47.3, 50.25)),
           f.y - 0.06,
