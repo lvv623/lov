@@ -1,0 +1,1002 @@
+[
+  {
+    "text": "Herne. Eine der kleinsten Großstädte Deutschlands. Aber ihre Akte ist verdammt dunkel.",
+    "words": [
+      {
+        "text": "Herne.",
+        "start": 0,
+        "end": 0.76
+      },
+      {
+        "text": "Eine",
+        "start": 0.848,
+        "end": 1.2
+      },
+      {
+        "text": "der",
+        "start": 1.26,
+        "end": 1.44
+      },
+      {
+        "text": "kleinsten",
+        "start": 1.48,
+        "end": 1.92
+      },
+      {
+        "text": "Großstädte",
+        "start": 1.98,
+        "end": 2.56
+      },
+      {
+        "text": "Deutschlands.",
+        "start": 2.61,
+        "end": 3.36
+      },
+      {
+        "text": "Aber",
+        "start": 3.488,
+        "end": 4
+      },
+      {
+        "text": "ihre",
+        "start": 4.048,
+        "end": 4.24
+      },
+      {
+        "text": "Akte",
+        "start": 4.32,
+        "end": 4.64
+      },
+      {
+        "text": "ist",
+        "start": 4.68,
+        "end": 4.8
+      },
+      {
+        "text": "verdammt",
+        "start": 4.86,
+        "end": 5.28
+      },
+      {
+        "text": "dunkel.",
+        "start": 5.328,
+        "end": 5.84
+      }
+    ]
+  },
+  {
+    "text": "1878. Eine Mordserie erschüttert die Region. Zwei der Opfer sterben hier, in der Herner Mark.",
+    "words": [
+      {
+        "text": "1878.",
+        "start": 0,
+        "end": 2
+      },
+      {
+        "text": "Eine",
+        "start": 2.064,
+        "end": 2.32
+      },
+      {
+        "text": "Mordserie",
+        "start": 2.44,
+        "end": 3.28
+      },
+      {
+        "text": "erschüttert",
+        "start": 3.36,
+        "end": 3.92
+      },
+      {
+        "text": "die",
+        "start": 3.94,
+        "end": 4
+      },
+      {
+        "text": "Region.",
+        "start": 4.08,
+        "end": 4.64
+      },
+      {
+        "text": "Zwei",
+        "start": 4.88,
+        "end": 5.28
+      },
+      {
+        "text": "der",
+        "start": 5.32,
+        "end": 5.44
+      },
+      {
+        "text": "Opfer",
+        "start": 5.52,
+        "end": 5.76
+      },
+      {
+        "text": "sterben",
+        "start": 5.824,
+        "end": 6.24
+      },
+      {
+        "text": "hier,",
+        "start": 6.288,
+        "end": 6.8
+      },
+      {
+        "text": "in",
+        "start": 6.827,
+        "end": 6.88
+      },
+      {
+        "text": "der",
+        "start": 6.92,
+        "end": 7.04
+      },
+      {
+        "text": "Herner",
+        "start": 7.088,
+        "end": 7.36
+      },
+      {
+        "text": "Mark.",
+        "start": 7.424,
+        "end": 7.84
+      }
+    ]
+  },
+  {
+    "text": "1882 wird ein Mann dafür hingerichtet. Doch das Morden geht weiter. Ganz aufgeklärt wurde die Serie nie.",
+    "words": [
+      {
+        "text": "1882",
+        "start": 0,
+        "end": 1.52
+      },
+      {
+        "text": "wird",
+        "start": 1.568,
+        "end": 1.76
+      },
+      {
+        "text": "ein",
+        "start": 1.8,
+        "end": 1.92
+      },
+      {
+        "text": "Mann",
+        "start": 1.952,
+        "end": 2.08
+      },
+      {
+        "text": "dafür",
+        "start": 2.133,
+        "end": 2.4
+      },
+      {
+        "text": "hingerichtet.",
+        "start": 2.48,
+        "end": 3.6
+      },
+      {
+        "text": "Doch",
+        "start": 3.632,
+        "end": 3.76
+      },
+      {
+        "text": "das",
+        "start": 3.8,
+        "end": 3.92
+      },
+      {
+        "text": "Morden",
+        "start": 4,
+        "end": 4.4
+      },
+      {
+        "text": "geht",
+        "start": 4.48,
+        "end": 4.8
+      },
+      {
+        "text": "weiter.",
+        "start": 4.857,
+        "end": 5.36
+      },
+      {
+        "text": "Ganz",
+        "start": 5.6,
+        "end": 6.16
+      },
+      {
+        "text": "aufgeklärt",
+        "start": 6.2,
+        "end": 6.8
+      },
+      {
+        "text": "wurde",
+        "start": 6.84,
+        "end": 7.04
+      },
+      {
+        "text": "die",
+        "start": 7.08,
+        "end": 7.2
+      },
+      {
+        "text": "Serie",
+        "start": 7.267,
+        "end": 7.6
+      },
+      {
+        "text": "nie.",
+        "start": 7.68,
+        "end": 8
+      }
+    ]
+  },
+  {
+    "text": "1921. Zeche Mont Cenis. Explosion unter Tage. 85 Bergleute sterben. Das schwerste Grubenunglück der Stadt.",
+    "words": [
+      {
+        "text": "1921.",
+        "start": 0,
+        "end": 1.04
+      },
+      {
+        "text": "Zeche",
+        "start": 1.28,
+        "end": 1.92
+      },
+      {
+        "text": "Mont",
+        "start": 1.984,
+        "end": 2.24
+      },
+      {
+        "text": "Cenis.",
+        "start": 2.32,
+        "end": 2.88
+      },
+      {
+        "text": "Explosion",
+        "start": 2.992,
+        "end": 4
+      },
+      {
+        "text": "unter",
+        "start": 4.067,
+        "end": 4.4
+      },
+      {
+        "text": "Tage.",
+        "start": 4.496,
+        "end": 4.96
+      },
+      {
+        "text": "85",
+        "start": 5.52,
+        "end": 6.4
+      },
+      {
+        "text": "Bergleute",
+        "start": 6.48,
+        "end": 7.04
+      },
+      {
+        "text": "sterben.",
+        "start": 7.104,
+        "end": 7.6
+      },
+      {
+        "text": "Das",
+        "start": 7.8,
+        "end": 8.4
+      },
+      {
+        "text": "schwerste",
+        "start": 8.469,
+        "end": 9.04
+      },
+      {
+        "text": "Grubenunglück",
+        "start": 9.12,
+        "end": 9.92
+      },
+      {
+        "text": "der",
+        "start": 9.96,
+        "end": 10.08
+      },
+      {
+        "text": "Stadt.",
+        "start": 10.147,
+        "end": 10.56
+      }
+    ]
+  },
+  {
+    "text": "1938 wird die Synagoge zerstört. Rund 400 jüdische Menschen aus Herne und Wanne-Eickel werden Opfer der Shoah.",
+    "words": [
+      {
+        "text": "1938",
+        "start": 0,
+        "end": 1.44
+      },
+      {
+        "text": "wird",
+        "start": 1.472,
+        "end": 1.6
+      },
+      {
+        "text": "die",
+        "start": 1.64,
+        "end": 1.76
+      },
+      {
+        "text": "Synagoge",
+        "start": 1.82,
+        "end": 2.24
+      },
+      {
+        "text": "zerstört.",
+        "start": 2.32,
+        "end": 3.44
+      },
+      {
+        "text": "Rund",
+        "start": 3.48,
+        "end": 3.68
+      },
+      {
+        "text": "400",
+        "start": 3.84,
+        "end": 4.48
+      },
+      {
+        "text": "jüdische",
+        "start": 4.52,
+        "end": 4.88
+      },
+      {
+        "text": "Menschen",
+        "start": 4.924,
+        "end": 5.28
+      },
+      {
+        "text": "aus",
+        "start": 5.34,
+        "end": 5.52
+      },
+      {
+        "text": "Herne",
+        "start": 5.58,
+        "end": 5.92
+      },
+      {
+        "text": "und",
+        "start": 5.96,
+        "end": 6.08
+      },
+      {
+        "text": "Wanne-Eickel",
+        "start": 6.12,
+        "end": 6.88
+      },
+      {
+        "text": "werden",
+        "start": 6.96,
+        "end": 7.44
+      },
+      {
+        "text": "Opfer",
+        "start": 7.52,
+        "end": 7.84
+      },
+      {
+        "text": "der",
+        "start": 7.88,
+        "end": 8
+      },
+      {
+        "text": "Shoah.",
+        "start": 8.06,
+        "end": 9.12
+      }
+    ]
+  },
+  {
+    "text": "1979. Der Ölkönig von Wanne taucht unter. Hunderte Millionen Mark Steuern fehlen.",
+    "words": [
+      {
+        "text": "1979.",
+        "start": 0,
+        "end": 1.6
+      },
+      {
+        "text": "Der",
+        "start": 1.68,
+        "end": 1.92
+      },
+      {
+        "text": "Ölkönig",
+        "start": 2.04,
+        "end": 2.64
+      },
+      {
+        "text": "von",
+        "start": 2.7,
+        "end": 2.88
+      },
+      {
+        "text": "Wanne",
+        "start": 2.96,
+        "end": 3.28
+      },
+      {
+        "text": "taucht",
+        "start": 3.413,
+        "end": 3.92
+      },
+      {
+        "text": "unter.",
+        "start": 3.987,
+        "end": 4.48
+      },
+      {
+        "text": "Hunderte",
+        "start": 4.624,
+        "end": 5.44
+      },
+      {
+        "text": "Millionen",
+        "start": 5.496,
+        "end": 6
+      },
+      {
+        "text": "Mark",
+        "start": 6.048,
+        "end": 6.24
+      },
+      {
+        "text": "Steuern",
+        "start": 6.3,
+        "end": 6.72
+      },
+      {
+        "text": "fehlen.",
+        "start": 6.773,
+        "end": 7.2
+      }
+    ]
+  },
+  {
+    "text": "Sogar Aktenzeichen XY sucht ihn. 1980 wird er gefasst. Später bekommt er zwölf Jahre für Steuerhinterziehung.",
+    "words": [
+      {
+        "text": "Sogar",
+        "start": 0,
+        "end": 0.32
+      },
+      {
+        "text": "Aktenzeichen",
+        "start": 0.4,
+        "end": 1.28
+      },
+      {
+        "text": "XY",
+        "start": 1.52,
+        "end": 2
+      },
+      {
+        "text": "sucht",
+        "start": 2.053,
+        "end": 2.32
+      },
+      {
+        "text": "ihn.",
+        "start": 2.36,
+        "end": 2.64
+      },
+      {
+        "text": "1980",
+        "start": 3.12,
+        "end": 4.56
+      },
+      {
+        "text": "wird",
+        "start": 4.592,
+        "end": 4.72
+      },
+      {
+        "text": "er",
+        "start": 4.747,
+        "end": 4.8
+      },
+      {
+        "text": "gefasst.",
+        "start": 4.86,
+        "end": 5.76
+      },
+      {
+        "text": "Später",
+        "start": 5.893,
+        "end": 6.4
+      },
+      {
+        "text": "bekommt",
+        "start": 6.453,
+        "end": 6.8
+      },
+      {
+        "text": "er",
+        "start": 6.853,
+        "end": 6.96
+      },
+      {
+        "text": "zwölf",
+        "start": 7.04,
+        "end": 7.36
+      },
+      {
+        "text": "Jahre",
+        "start": 7.427,
+        "end": 7.76
+      },
+      {
+        "text": "für",
+        "start": 7.82,
+        "end": 8
+      },
+      {
+        "text": "Steuerhinterziehung.",
+        "start": 8.06,
+        "end": 9.2
+      }
+    ]
+  },
+  {
+    "text": "2001. Ein Mann liegt erstochen in seinem Wohncontainer. Das Motiv der Täter? Sie wollten es einfach mal machen.",
+    "words": [
+      {
+        "text": "2001.",
+        "start": 0,
+        "end": 1.52
+      },
+      {
+        "text": "Ein",
+        "start": 1.62,
+        "end": 1.92
+      },
+      {
+        "text": "Mann",
+        "start": 1.984,
+        "end": 2.24
+      },
+      {
+        "text": "liegt",
+        "start": 2.28,
+        "end": 2.48
+      },
+      {
+        "text": "erstochen",
+        "start": 2.544,
+        "end": 3.04
+      },
+      {
+        "text": "in",
+        "start": 3.067,
+        "end": 3.12
+      },
+      {
+        "text": "seinem",
+        "start": 3.154,
+        "end": 3.36
+      },
+      {
+        "text": "Wohncontainer.",
+        "start": 3.44,
+        "end": 4.56
+      },
+      {
+        "text": "Das",
+        "start": 4.64,
+        "end": 4.88
+      },
+      {
+        "text": "Motiv",
+        "start": 4.96,
+        "end": 5.28
+      },
+      {
+        "text": "der",
+        "start": 5.32,
+        "end": 5.44
+      },
+      {
+        "text": "Täter?",
+        "start": 5.52,
+        "end": 5.921
+      },
+      {
+        "text": "Sie",
+        "start": 6.14,
+        "end": 6.8
+      },
+      {
+        "text": "wollten",
+        "start": 6.848,
+        "end": 7.2
+      },
+      {
+        "text": "es",
+        "start": 7.253,
+        "end": 7.36
+      },
+      {
+        "text": "einfach",
+        "start": 7.43,
+        "end": 7.92
+      },
+      {
+        "text": "mal",
+        "start": 7.98,
+        "end": 8.16
+      },
+      {
+        "text": "machen.",
+        "start": 8.22,
+        "end": 8.88
+      }
+    ]
+  },
+  {
+    "text": "März 2017. Ein neunjähriger Junge wird ermordet. Der Täter: sein Nachbar, 19 Jahre alt. Fotos der Tat landen im Internet.",
+    "words": [
+      {
+        "text": "März",
+        "start": 0,
+        "end": 0.4
+      },
+      {
+        "text": "2017.",
+        "start": 0.64,
+        "end": 2.08
+      },
+      {
+        "text": "Ein",
+        "start": 2.22,
+        "end": 2.64
+      },
+      {
+        "text": "neunjähriger",
+        "start": 2.72,
+        "end": 3.44
+      },
+      {
+        "text": "Junge",
+        "start": 3.5,
+        "end": 3.84
+      },
+      {
+        "text": "wird",
+        "start": 3.92,
+        "end": 4.24
+      },
+      {
+        "text": "ermordet.",
+        "start": 4.3,
+        "end": 5.36
+      },
+      {
+        "text": "Der",
+        "start": 5.38,
+        "end": 5.44
+      },
+      {
+        "text": "Täter:",
+        "start": 5.56,
+        "end": 6.16
+      },
+      {
+        "text": "sein",
+        "start": 6.272,
+        "end": 6.72
+      },
+      {
+        "text": "Nachbar,",
+        "start": 6.752,
+        "end": 7.52
+      },
+      {
+        "text": "19",
+        "start": 7.72,
+        "end": 7.92
+      },
+      {
+        "text": "Jahre",
+        "start": 7.973,
+        "end": 8.24
+      },
+      {
+        "text": "alt.",
+        "start": 8.3,
+        "end": 8.56
+      },
+      {
+        "text": "Fotos",
+        "start": 8.733,
+        "end": 9.6
+      },
+      {
+        "text": "der",
+        "start": 9.64,
+        "end": 9.76
+      },
+      {
+        "text": "Tat",
+        "start": 9.86,
+        "end": 10.16
+      },
+      {
+        "text": "landen",
+        "start": 10.24,
+        "end": 10.64
+      },
+      {
+        "text": "im",
+        "start": 10.693,
+        "end": 10.8
+      },
+      {
+        "text": "Internet.",
+        "start": 10.862,
+        "end": 11.52
+      }
+    ]
+  },
+  {
+    "text": "Drei Tage Fahndung. Über 1400 Hinweise. Dann geht er in einen Imbiss und sagt: Ich bin der Gesuchte.",
+    "words": [
+      {
+        "text": "Drei",
+        "start": 0,
+        "end": 0.32
+      },
+      {
+        "text": "Tage",
+        "start": 0.4,
+        "end": 0.72
+      },
+      {
+        "text": "Fahndung.",
+        "start": 0.8,
+        "end": 1.44
+      },
+      {
+        "text": "Über",
+        "start": 1.552,
+        "end": 2
+      },
+      {
+        "text": "1400",
+        "start": 2.16,
+        "end": 3.44
+      },
+      {
+        "text": "Hinweise.",
+        "start": 3.5,
+        "end": 4.24
+      },
+      {
+        "text": "Dann",
+        "start": 4.352,
+        "end": 4.8
+      },
+      {
+        "text": "geht",
+        "start": 4.832,
+        "end": 4.96
+      },
+      {
+        "text": "er",
+        "start": 5.013,
+        "end": 5.12
+      },
+      {
+        "text": "in",
+        "start": 5.147,
+        "end": 5.2
+      },
+      {
+        "text": "einen",
+        "start": 5.24,
+        "end": 5.44
+      },
+      {
+        "text": "Imbiss",
+        "start": 5.493,
+        "end": 5.84
+      },
+      {
+        "text": "und",
+        "start": 5.86,
+        "end": 5.92
+      },
+      {
+        "text": "sagt:",
+        "start": 5.984,
+        "end": 6.32
+      },
+      {
+        "text": "Ich",
+        "start": 6.5,
+        "end": 7.04
+      },
+      {
+        "text": "bin",
+        "start": 7.1,
+        "end": 7.28
+      },
+      {
+        "text": "der",
+        "start": 7.32,
+        "end": 7.44
+      },
+      {
+        "text": "Gesuchte.",
+        "start": 7.5,
+        "end": 8.16
+      }
+    ]
+  },
+  {
+    "text": "Auch einen Bekannten hatte er getötet. Das Urteil: lebenslang.",
+    "words": [
+      {
+        "text": "Auch",
+        "start": 0,
+        "end": 0.16
+      },
+      {
+        "text": "einen",
+        "start": 0.2,
+        "end": 0.4
+      },
+      {
+        "text": "Bekannten",
+        "start": 0.46,
+        "end": 1.04
+      },
+      {
+        "text": "hatte",
+        "start": 1.107,
+        "end": 1.44
+      },
+      {
+        "text": "er",
+        "start": 1.493,
+        "end": 1.6
+      },
+      {
+        "text": "getötet.",
+        "start": 1.64,
+        "end": 2.24
+      },
+      {
+        "text": "Das",
+        "start": 2.38,
+        "end": 2.8
+      },
+      {
+        "text": "Urteil:",
+        "start": 2.88,
+        "end": 3.68
+      },
+      {
+        "text": "lebenslang.",
+        "start": 3.787,
+        "end": 5.2
+      }
+    ]
+  },
+  {
+    "text": "Aber Herne ist mehr als das. Zur Cranger Kirmes kommen rund vier Millionen Menschen. Welchen Fall kanntest du schon?",
+    "words": [
+      {
+        "text": "Aber",
+        "start": 0,
+        "end": 0.24
+      },
+      {
+        "text": "Herne",
+        "start": 0.3,
+        "end": 0.56
+      },
+      {
+        "text": "ist",
+        "start": 0.62,
+        "end": 0.8
+      },
+      {
+        "text": "mehr",
+        "start": 0.832,
+        "end": 0.96
+      },
+      {
+        "text": "als",
+        "start": 1.02,
+        "end": 1.2
+      },
+      {
+        "text": "das.",
+        "start": 1.28,
+        "end": 1.6
+      },
+      {
+        "text": "Zur",
+        "start": 1.76,
+        "end": 2.24
+      },
+      {
+        "text": "Cranger",
+        "start": 2.32,
+        "end": 2.8
+      },
+      {
+        "text": "Kirmes",
+        "start": 2.88,
+        "end": 3.36
+      },
+      {
+        "text": "kommen",
+        "start": 3.406,
+        "end": 3.68
+      },
+      {
+        "text": "rund",
+        "start": 3.728,
+        "end": 3.92
+      },
+      {
+        "text": "vier",
+        "start": 3.984,
+        "end": 4.24
+      },
+      {
+        "text": "Millionen",
+        "start": 4.28,
+        "end": 4.64
+      },
+      {
+        "text": "Menschen.",
+        "start": 4.693,
+        "end": 5.2
+      },
+      {
+        "text": "Welchen",
+        "start": 5.36,
+        "end": 6
+      },
+      {
+        "text": "Fall",
+        "start": 6.048,
+        "end": 6.24
+      },
+      {
+        "text": "kanntest",
+        "start": 6.3,
+        "end": 6.72
+      },
+      {
+        "text": "du",
+        "start": 6.747,
+        "end": 6.8
+      },
+      {
+        "text": "schon?",
+        "start": 6.853,
+        "end": 7.2
+      }
+    ]
+  }
+]

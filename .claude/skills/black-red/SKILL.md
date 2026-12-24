@@ -13,6 +13,15 @@ Vorlage ist die Komposition `BlackRed` ("Toxische Liebe") in `src/blackred/`. F�
 - Schwarzer Raum, weißes Licht von vorn, rotes Gegenlicht. Rote Gegenstände (Herz, Handy, Hand) tragen die Aussage.
 - Jede Szene ist EINE klare Metapher: Kette, Marionette, Ranken, zerreißendes Herz, Schattenfiguren, Bilderrahmen.
 
+## Figuren und Bausteine
+- Für neue Videos immer die Clay-Figuren nehmen: `ClayFigure`, `ClayObject3D` und `ClayReveal` aus `src/blackred/clay-props.tsx`. Regeln dazu stehen im Skill `clay-3d`. Neue Posen dort in `CLAY_POSES` ergänzen (zum Beispiel `walking`, `handsup`).
+- Für Fakten- und True-Crime-Videos ist `src/herne/` die beste Vorlage: Kartenzoom mit echten Grenzen und Ortsnadel (`Map.tsx`), Computer, Fernseher, Zelle, Fahndungsradar und Zähler (`scenes.tsx`, `Herne.tsx`). Eine Szene kann mehrere Einstellungen haben (`SHOTS`), Titel wechseln mit den Wörtern (`TITLES`).
+
+## Echte Fälle
+- Jeden Fakt vorher mit mindestens einer verlässlichen Quelle prüfen. Widersprechen sich Zahlen, die vorsichtige Formulierung wählen.
+- Täter und Opfer nicht mit Namen nennen, wenn sie keine Personen der Zeitgeschichte sind. Taten nur andeuten, Kinder nie als Figur zeigen.
+- Gedenkthemen (NS-Zeit, Unglücke) ruhig halten: kein Wackeln, kein Blitz, kein Ticken.
+
 ## Effekte
 - **Dissolve:** Jede Szene löst sich in glühende Fetzen auf und setzt sich so zusammen (`Dissolve` in `world.tsx`).
 - **Pulse:** Bild, Licht und EKG-Linie schlagen mit dem Herzschlag (`pulse()` in `timing.ts`).

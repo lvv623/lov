@@ -5,6 +5,8 @@
 | `Reel` | Anpassbare Vorlage mit Szenen, Voiceover und Untertiteln |
 | `` |  |
 | `Manni` | 3D-Comedy im Retro-Look |
+| `Herne` | „Herne – die dunkle Akte“, echte Fälle mit Karten und Clay-Figuren |
+| `ClayTest` | Testbild aller Clay-Posen und Gegenstände |
 | `BlackRed` | „Toxische Liebe“ im Stil black-red |
 
 Vorlage für Instagram Reels: 1080 × 1920, 30 fps, H.264.
@@ -80,3 +82,9 @@ Komposition `Manni`, rendern mit `npx remotion render Manni out/manni.mp4`. Ohne
 ## Stil „black-red“
 
 Komposition `BlackRed`, rendern mit `npx remotion render BlackRed out/toxische-liebe.mp4`. Die Stil-Vorlage steht in `.claude/skills/black-red/SKILL.md`. Öffnest du dieses Projekt mit Claude Code, reicht `/black-red` und dein Thema.
+
+## Herne – die dunkle Akte
+
+Komposition `Herne`, rendern mit `npx remotion render Herne out/herne.mp4`. Texte stehen in `scripts/herne/voices.mjs`, Musik und Herzschlag entstehen mit `python3 scripts/herne/sound.py`.
+
+Kreisgrenzen: [deutschlandGeoJSON](https://github.com/isellsoap/deutschlandGeoJSON) (gemeinfrei).

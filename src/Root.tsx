@@ -1,6 +1,9 @@
 import { type CalculateMetadataFunction, Composition } from "remotion";
 import { Heist, HEIST_FRAMES } from "./heist/Heist";
 import { Manni, MANNI_FRAMES } from "./manni/Manni";
+import { Herne } from "./herne/Herne";
+import { TOTAL as HERNE_TOTAL } from "./herne/timing";
+import { ClayTest } from "./blackred/ClayTest";
 import { BlackRed } from "./blackred/BlackRed";
 import { TOTAL } from "./blackred/timing";
 import { FPS, HEIGHT, WIDTH } from "./layout";
@@ -87,6 +90,22 @@ export const RemotionRoot: React.FC = () => {
         height={HEIGHT}
         fps={FPS}
         durationInFrames={TOTAL}
+      />
+      <Composition
+        id="ClayTest"
+        component={ClayTest}
+        width={WIDTH}
+        height={HEIGHT}
+        fps={FPS}
+        durationInFrames={90}
+      />
+      <Composition
+        id="Herne"
+        component={Herne}
+        width={WIDTH}
+        height={HEIGHT}
+        fps={FPS}
+        durationInFrames={HERNE_TOTAL}
       />
     </>
   );
