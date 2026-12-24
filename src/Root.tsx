@@ -1,3 +1,4 @@
+import { Tatort, TATORT_FRAMES } from "./tatort/Tatort";
 import { type CalculateMetadataFunction, Composition } from "remotion";
 import { Heist, HEIST_FRAMES } from "./heist/Heist";
 import { Manni, MANNI_FRAMES } from "./manni/Manni";
@@ -124,6 +125,14 @@ export const RemotionRoot: React.FC = () => {
         height={HEIGHT}
         fps={FPS}
         durationInFrames={RUSSLAND_FRAMES}
+      />
+      <Composition
+        id="Tatort"
+        component={Tatort}
+        width={WIDTH}
+        height={HEIGHT}
+        fps={FPS}
+        durationInFrames={TATORT_FRAMES}
       />
     </>
   );

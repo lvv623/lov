@@ -1,0 +1,641 @@
+[
+  {
+    "scene": 0,
+    "on": 0,
+    "kind": "card",
+    "title": "6 TÄTER"
+  },
+  {
+    "scene": 0,
+    "on": 4,
+    "kind": "Board",
+    "title": "6 FÄLLE"
+  },
+  {
+    "scene": 0,
+    "on": 12,
+    "kind": "Board",
+    "title": "BIS HEUTE",
+    "v": 1
+  },
+  {
+    "scene": 1,
+    "on": 0,
+    "kind": "card",
+    "title": "FALL 1"
+  },
+  {
+    "scene": 1,
+    "on": 2,
+    "kind": "Akte",
+    "title": "ERNST A. WAGNER",
+    "who": 0,
+    "lines": [
+      ["GEBOREN", "1874"],
+      ["BERUF", "Lehrer"],
+      ["FAMILIE", "verheiratet, 4 Kinder"],
+      ["TATORT", "Degerloch, Mühlhausen"],
+      ["TATZEIT", "September 1913"]
+    ]
+  },
+  {
+    "scene": 1,
+    "on": 11,
+    "kind": "School",
+    "title": "EIN DORF\nVERSPOTTET IHN?"
+  },
+  {
+    "scene": 1,
+    "on": 20,
+    "kind": "Plan",
+    "title": "HEIMLICHER PLAN"
+  },
+  {
+    "scene": 2,
+    "on": 0,
+    "kind": "card",
+    "title": "4. SEPT.\n1913"
+  },
+  {
+    "scene": 2,
+    "on": 4,
+    "kind": "DarkHouse",
+    "title": "DEGERLOCH"
+  },
+  {
+    "scene": 2,
+    "on": 13,
+    "kind": "Train",
+    "title": "NACH MÜHLHAUSEN"
+  },
+  {
+    "scene": 2,
+    "on": 21,
+    "kind": "VillageFire",
+    "title": "NACHTS: FEUER"
+  },
+  {
+    "scene": 2,
+    "on": 25,
+    "kind": "Shoot",
+    "title": "DANN SCHIESST ER",
+    "n": 0.5
+  },
+  {
+    "scene": 2,
+    "on": 29,
+    "kind": "Bullet",
+    "title": "9 WEITERE TOTE"
+  },
+  {
+    "scene": 3,
+    "on": 0,
+    "kind": "Mob",
+    "title": "ÜBERWÄLTIGT"
+  },
+  {
+    "scene": 3,
+    "on": 3,
+    "kind": "Court",
+    "title": "NIE VERURTEILT",
+    "who": 0,
+    "v": 1
+  },
+  {
+    "scene": 3,
+    "on": 13,
+    "kind": "Cell",
+    "title": "HEILANSTALT",
+    "v": 1914
+  },
+  {
+    "scene": 3,
+    "on": 19,
+    "kind": "Akte",
+    "title": "GESTORBEN 1938",
+    "who": 0,
+    "lines": [
+      ["TODESOPFER", "14"],
+      ["STRAFE", "keine: schuldunfähig"],
+      ["UNTERBRINGUNG", "rund 24 Jahre"],
+      ["GESTORBEN", "27. April 1938"],
+      ["ORT", "Anstalt Winnental"]
+    ],
+    "v": 1
+  },
+  {
+    "scene": 4,
+    "on": 0,
+    "kind": "card",
+    "title": "FALL 2"
+  },
+  {
+    "scene": 4,
+    "on": 2,
+    "kind": "Akte",
+    "title": "FRITZ HAARMANN",
+    "who": 1,
+    "lines": [
+      ["GEBOREN", "1879"],
+      ["BERUF", "Händler"],
+      ["NEBENBEI", "Polizeispitzel"],
+      ["TATORT", "Hannover"],
+      ["TATZEIT", "1918 bis 1924"]
+    ]
+  },
+  {
+    "scene": 4,
+    "on": 6,
+    "kind": "Market",
+    "title": "NUR EIN HÄNDLER?"
+  },
+  {
+    "scene": 4,
+    "on": 11,
+    "kind": "Police",
+    "title": "SPITZEL DER\nPOLIZEI",
+    "who": 1
+  },
+  {
+    "scene": 5,
+    "on": 0,
+    "kind": "Station",
+    "title": "HAUPTBAHNHOF",
+    "who": 1
+  },
+  {
+    "scene": 5,
+    "on": 9,
+    "kind": "Alley",
+    "title": "IN DIE FALLE",
+    "who": 1
+  },
+  {
+    "scene": 5,
+    "on": 15,
+    "kind": "Clothes",
+    "title": "KLEIDUNG\nVERKAUFT"
+  },
+  {
+    "scene": 5,
+    "on": 20,
+    "kind": "River",
+    "title": "DER FUND 1924"
+  },
+  {
+    "scene": 6,
+    "on": 0,
+    "kind": "Court",
+    "title": "DAS URTEIL",
+    "who": 1
+  },
+  {
+    "scene": 6,
+    "on": 2,
+    "kind": "card",
+    "title": "24 MORDE",
+    "count": [24, " MORDE"]
+  },
+  {
+    "scene": 6,
+    "on": 4,
+    "kind": "Guillotine",
+    "title": "15. APRIL 1925"
+  },
+  {
+    "scene": 6,
+    "on": 17,
+    "kind": "Jar",
+    "title": "FAST 90 JAHRE\nAUFBEWAHRT"
+  },
+  {
+    "scene": 6,
+    "on": 28,
+    "kind": "Akte",
+    "title": "2014 EINGEÄSCHERT",
+    "who": 1,
+    "lines": [
+      ["VERURTEILT FÜR", "24 Morde"],
+      ["STRAFE", "Todesstrafe"],
+      ["GESTORBEN", "15. April 1925"],
+      ["ALTER", "45 Jahre"]
+    ],
+    "v": 1
+  },
+  {
+    "scene": 7,
+    "on": 0,
+    "kind": "card",
+    "title": "FALL 3"
+  },
+  {
+    "scene": 7,
+    "on": 2,
+    "kind": "Akte",
+    "title": "PETER KÜRTEN",
+    "who": 2,
+    "lines": [
+      ["GEBOREN", "1883"],
+      ["GEBURTSORT", "Mülheim am Rhein"],
+      ["BEINAME", "Vampir von Düsseldorf"],
+      ["FAMILIE", "verheiratet"]
+    ]
+  },
+  {
+    "scene": 7,
+    "on": 4,
+    "kind": "Kids",
+    "title": "13 KINDER"
+  },
+  {
+    "scene": 7,
+    "on": 13,
+    "kind": "Cell",
+    "title": "JAHRE HINTER\nGITTERN",
+    "who": 2
+  },
+  {
+    "scene": 8,
+    "on": 0,
+    "kind": "Lamp",
+    "title": "DÜSSELDORF\nIN PANIK",
+    "who": 2
+  },
+  {
+    "scene": 8,
+    "on": 6,
+    "kind": "News",
+    "title": "DIE PRESSE"
+  },
+  {
+    "scene": 8,
+    "on": 14,
+    "kind": "Couple",
+    "title": "SEINE FRAU\nAHNT NICHTS"
+  },
+  {
+    "scene": 9,
+    "on": 0,
+    "kind": "Couple",
+    "title": "DAS GESTÄNDNIS",
+    "v": 1
+  },
+  {
+    "scene": 9,
+    "on": 7,
+    "kind": "Police",
+    "title": "SIE GEHT\nZUR POLIZEI",
+    "v": 1
+  },
+  {
+    "scene": 9,
+    "on": 11,
+    "kind": "Church",
+    "title": "FESTGENOMMEN"
+  },
+  {
+    "scene": 9,
+    "on": 17,
+    "kind": "card",
+    "title": "9 MORDE"
+  },
+  {
+    "scene": 9,
+    "on": 19,
+    "kind": "Court",
+    "title": "9 × TODESSTRAFE",
+    "who": 2
+  },
+  {
+    "scene": 9,
+    "on": 22,
+    "kind": "Guillotine",
+    "title": "2. JULI 1931"
+  },
+  {
+    "scene": 9,
+    "on": 31,
+    "kind": "Akte",
+    "title": "MIT 48 JAHREN",
+    "who": 2,
+    "lines": [
+      ["VERURTEILT FÜR", "9 Morde"],
+      ["STRAFE", "9 × Todesstrafe"],
+      ["GESTORBEN", "2. Juli 1931"],
+      ["ORT", "Köln"]
+    ],
+    "v": 1
+  },
+  {
+    "scene": 10,
+    "on": 0,
+    "kind": "card",
+    "title": "FALL 4"
+  },
+  {
+    "scene": 10,
+    "on": 2,
+    "kind": "Ruins",
+    "title": "BERLIN 1948"
+  },
+  {
+    "scene": 10,
+    "on": 9,
+    "kind": "Akte",
+    "title": "WERNER GLADOW",
+    "who": 3,
+    "lines": [
+      ["GEBOREN", "1931"],
+      ["ALTER", "17 Jahre"],
+      ["TATORT", "Berlin"],
+      ["TATZEIT", "1948 und 1949"]
+    ]
+  },
+  {
+    "scene": 10,
+    "on": 14,
+    "kind": "Capone",
+    "title": "WIE AL CAPONE"
+  },
+  {
+    "scene": 10,
+    "on": 20,
+    "kind": "Gang",
+    "title": "DIE BANDE"
+  },
+  {
+    "scene": 11,
+    "on": 0,
+    "kind": "Robbery",
+    "title": "ÜBERFÄLLE"
+  },
+  {
+    "scene": 11,
+    "on": 5,
+    "kind": "Robbery",
+    "title": "GETEILTE STADT",
+    "v": 1
+  },
+  {
+    "scene": 11,
+    "on": 10,
+    "kind": "Shoot",
+    "title": "SIE SCHIESSEN",
+    "who": 3,
+    "v": 1,
+    "n": 0.6
+  },
+  {
+    "scene": 11,
+    "on": 13,
+    "kind": "Bullet",
+    "title": "ES GIBT TOTE",
+    "who": 3,
+    "v": 1
+  },
+  {
+    "scene": 12,
+    "on": 0,
+    "kind": "Siege",
+    "title": "1949: UMSTELLT"
+  },
+  {
+    "scene": 12,
+    "on": 10,
+    "kind": "Siege",
+    "title": "FEUERGEFECHT",
+    "v": 1
+  },
+  {
+    "scene": 12,
+    "on": 14,
+    "kind": "Bullet",
+    "title": "ES IST VORBEI",
+    "who": 3,
+    "v": 2
+  },
+  {
+    "scene": 12,
+    "on": 18,
+    "kind": "Guillotine",
+    "title": "1950"
+  },
+  {
+    "scene": 12,
+    "on": 24,
+    "kind": "Akte",
+    "title": "NUR 19 JAHRE ALT",
+    "who": 3,
+    "lines": [
+      ["VERURTEILT FÜR", "Mord und Raub"],
+      ["STRAFE", "Todesstrafe"],
+      ["GESTORBEN", "1950"],
+      ["ALTER", "19 Jahre"]
+    ],
+    "v": 1
+  },
+  {
+    "scene": 13,
+    "on": 0,
+    "kind": "card",
+    "title": "FALL 5"
+  },
+  {
+    "scene": 13,
+    "on": 2,
+    "kind": "Akte",
+    "title": "FRITZ HONKA",
+    "who": 4,
+    "lines": [
+      ["GEBOREN", "1935"],
+      ["BERUF", "Nachtwächter"],
+      ["TATORT", "Hamburg"],
+      ["TATZEIT", "1970 bis 1975"]
+    ]
+  },
+  {
+    "scene": 13,
+    "on": 9,
+    "kind": "Bar",
+    "title": "KNEIPEN AUF\nST. PAULI"
+  },
+  {
+    "scene": 13,
+    "on": 18,
+    "kind": "Bar",
+    "title": "GOLDENER\nHANDSCHUH",
+    "v": 1
+  },
+  {
+    "scene": 14,
+    "on": 0,
+    "kind": "card",
+    "title": "1970 –\n1975"
+  },
+  {
+    "scene": 14,
+    "on": 4,
+    "kind": "Candles",
+    "title": "VIER FRAUEN",
+    "n": 4
+  },
+  {
+    "scene": 14,
+    "on": 14,
+    "kind": "Lamp",
+    "title": "WER SUCHT SIE?",
+    "v": 1
+  },
+  {
+    "scene": 15,
+    "on": 0,
+    "kind": "AtticFire",
+    "title": "JULI 1975"
+  },
+  {
+    "scene": 15,
+    "on": 15,
+    "kind": "Court",
+    "title": "15 JAHRE UND\nPSYCHIATRIE",
+    "who": 4
+  },
+  {
+    "scene": 15,
+    "on": 26,
+    "kind": "Home",
+    "title": "1993: FREI"
+  },
+  {
+    "scene": 15,
+    "on": 36,
+    "kind": "Akte",
+    "title": "GESTORBEN 1998",
+    "who": 4,
+    "lines": [
+      ["OPFER", "4 Frauen"],
+      ["STRAFE", "15 Jahre + Psychiatrie"],
+      ["ENTLASSEN", "1993"],
+      ["GESTORBEN", "19. Oktober 1998"]
+    ],
+    "v": 1
+  },
+  {
+    "scene": 16,
+    "on": 0,
+    "kind": "card",
+    "title": "FALL 6"
+  },
+  {
+    "scene": 16,
+    "on": 2,
+    "kind": "Akte",
+    "title": "NIELS HÖGEL",
+    "who": 5,
+    "lines": [
+      ["GEBOREN", "1976"],
+      ["BERUF", "Krankenpfleger"],
+      ["TATORT", "Oldenburg, Delmenhorst"],
+      ["TATZEIT", "2000 bis 2005"]
+    ]
+  },
+  {
+    "scene": 16,
+    "on": 9,
+    "kind": "Ward",
+    "title": "HEIMLICH GESPRITZT"
+  },
+  {
+    "scene": 16,
+    "on": 14,
+    "kind": "Ward",
+    "title": "HERZ VERSAGT",
+    "v": 1
+  },
+  {
+    "scene": 16,
+    "on": 18,
+    "kind": "Ward",
+    "title": "ALS HELD?",
+    "v": 2
+  },
+  {
+    "scene": 17,
+    "on": 0,
+    "kind": "Caught",
+    "title": "2005: ERTAPPT"
+  },
+  {
+    "scene": 17,
+    "on": 7,
+    "kind": "card",
+    "title": "JAHRE\nSPÄTER …"
+  },
+  {
+    "scene": 17,
+    "on": 14,
+    "kind": "Graves",
+    "title": "130 TOTE\nEXHUMIERT"
+  },
+  {
+    "scene": 18,
+    "on": 0,
+    "kind": "Court",
+    "title": "2019: DAS URTEIL",
+    "who": 5
+  },
+  {
+    "scene": 18,
+    "on": 3,
+    "kind": "Candles",
+    "title": "85 MORDE",
+    "n": 85
+  },
+  {
+    "scene": 18,
+    "on": 5,
+    "kind": "Cell",
+    "title": "LEBENSLANG",
+    "who": 5
+  },
+  {
+    "scene": 18,
+    "on": 7,
+    "kind": "Akte",
+    "title": "MIND. 28 JAHRE",
+    "who": 5,
+    "lines": [
+      ["VERURTEILT FÜR", "85 Morde"],
+      ["STRAFE", "lebenslang"],
+      ["MINDESTENS", "28 Jahre"],
+      ["STATUS", "im Gefängnis"]
+    ],
+    "v": 2
+  },
+  {
+    "scene": 19,
+    "on": 0,
+    "kind": "Candles",
+    "title": "JEDE ZAHL\nEIN MENSCH",
+    "n": 40
+  },
+  {
+    "scene": 19,
+    "on": 9,
+    "kind": "Candles",
+    "title": "NIE VERGESSEN",
+    "n": 40
+  },
+  {
+    "scene": 19,
+    "on": 15,
+    "kind": "Board",
+    "title": "WELCHER FALL?",
+    "v": 2
+  },
+  {
+    "scene": 19,
+    "on": 21,
+    "kind": "end",
+    "title": "SCHREIB'S\nJETZT!"
+  }
+]

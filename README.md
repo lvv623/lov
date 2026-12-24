@@ -7,6 +7,7 @@
 | `Manni` | 3D-Comedy im Retro-Look |
 | `Herne` | „Herne – die dunkle Akte“, echte Fälle mit Karten und Clay-Figuren |
 | `Russland` | „Russland und seine Tiere“, Rot-Schwarz-Karten mit laufenden 3D-Tieren |
+| `Tatort` | „Tatort Deutschland“, sechs Kriminalfälle mit flachen Papierfiguren, Schuss und Zeitlupe |
 | `ClayTest` | Testbild aller Clay-Posen und Gegenstände |
 | `BlackRed` | „Toxische Liebe“ im Stil black-red |
 
@@ -97,3 +98,9 @@ Komposition `Russland`, rendern mit `npx remotion render Russland out/russland.m
 Flagge, Wappen und Porträt (`public/russland/bild-*`) sind Bilder Dritter und liegen nicht im Repository. `scripts/russland/bilder.py` erzeugt sie aus eigenen Bildern neu.
 
 Wolf, Husky und Hirsch: Modelle von Quaternius (CC0). Karte: Natural Earth (gemeinfrei). Die übrigen Tiere sind in `src/russland/animals.tsx` selbst gebaut (`AnimalTest` zeigt alle).
+
+## Tatort Deutschland
+
+Komposition `Tatort`, rendern mit `npx remotion render Tatort out/tatort.mp4 --gl=swangle`. Schnitte, Titel und Akten stehen in `scripts/tatort/shots.py`, die Texte in `scripts/tatort/voices.mjs`, Musik und alle Geräusche erzeugt `python3 scripts/tatort/sound.py`. Nach Textänderungen in dieser Reihenfolge ausführen: Stimmen, Schnittliste, Ton.
+
+Figuren (`src/tatort/puppet.tsx`) und Bühnen (`src/tatort/sets.tsx`) sind selbst gezeichnet, es sind keine Fotos enthalten.
