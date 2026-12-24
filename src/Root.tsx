@@ -1,3 +1,4 @@
+import { Kinshasa, KINSHASA_FRAMES } from "./kinshasa/Kinshasa";
 import { Tatort, TATORT_FRAMES } from "./tatort/Tatort";
 import { type CalculateMetadataFunction, Composition } from "remotion";
 import { Heist, HEIST_FRAMES } from "./heist/Heist";
@@ -125,6 +126,14 @@ export const RemotionRoot: React.FC = () => {
         height={HEIGHT}
         fps={FPS}
         durationInFrames={RUSSLAND_FRAMES}
+      />
+      <Composition
+        id="Kinshasa"
+        component={Kinshasa}
+        durationInFrames={KINSHASA_FRAMES}
+        fps={60}
+        width={1080}
+        height={1920}
       />
       <Composition
         id="Tatort"

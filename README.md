@@ -8,6 +8,7 @@
 | `Herne` | „Herne – die dunkle Akte“, echte Fälle mit Karten und Clay-Figuren |
 | `Russland` | „Russland und seine Tiere“, Rot-Schwarz-Karten mit laufenden 3D-Tieren |
 | `Tatort` | „Tatort Deutschland“, sechs Kriminalfälle mit flachen Papierfiguren, Schuss und Zeitlupe |
+| `Kinshasa` | „Kinshasa 1974“, dramatisierte 3D-Rekonstruktion des Boxkampfs Ali gegen Foreman |
 | `ClayTest` | Testbild aller Clay-Posen und Gegenstände |
 | `BlackRed` | „Toxische Liebe“ im Stil black-red |
 
@@ -104,3 +105,15 @@ Wolf, Husky und Hirsch: Modelle von Quaternius (CC0). Karte: Natural Earth (geme
 Komposition `Tatort`, rendern mit `npx remotion render Tatort out/tatort.mp4 --gl=swangle`. Schnitte, Titel und Akten stehen in `scripts/tatort/shots.py`, die Texte in `scripts/tatort/voices.mjs`, Musik und alle Geräusche erzeugt `python3 scripts/tatort/sound.py`. Neun Geräusche (Zellentür, Funk, Donner usw.) kommen über `scripts/tatort/geraeusche.mjs` von ElevenLabs. Nach Textänderungen in dieser Reihenfolge ausführen: Stimmen, Schnittliste, Ton.
 
 Figuren (`src/tatort/puppet.tsx`) und Bühnen (`src/tatort/sets.tsx`) sind selbst gezeichnet, Licht-, Kamera- und Störeffekte stehen in `src/tatort/effects.tsx`, Titelanimationen in `src/tatort/text.tsx`. Das Video läuft mit 60 Bildern pro Sekunde. Es sind keine Fotos enthalten.
+
+## Kinshasa 1974
+
+Komposition `Kinshasa` (66 Sekunden, 60 Bilder pro Sekunde), rendern mit `npx remotion render Kinshasa out/kinshasa.mp4 --gl=swangle`. Es ist eine dramatisierte 3D-Rekonstruktion, kein Originalmaterial, und wird im Video auch so bezeichnet. Fotos sind nicht enthalten.
+
+- `src/kinshasa/ablauf.ts`: Drehbuch mit Schnitten, Zeitlupen und Treffern. Bild und Ton lesen ihre Zeiten von hier.
+- `src/kinshasa/figur.ts`: Boxer und Ringrichter (Skelett, Haut, Kleidung, Handschuhe, Stiefel), wiederverwendbar.
+- `src/kinshasa/arena.ts`: Ring mit nachgebenden Seilen, Publikum, Scheinwerfer, Anzeigetafel, Glocke, Gürtel, 3D-Schrift, Schweiß.
+- `src/kinshasa/buehne.ts` und `kamera.ts`: Regie, Kamerafahrten, Schärfentiefe, Unschärfe, Druckwellen, Filmkorn.
+- `scripts/kinshasa/`: `voices.mjs` (Stimme), `geraeusche.mjs` (Geräusche), `zeiten.mjs` und danach `sound.py` (Tonspur), `bewegung.py` (Bewegungsdaten), `figuren/` (Körperformen), `schrift.py` (3D-Buchstaben).
+
+Quellen: Körperformen aus MakeHuman (CC0). Bewegungen aus der CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu, gefördert durch NSF EIA-0196217), BVH-Fassung von cgspeed. Stimme und neun Geräusche von ElevenLabs.

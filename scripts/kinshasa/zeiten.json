@@ -1,0 +1,469 @@
+{
+ "hits": [
+  {
+   "shot": "schlag1",
+   "w": 1.158,
+   "t": 16.508,
+   "hand": "R",
+   "goal": "guard",
+   "by": "F",
+   "power": 0.75
+  },
+  {
+   "shot": "schlag1",
+   "w": 1.4,
+   "t": 16.75,
+   "hand": "L",
+   "goal": "guard",
+   "by": "F",
+   "power": 0.75
+  },
+  {
+   "shot": "schlag1",
+   "w": 1.642,
+   "t": 16.992,
+   "hand": "R",
+   "goal": "face",
+   "by": "F",
+   "power": 1
+  },
+  {
+   "shot": "ego",
+   "w": 1.4,
+   "t": 18.208,
+   "hand": "R",
+   "goal": "guard",
+   "by": "F",
+   "power": 0.75
+  },
+  {
+   "shot": "ego",
+   "w": 1.592,
+   "t": 18.508,
+   "hand": "L",
+   "goal": "guard",
+   "by": "F",
+   "power": 0.75
+  },
+  {
+   "shot": "ego",
+   "w": 1.792,
+   "t": 18.81,
+   "hand": "R",
+   "goal": "guard",
+   "by": "F",
+   "power": 0.75
+  },
+  {
+   "shot": "koerper",
+   "w": 1.133,
+   "t": 19.562,
+   "hand": "R",
+   "goal": "body",
+   "by": "F",
+   "power": 1
+  },
+  {
+   "shot": "koerper",
+   "w": 1.3,
+   "t": 19.743,
+   "hand": "L",
+   "goal": "body",
+   "by": "F",
+   "power": 1
+  },
+  {
+   "shot": "koerper",
+   "w": 1.475,
+   "t": 19.934,
+   "hand": "R",
+   "goal": "face",
+   "by": "F",
+   "power": 1
+  },
+  {
+   "shot": "schulter",
+   "w": 0.867,
+   "t": 20.831,
+   "hand": "R",
+   "goal": "guard",
+   "by": "F",
+   "power": 0.75
+  },
+  {
+   "shot": "schulter",
+   "w": 1.142,
+   "t": 21.117,
+   "hand": "L",
+   "goal": "face",
+   "by": "F",
+   "power": 1
+  },
+  {
+   "shot": "schulter",
+   "w": 1.483,
+   "t": 21.471,
+   "hand": "R",
+   "goal": "guard",
+   "by": "F",
+   "power": 0.75
+  },
+  {
+   "shot": "deckung",
+   "w": 4.5,
+   "t": 25.955,
+   "hand": "R",
+   "goal": "guard",
+   "by": "F",
+   "power": 0.75
+  },
+  {
+   "shot": "deckung",
+   "w": 4.675,
+   "t": 26.297,
+   "hand": "L",
+   "goal": "body",
+   "by": "F",
+   "power": 1
+  },
+  {
+   "shot": "deckung",
+   "w": 4.9,
+   "t": 26.775,
+   "hand": "R",
+   "goal": "guard",
+   "by": "F",
+   "power": 0.75
+  },
+  {
+   "shot": "zeitlupe",
+   "w": 1.4,
+   "t": 27.883,
+   "hand": "R",
+   "goal": "guard",
+   "by": "F",
+   "power": 1.125
+  },
+  {
+   "shot": "zeitlupe",
+   "w": 1.592,
+   "t": 29.358,
+   "hand": "L",
+   "goal": "guard",
+   "by": "F",
+   "power": 1.125
+  },
+  {
+   "shot": "zeitlupe",
+   "w": 1.792,
+   "t": 30.993,
+   "hand": "R",
+   "goal": "guard",
+   "by": "F",
+   "power": 1.125
+  },
+  {
+   "shot": "muede",
+   "w": 3.25,
+   "t": 33.2,
+   "hand": "R",
+   "goal": "guard",
+   "by": "F",
+   "power": 0.26249999999999996
+  },
+  {
+   "shot": "muede",
+   "w": 3.417,
+   "t": 33.713,
+   "hand": "L",
+   "goal": "guard",
+   "by": "F",
+   "power": 0.26249999999999996
+  },
+  {
+   "shot": "rope",
+   "w": 3.258,
+   "t": 37.345,
+   "hand": "R",
+   "goal": "guard",
+   "by": "F",
+   "power": 0.30000000000000004
+  },
+  {
+   "shot": "konter",
+   "w": 1.15,
+   "t": 42.311,
+   "hand": "R",
+   "goal": "face",
+   "by": "A",
+   "power": 1
+  },
+  {
+   "shot": "konter",
+   "w": 1.367,
+   "t": 42.573,
+   "hand": "L",
+   "goal": "face",
+   "by": "A",
+   "power": 1
+  },
+  {
+   "shot": "konter",
+   "w": 1.567,
+   "t": 42.831,
+   "hand": "R",
+   "goal": "face",
+   "by": "A",
+   "power": 1
+  },
+  {
+   "shot": "kreis1",
+   "w": 1.4,
+   "t": 43.812,
+   "hand": "R",
+   "goal": "face",
+   "by": "A",
+   "power": 1
+  },
+  {
+   "shot": "kreis1",
+   "w": 1.592,
+   "t": 44.399,
+   "hand": "L",
+   "goal": "body",
+   "by": "A",
+   "power": 1
+  },
+  {
+   "shot": "kreis1",
+   "w": 1.792,
+   "t": 44.776,
+   "hand": "R",
+   "goal": "face",
+   "by": "A",
+   "power": 1
+  },
+  {
+   "shot": "kreis2",
+   "w": 0.867,
+   "t": 45.912,
+   "hand": "R",
+   "goal": "face",
+   "by": "A",
+   "power": 1
+  },
+  {
+   "shot": "kreis2",
+   "w": 1.142,
+   "t": 46.503,
+   "hand": "L",
+   "goal": "face",
+   "by": "A",
+   "power": 1
+  },
+  {
+   "shot": "kreis2",
+   "w": 1.483,
+   "t": 46.969,
+   "hand": "R",
+   "goal": "face",
+   "by": "A",
+   "power": 1
+  },
+  {
+   "shot": "rechte",
+   "w": 1.092,
+   "t": 48.073,
+   "hand": "L",
+   "goal": "face",
+   "by": "A",
+   "power": 2.2
+  },
+  {
+   "shot": "rechte",
+   "w": 1.308,
+   "t": 49.237,
+   "hand": "R",
+   "goal": "face",
+   "by": "A",
+   "power": 2.2
+  }
+ ],
+ "shots": [
+  {
+   "id": "licht",
+   "a": 0,
+   "b": 2.75
+  },
+  {
+   "id": "handschuhe",
+   "a": 2.75,
+   "b": 4.9
+  },
+  {
+   "id": "flug",
+   "a": 4.9,
+   "b": 8.6
+  },
+  {
+   "id": "foreman",
+   "a": 8.6,
+   "b": 10.75
+  },
+  {
+   "id": "duell",
+   "a": 10.75,
+   "b": 12.15
+  },
+  {
+   "id": "ali",
+   "a": 12.15,
+   "b": 14.6
+  },
+  {
+   "id": "glocke",
+   "a": 14.6,
+   "b": 15.95
+  },
+  {
+   "id": "schlag1",
+   "a": 15.95,
+   "b": 17.65
+  },
+  {
+   "id": "ego",
+   "a": 17.65,
+   "b": 19.2
+  },
+  {
+   "id": "koerper",
+   "a": 19.2,
+   "b": 20.45
+  },
+  {
+   "id": "schulter",
+   "a": 20.45,
+   "b": 21.8
+  },
+  {
+   "id": "plan",
+   "a": 21.8,
+   "b": 23.6
+  },
+  {
+   "id": "seile",
+   "a": 23.6,
+   "b": 25.35
+  },
+  {
+   "id": "deckung",
+   "a": 25.35,
+   "b": 27.2
+  },
+  {
+   "id": "zeitlupe",
+   "a": 27.2,
+   "b": 31.9
+  },
+  {
+   "id": "muede",
+   "a": 31.9,
+   "b": 34.3
+  },
+  {
+   "id": "augen",
+   "a": 34.3,
+   "b": 35.9
+  },
+  {
+   "id": "rope",
+   "a": 35.9,
+   "b": 40.3
+  },
+  {
+   "id": "runde8",
+   "a": 40.3,
+   "b": 41.7
+  },
+  {
+   "id": "konter",
+   "a": 41.7,
+   "b": 43.2
+  },
+  {
+   "id": "kreis1",
+   "a": 43.2,
+   "b": 45.3
+  },
+  {
+   "id": "kreis2",
+   "a": 45.3,
+   "b": 47.3
+  },
+  {
+   "id": "rechte",
+   "a": 47.3,
+   "b": 50.25
+  },
+  {
+   "id": "fall",
+   "a": 50.25,
+   "b": 52.4
+  },
+  {
+   "id": "zaehlen",
+   "a": 52.4,
+   "b": 55.4
+  },
+  {
+   "id": "zaehlen2",
+   "a": 55.4,
+   "b": 58
+  },
+  {
+   "id": "sieg",
+   "a": 58,
+   "b": 61.4
+  },
+  {
+   "id": "greatest",
+   "a": 61.4,
+   "b": 66
+  }
+ ],
+ "voices": [
+  1.5,
+  4.9,
+  14.6,
+  21.8,
+  32.2,
+  40.3,
+  50.6,
+  58
+ ],
+ "bell": [
+  15.15,
+  15.55,
+  15.95
+ ],
+ "count": [
+  52.7,
+  53.27,
+  53.84,
+  54.410000000000004,
+  54.980000000000004,
+  55.550000000000004,
+  56.120000000000005,
+  56.690000000000005,
+  57.260000000000005,
+  57.830000000000005
+ ],
+ "lights": [
+  0.5,
+  1.4,
+  2.3
+ ],
+ "fall": 51.35264775719347,
+ "greatest": 62.25,
+ "length": 66
+}

@@ -1,0 +1,487 @@
+[
+ {
+  "text": "Stell dir vor, du stehst in einem Boxring.",
+  "words": [
+   {
+    "text": "Stell",
+    "start": 0,
+    "end": 0.24
+   },
+   {
+    "text": "dir",
+    "start": 0.28,
+    "end": 0.4
+   },
+   {
+    "text": "vor,",
+    "start": 0.48,
+    "end": 0.96
+   },
+   {
+    "text": "du",
+    "start": 0.987,
+    "end": 1.04
+   },
+   {
+    "text": "stehst",
+    "start": 1.093,
+    "end": 1.36
+   },
+   {
+    "text": "in",
+    "start": 1.413,
+    "end": 1.52
+   },
+   {
+    "text": "einem",
+    "start": 1.547,
+    "end": 1.68
+   },
+   {
+    "text": "Boxring.",
+    "start": 1.78,
+    "end": 2.4
+   }
+  ]
+ },
+ {
+  "text": "Vor dir steht der gefürchtetste Schwergewichtsboxer seiner Zeit. George Foreman. Fast niemand glaubt, dass Muhammad Ali diesen Kampf gewinnen kann.",
+  "words": [
+   {
+    "text": "Vor",
+    "start": 0,
+    "end": 0.16
+   },
+   {
+    "text": "dir",
+    "start": 0.22,
+    "end": 0.4
+   },
+   {
+    "text": "steht",
+    "start": 0.453,
+    "end": 0.72
+   },
+   {
+    "text": "der",
+    "start": 0.76,
+    "end": 0.88
+   },
+   {
+    "text": "gefürchtetste",
+    "start": 0.94,
+    "end": 1.76
+   },
+   {
+    "text": "Schwergewichtsboxer",
+    "start": 1.808,
+    "end": 2.88
+   },
+   {
+    "text": "seiner",
+    "start": 2.926,
+    "end": 3.2
+   },
+   {
+    "text": "Zeit.",
+    "start": 3.264,
+    "end": 3.68
+   },
+   {
+    "text": "George",
+    "start": 3.806,
+    "end": 4.56
+   },
+   {
+    "text": "Foreman.",
+    "start": 4.672,
+    "end": 5.84
+   },
+   {
+    "text": "Fast",
+    "start": 5.936,
+    "end": 6.32
+   },
+   {
+    "text": "niemand",
+    "start": 6.347,
+    "end": 6.72
+   },
+   {
+    "text": "glaubt,",
+    "start": 6.747,
+    "end": 7.12
+   },
+   {
+    "text": "dass",
+    "start": 7.136,
+    "end": 7.2
+   },
+   {
+    "text": "Muhammad",
+    "start": 7.253,
+    "end": 7.68
+   },
+   {
+    "text": "Ali",
+    "start": 7.76,
+    "end": 8
+   },
+   {
+    "text": "diesen",
+    "start": 8.046,
+    "end": 8.32
+   },
+   {
+    "text": "Kampf",
+    "start": 8.352,
+    "end": 8.56
+   },
+   {
+    "text": "gewinnen",
+    "start": 8.62,
+    "end": 8.96
+   },
+   {
+    "text": "kann.",
+    "start": 9.008,
+    "end": 9.36
+   }
+  ]
+ },
+ {
+  "text": "Die Glocke ertönt. Foreman schlägt immer wieder zu.",
+  "words": [
+   {
+    "text": "Die",
+    "start": 0,
+    "end": 0.08
+   },
+   {
+    "text": "Glocke",
+    "start": 0.133,
+    "end": 0.48
+   },
+   {
+    "text": "ertönt.",
+    "start": 0.56,
+    "end": 1.2
+   },
+   {
+    "text": "Foreman",
+    "start": 1.328,
+    "end": 2
+   },
+   {
+    "text": "schlägt",
+    "start": 2.04,
+    "end": 2.32
+   },
+   {
+    "text": "immer",
+    "start": 2.36,
+    "end": 2.56
+   },
+   {
+    "text": "wieder",
+    "start": 2.606,
+    "end": 2.88
+   },
+   {
+    "text": "zu.",
+    "start": 3.013,
+    "end": 3.36
+   }
+  ]
+ },
+ {
+  "text": "Doch Ali hat einen Plan. Er lehnt sich gegen die Seile, schützt sich und lässt Foreman seine Kraft verbrauchen.",
+  "words": [
+   {
+    "text": "Doch",
+    "start": 0,
+    "end": 0.16
+   },
+   {
+    "text": "Ali",
+    "start": 0.24,
+    "end": 0.48
+   },
+   {
+    "text": "hat",
+    "start": 0.52,
+    "end": 0.64
+   },
+   {
+    "text": "einen",
+    "start": 0.667,
+    "end": 0.8
+   },
+   {
+    "text": "Plan.",
+    "start": 0.896,
+    "end": 1.64
+   },
+   {
+    "text": "Er",
+    "start": 1.76,
+    "end": 2
+   },
+   {
+    "text": "lehnt",
+    "start": 2.04,
+    "end": 2.24
+   },
+   {
+    "text": "sich",
+    "start": 2.272,
+    "end": 2.4
+   },
+   {
+    "text": "gegen",
+    "start": 2.44,
+    "end": 2.64
+   },
+   {
+    "text": "die",
+    "start": 2.66,
+    "end": 2.72
+   },
+   {
+    "text": "Seile,",
+    "start": 2.8,
+    "end": 3.6
+   },
+   {
+    "text": "schützt",
+    "start": 3.64,
+    "end": 4
+   },
+   {
+    "text": "sich",
+    "start": 4.064,
+    "end": 4.32
+   },
+   {
+    "text": "und",
+    "start": 4.42,
+    "end": 4.72
+   },
+   {
+    "text": "lässt",
+    "start": 4.76,
+    "end": 4.96
+   },
+   {
+    "text": "Foreman",
+    "start": 5.008,
+    "end": 5.36
+   },
+   {
+    "text": "seine",
+    "start": 5.4,
+    "end": 5.6
+   },
+   {
+    "text": "Kraft",
+    "start": 5.653,
+    "end": 5.92
+   },
+   {
+    "text": "verbrauchen.",
+    "start": 5.96,
+    "end": 6.56
+   }
+  ]
+ },
+ {
+  "text": "Runde für Runde wird Foreman langsamer.",
+  "words": [
+   {
+    "text": "Runde",
+    "start": 0,
+    "end": 0.4
+   },
+   {
+    "text": "für",
+    "start": 0.48,
+    "end": 0.72
+   },
+   {
+    "text": "Runde",
+    "start": 0.76,
+    "end": 1.2
+   },
+   {
+    "text": "wird",
+    "start": 1.296,
+    "end": 1.68
+   },
+   {
+    "text": "Foreman",
+    "start": 1.728,
+    "end": 2.08
+   },
+   {
+    "text": "langsamer.",
+    "start": 2.133,
+    "end": 2.8
+   }
+  ]
+ },
+ {
+  "text": "Dann kommt die achte Runde. Ali greift an.",
+  "words": [
+   {
+    "text": "Dann",
+    "start": 0,
+    "end": 0.16
+   },
+   {
+    "text": "kommt",
+    "start": 0.2,
+    "end": 0.4
+   },
+   {
+    "text": "die",
+    "start": 0.44,
+    "end": 0.56
+   },
+   {
+    "text": "achte",
+    "start": 0.62,
+    "end": 0.96
+   },
+   {
+    "text": "Runde.",
+    "start": 1,
+    "end": 1.36
+   },
+   {
+    "text": "Ali",
+    "start": 1.56,
+    "end": 2.16
+   },
+   {
+    "text": "greift",
+    "start": 2.22,
+    "end": 2.56
+   },
+   {
+    "text": "an.",
+    "start": 2.64,
+    "end": 2.96
+   }
+  ]
+ },
+ {
+  "text": "Foreman fällt. Der Ringrichter zählt.",
+  "words": [
+   {
+    "text": "Foreman",
+    "start": 0,
+    "end": 0.32
+   },
+   {
+    "text": "fällt.",
+    "start": 0.4,
+    "end": 1.12
+   },
+   {
+    "text": "Der",
+    "start": 1.2,
+    "end": 1.44
+   },
+   {
+    "text": "Ringrichter",
+    "start": 1.488,
+    "end": 2
+   },
+   {
+    "text": "zählt.",
+    "start": 2.08,
+    "end": 2.56
+   }
+  ]
+ },
+ {
+  "text": "Und in dieser Nacht beweist Muhammad Ali der Welt, warum er sich The Greatest nennt.",
+  "words": [
+   {
+    "text": "Und",
+    "start": 0,
+    "end": 0.16
+   },
+   {
+    "text": "in",
+    "start": 0.187,
+    "end": 0.24
+   },
+   {
+    "text": "dieser",
+    "start": 0.286,
+    "end": 0.56
+   },
+   {
+    "text": "Nacht",
+    "start": 0.627,
+    "end": 0.96
+   },
+   {
+    "text": "beweist",
+    "start": 1,
+    "end": 1.36
+   },
+   {
+    "text": "Muhammad",
+    "start": 1.413,
+    "end": 1.84
+   },
+   {
+    "text": "Ali",
+    "start": 1.92,
+    "end": 2.16
+   },
+   {
+    "text": "der",
+    "start": 2.2,
+    "end": 2.32
+   },
+   {
+    "text": "Welt,",
+    "start": 2.384,
+    "end": 3.04
+   },
+   {
+    "text": "warum",
+    "start": 3.08,
+    "end": 3.28
+   },
+   {
+    "text": "er",
+    "start": 3.333,
+    "end": 3.44
+   },
+   {
+    "text": "sich",
+    "start": 3.504,
+    "end": 3.76
+   },
+   {
+    "text": "The",
+    "start": 3.84,
+    "end": 4.08
+   },
+   {
+    "text": "Greatest",
+    "start": 4.16,
+    "end": 4.8
+   },
+   {
+    "text": "nennt.",
+    "start": 4.82,
+    "end": 5.28
+   }
+  ]
+ }
+]
