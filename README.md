@@ -158,6 +158,8 @@ Komposition `Fliegen` (24 Sekunden, 60 Bilder pro Sekunde), rendern mit `npx rem
 - `src/fliegen/film.ts`: Figur mit Maske und eigenem Licht, Halle aus dem Film als Raum (Boden, Wand, Decke mit schaltbaren Leuchtfeldern), Bildschirmwand.
 - `src/fliegen/regie.ts`: 14 Szenen, Kamera, Licht und Beat. `dinge.ts`: Vögel, Federn, Schachkönig. `feintext.ts`: ruhige, feine Schrift.
 - Figureneffekte in `regie.ts` (Listen `KONTUR`, `BLITZ`, `AUGEN`, `VERZERRT`, `GEIST` mit Zeit und Stärke): Leuchtkontur, Silhouettenblitz, Augenlicht, Verzerrung auf dem Bass, nachziehende Kopien.
+- Weitere Listen dort: `ROENTGEN`, `BALKEN`, `FOTO` (Kamerablitze), `POLIZEI` (Blaulicht). Der Laserpointer liegt in `laser.ts`, Datamosh kommt aus vorberechneten Bildern (`MOSH` in `film.ts`).
+- Knochenmodelle fürs Röntgenbild: BodyParts3D, © The Database Center for Life Science, CC BY-SA 2.1 JP.
 - Kino, Rauch und große Schrift kommen aus `src/atemweg/`.
 
-Skripte in `scripts/fliegen/`: `bilder.py maske` (Freistellen mit Robust Video Matting), `hochrechnen.py` (Real-ESRGAN), `bilder.py bilder` (60 fps, Maske, Hintergrund ohne Figur), `zeichen.py` (eingebranntes Logo), `schulter.py` (Feinschliff der Maske), `augen.py` (Augen verfolgen), `analyse.py` (Takt), `sound.py` (sechs leise Akzente unter dem Lied).
+Skripte in `scripts/fliegen/`: `bilder.py maske` (Freistellen mit Robust Video Matting), `hochrechnen.py` (Real-ESRGAN), `bilder.py bilder` (60 fps, Maske, Hintergrund ohne Figur), `zeichen.py` (eingebranntes Logo), `schulter.py` (Feinschliff der Maske), `augen.py` (Augen verfolgen), `knochen.py` (Röntgenbilder), `mosh.py` (Datamosh), `analyse.py` (Takt), `sound.py` (sechs leise Akzente unter dem Lied).

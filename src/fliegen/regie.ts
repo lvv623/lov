@@ -10,6 +10,7 @@ import { Federn, Vogelschwarm, kippen, koenig } from "./dinge";
 import { Feintext, type Zeile } from "./feintext";
 import augen from "./augen.json";
 import { Film, Halle, Monitorwand, Person, Spur, ort } from "./film";
+import { Laser } from "./laser";
 import takt from "./takt.json";
 const V3 = THREE.Vector3;
 type V3 = THREE.Vector3;
@@ -29,10 +30,18 @@ export interface Material {
 /** Schnitte: Intro, Hände, Maske, Drop, Schirme, Perfekt, Hand am Gesicht, Dreifach, Hände, Davon, König, Gott, Suchlicht, Schluss */
 const S = [0, 2.4, 3.57, 4.77, 7.17, 8.92, 10.17, 11.37, 12.57, 13.5, 14.78, 16.77, 17.74, 19.42, LAENGE];
 const SCHLAG: [number, number][] = [[4.77, 1.2], [5.37, 0.35], [6.57, 0.5], [7.77, 0.35], [8.97, 0.7], [10.17, 0.45], [11.37, 0.5], [12.57, 0.45], [13.77, 0.4], [14.37, 0.35], [16.5, 0.9], [16.8, 0.6], [18.6, 0.7], [19.2, 0.3], [20.7, 0.3], [22.07, 0.2]];
+/** Röntgenblitz (8 Bilder); Bilder dazu rechnet scripts/fliegen/knochen.py */
+const ROENTGEN = [4.17, 12.45, 19.67, 22.07];
+/** Kamerablitze: Zeit, Stärke, Seite; bewusst unregelmäßig */
+const FOTO: [number, number, number][] = [[1.52, 0.55, -0.7], [2.93, 0.8, 0.5], [3.28, 0.5, -0.4], [8.12, 0.7, 0.6], [9.35, 1, -0.5], [9.52, 0.6, 0.8], [10.42, 1, 0.3], [10.97, 0.75, -0.8], [15.92, 0.8, 0.6], [16.13, 0.5, -0.5], [19.05, 0.7, 0.4], [20.13, 1, -0.6], [20.47, 0.65, 0.7], [21.62, 0.8, -0.2], [22.55, 0.5, 0.5]];
+/** Blaulicht von außerhalb: Beginn, Ende */
+const POLIZEI: [number, number][] = [[7.25, 8.9], [13.55, 14.78], [17.76, 18.58], [22.6, 23.7]];
+/** Balken über den Augen: Beginn, Dauer */
+const BALKEN: [number, number][] = [[3.63, 0.18], [5.25, 0.14], [13.77, 0.32], [17.27, 0.4], [21.3, 0.36]];
 /** Leuchtkontur: Beginn, Dauer, Stärke */
 const KONTUR: [number, number, number][] = [[4.86, 0.5, 0.8], [8.97, 0.45, 0.7], [11.97, 0.55, 1], [14.14, 0.5, 0.8], [16.86, 0.5, 0.7], [20.7, 0.6, 0.7]];
 /** Verzerrung auf Bassschlägen: Zeit, Stärke */
-const VERZERRT: [number, number][] = [[5.25, 0.55], [7.65, 0.7], [9.6, 0.5], [11.1, 0.7], [12.45, 0.6], [14.4, 0.75], [17.27, 0.45], [19.2, 0.8], [21.3, 0.5]];
+const VERZERRT: [number, number][] = [[5.25, 0.55], [7.65, 0.7], [9.6, 0.5], [11.1, 0.7], [14.4, 0.75], [17.27, 0.45], [19.2, 0.8], [21.3, 0.5]];
 /** Blitz in einer Farbe: Zeit, Bilder, Farbe */
 const BLITZ: [number, number, [number, number, number]][] = [[4.77, 3, [0, 0, 0]], [6.62, 3, [0.004, 0.005, 0.006]], [11.37, 4, [1.1, 1.2, 1.3]], [13.5, 4, [0.004, 0.005, 0.006]], [18.6, 4, [1.1, 0.02, 0.02]], [20.72, 3, [0.004, 0.005, 0.006]]];
 /** leuchtende Augen: Beginn, Dauer, Farbe */
@@ -55,6 +64,7 @@ export class Regie {
   private p: Person[];
   private spur = [0, 1, 2].map(() => new Spur());
   private geist: Person[];
+  private laser: Laser;
   private halle: Halle;
   private schirme: Monitorwand;
   private voegel = new Vogelschwarm(46);
@@ -90,6 +100,10 @@ export class Regie {
     this.key.shadow.radius = 4;
     this.p = [0, 1, 2].map(() => new Person(this.film));
     this.p.forEach((q, i) => rein(`p${i}`, q.gruppe));
+    this.laser = new Laser({});
+    this.p[0].gruppe.add(this.laser.gruppe);
+    this.p[0].u.lp = this.laser.punkte;
+    this.p[0].u.lk = this.laser.kraft;
     this.geist = this.spur.map((q) => new Person(q, true));
     this.geist.forEach((q, i) => rein(`g${i}`, q.gruppe));
     // Schrift, die als Licht auf dem Hallenboden liegt
@@ -144,12 +158,13 @@ export class Regie {
     let f = t;
     if (t >= 10.17 && t < 11.37) f = 9.2 + (t - 10.17) * 0.55; // Hand am Gesicht, Zeitlupe
     else if (t >= 11.37 && t < 12.57) f = 0.4 + (t - 11.37) * 0.8;
-    else if (t >= 12.57 && t < 13.5) f = 13.2 + (t - 12.57) * 0.5;
+    else if (t >= 12.57 && t < 13.5) f = 12.8 + (t - 12.57) * 0.75;
     return Math.round(klemm(f, 0, LAENGE) * 60);
   }
   async render(t: number) {
     const nr = this.filmbild(t), zieh = GEIST.find(([a, e]) => t >= a && t < e);
-    await Promise.all([this.film.lade(nr), ...(zieh ? this.spur.map((q, i) => q.lade(Math.max(this.filmbild(Math.max(zieh[0], S[S.findLastIndex((x) => x <= t)])), nr - (i + 1) * zieh[2]))) : [])]);
+    const roentgen = ROENTGEN.some((a) => t >= a - 0.004 && t < a + 8 / 60 - 0.004);
+    await Promise.all([this.film.lade(nr), roentgen ? this.film.ladeX(nr) : null, ...(zieh ? this.spur.map((q, i) => q.lade(Math.max(this.filmbild(Math.max(zieh[0], S[S.findLastIndex((x) => x <= t)])), nr - (i + 1) * zieh[2]))) : [])]);
     const b = blick(), bass = wert(takt.bass, t), snare = wert(takt.snare, t), si = Math.max(0, S.findLastIndex((x) => x <= t)), x = t - S[si], dauer = S[si + 1] - S[si], q = klemm(x / dauer);
     const Q: Quelle[] = [], L: Lampe[] = [], K: Funkenflug[] = [], h = this.halle.u, [p0, p1, p2] = this.p;
     const cam = { p: v(0, 1.4, 1.95), z: v(0, 1.4, 0), f: 46, r: 0, hand: 1 };
@@ -258,6 +273,7 @@ export class Regie {
     }
 
     this.figureffekte(t, nr, bass, zieh);
+    this.fremdlicht(t, L);
 
     // sanfte Handkamera, Bassstoß, Schnittübergänge
     let st = 0; for (const [a, s0] of SCHLAG) if (t >= a) st += s0 * stoss(t - a, 0.3);
@@ -277,6 +293,20 @@ export class Regie {
     this.fein.setze(t, bass);
     this.bild(t, b);
   }
+  /** Kamerablitze und rot-blaues Blaulicht, beide von außerhalb des Bildes */
+  private fremdlicht(t: number, L: Lampe[]) {
+    let foto = 0, seite = 0;
+    for (const [a, s, r] of FOTO) { const n = Math.round((t - a) * 60); if (n >= 0 && n < 5) { foto += s * [1, 0.85, 0.3, 0.12, 0.04][n]; seite = r; } }
+    const pol = F(0, 0, 0); let kx = -1;
+    for (const [a, e] of POLIZEI) if (t >= a && t < e) {
+      // Drehlicht: eine Farbe je Beat (0,6 s), der Kegel wischt vorbei, danach die andere
+      const an = weich(t, a, a + 0.1) * (1 - weich(t, e - 0.12, e)), ph = ((t - 4.77 + 60) / 0.6) % 2, x = ph % 1, rot = ph < 1, st = Math.pow(Math.max(0, Math.sin(Math.PI * x)), 1.6) * an;
+      pol.set(...((rot ? [2.6, 0.05, 0.04] : [0.05, 0.22, 3.1]) as [number, number, number])).multiplyScalar(st); kx = -1 + x * 0.55;
+    }
+    for (const { u } of [...this.p, ...this.geist]) { u.pol.value.copy(pol); u.polr.value.set(kx, 0.1, 0.45); u.foto.value = foto * 0.6; u.fotor.value.set(seite * 0.5, 0.25, 1); }
+    this.halle.u.pol.value.copy(pol); this.halle.u.foto.value = foto;
+    if (pol.r + pol.b > 0.01) L.push({ ort: v(-1.7, 1.1, -0.5), farbe: pol.clone().multiplyScalar(0.3) });
+  }
   /** Leuchtkontur, Blitze, Augenlicht, Verzerrung und nachziehende Kopien der Figur */
   private figureffekte(t: number, nr: number, bass: number, zieh?: (typeof GEIST)[number]) {
     const p = this.p[0], u = p.u;
@@ -284,8 +314,16 @@ export class Regie {
     for (const [a, s] of VERZERRT) vz += t >= a && t < a + 0.4 ? s * stoss(t - a, 0.22) * (1 - weich(t, a + 0.25, a + 0.4)) : 0;
     u.glanz.value = g * (0.85 + bass * 0.4); u.verz.value = vz; u.blitz.value.w = 0;
     for (const [a, n, c] of BLITZ) if (t >= a - 0.004 && t < a + n / 60 - 0.004) { u.blitz.value.set(...c, 1); u.umriss.value = 0; }
+    const xr = ROENTGEN.find((a) => t >= a - 0.004 && t < a + 8 / 60 - 0.004), xb = xr === undefined ? 0 : Math.round((t - xr) * 60);
+    // flackert wie eine Belichtung: an, kurz schwächer, an, aus
+    u.xr.value = xr === undefined ? 0 : [1, 1, 0.55, 1, 1, 1, 0.8, 0.4][xb] ?? 0;
+    if (xr !== undefined) { u.umriss.value *= 0.25; u.licht.value = Math.max(u.licht.value, 0.3); }
+    this.laser.setze(t);
+    if (u.blitz.value.w > 0 || xr !== undefined) this.laser.kraft.value = 0;
     const e = (augen as (number[] | null)[])[Math.min(nr, augen.length - 1)];
     u.auge.value.set(-1, -1, -1, -1); u.augef.value.setRGB(0, 0, 0);
+    const ba = BALKEN.some(([a, d]) => t >= a - 0.004 && t < a + d); u.balken.value = ba && e ? 1 : 0; if (ba) u.licht.value = Math.max(u.licht.value, 1.15);
+    if (ba && e) u.auge.value.set(e[0], 1 - e[1], e[2], 1 - e[3]);
     if (e) for (const [a, d, c] of AUGEN) if (t >= a && t < a + d) { const kipp = t > 18 && t < 19.42 ? 0.006 : 0 /* Kopf im Nacken: Öffnung sitzt tiefer */; u.auge.value.set(e[0], 1 - e[1] - kipp, e[2], 1 - e[3] - kipp); const s = weich(t, a, a + 0.07) * (1 - weich(t, a + d - 0.18, a + d)) * (0.9 + 0.25 * bass + 0.1 * wackel(t * 9)); u.augef.value.setRGB(c[0] * s, c[1] * s, c[2] * s); }
     this.geist.forEach((q, i) => {
       q.gruppe.visible = !!zieh; if (!zieh) return;
