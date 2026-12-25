@@ -196,6 +196,6 @@ Querformat: Komposition `MussoQuer` (1920×1080). `scripts/musso/quer.py` berech
 
 ## Blau (Lyrics-Edit in der Stimmung des Musikvideos)
 
-`src/blau/`, Komposition `Blau`, 1920×1080, 60 fps, 44,5 s mit Abspann. Eigene Lichtstimmung je Szene (Blau, Wasser, Rot, Gewächshaus …), Schrift hinter der Figur, Gegenstände zum Text (Telefon, Uhr, Kalender, Herz, Funken, Glasbruch).
+`src/blau/`, Komposition `Blau`, 1920×1080, 60 fps, 41,9 s. Eigene Lichtstimmung je Szene (Blau, Wasser, Rot, Gewächshaus …), Schrift hinter der Figur, Gegenstände zum Text (Telefon, Uhr, Kalender, Herz, Funken, Glasbruch).
 
-`scripts/blau/`: `aufbereiten.py auszug|maske|hoch` → `plan.py` → `film.py` → `ton.py`. Titel und Künstler für den Abspann stehen in `public/blau/worte.json` (nicht im Repository, ebenso Film und Lied).
+`scripts/blau/`: `aufbereiten.py auszug|maske|hoch` → `plan.py` → `film.py` → `ton.py`. Film, Lied und Liedtext liegen nicht im Repository (`public/blau/`).

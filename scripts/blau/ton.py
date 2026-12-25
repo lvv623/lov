@@ -6,7 +6,7 @@ import sys
 import numpy as np
 from scipy.signal import butter, fftconvolve, sosfilt, sosfiltfilt
 
-R, AB, ENDE, L = 44100, 0.1, 39.95, 44.5
+R, AB, ENDE, L = 44100, 0.1, 39.95, 42.0
 x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", sys.argv[1], "-ac", "2", "-ar", str(R), "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).astype(float)
 z = np.random.default_rng(5)
 n = int(L * R)
@@ -50,7 +50,7 @@ for t, a in ((33.2, 0.1), (37.02, 0.17), (39.48, 0.2)):  # Bruch
 print("Akzente gegen Song (dB):", round(20 * np.log10(0.38 * np.abs(fx).max() / np.abs(x).max()), 1))
 y = (y + 0.38 * fx)[int(AB * R) :]
 y[: int(0.05 * R)] *= np.linspace(0, 1, int(0.05 * R))[:, None]
-a = int(2.2 * R)
+a = int(1.7 * R)
 y[-a:] *= np.linspace(1, 0, a)[:, None] ** 1.5
 y *= 0.95 / np.abs(y).max()
 y = np.tanh(y * 1.25) / np.tanh(1.25) * 0.86
