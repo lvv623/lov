@@ -180,3 +180,14 @@ Komposition `Fliegen` (24 Sekunden, 60 Bilder pro Sekunde), rendern mit `npx rem
 - Kino, Rauch und große Schrift kommen aus `src/atemweg/`.
 
 Skripte in `scripts/fliegen/`: `bilder.py maske` (Freistellen mit Robust Video Matting), `hochrechnen.py` (Real-ESRGAN), `bilder.py bilder` (60 fps, Maske, Hintergrund ohne Figur), `zeichen.py` (eingebranntes Logo), `schulter.py` (Feinschliff der Maske), `augen.py` (Augen verfolgen), `knochen.py` (Röntgenbilder), `mosh.py` (Datamosh), `analyse.py` (Takt), `sound.py` (sechs leise Akzente unter dem Lied).
+
+## Musso (Lyrics-Edit aus dem Musikvideo, Stil „Fliegen“)
+
+`src/musso/`, Komposition `Musso`, 1080×1920, 60 fps, 24,4 s. Quermaterial mit vielen Einstellungen wird hochkant um die Figur geführt.
+
+1. `scripts/musso/aufbereiten.py auszug|maske|rahmen|hoch` – Szenen ausschneiden, Figur freistellen, Ausschnitt führen, hochrechnen
+2. `scripts/musso/plan.py` – Schnittplan auf den Bass (`src/musso/plan.json`)
+3. `scripts/musso/film.py` – 60 fps und Datamosh-Übergänge
+4. `scripts/musso/ton.py` – Song plus wenige leise Akzente
+
+`regie.ts` steuert Schrift hinter der Figur, Kontur, Geisterbilder, Silhouetten, Röntgen, Polizeilicht, Kamerablitze, Laser und Balken; `dinge.ts` enthält Herz, Münzen, Scheine und Steine. Film, Lied und Liedtext liegen nicht im Repository (`public/musso/`).
