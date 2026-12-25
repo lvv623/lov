@@ -11,6 +11,7 @@
 | `Kinshasa` | „Kinshasa 1974“, dramatisierte 3D-Rekonstruktion des Boxkampfs Ali gegen Foreman |
 | `FuenfUhr` | Animiertes Lyrics-Video zu „5 A.M.“ mit Neon-Figuren, auf Beats und Gesang geschnitten |
 | `Atemweg` | 3D-Musikvideo zu „Atemweg“: maskierte Figuren, Rauch, Regen, Schrift im Takt |
+| `Touch` | Lyrics-Edit mit räumlicher Schrift und 3D-Gegenständen (Ball, Presse, Pistole, Waage, Schere …) |
 | `Sera` | Lyrics-Video in Schwarz-Weiß: Wörter auf die Silbe, Wischer nach rechts, plötzliche Zooms |
 | `Fliegen` | Lyrics-Edit aus einem Realfilm: freigestellte Figur, räumliche Halle, Schrift hinter der Figur |
 | `AnimatedObjectDemo` | Alle 14 Einblendungen der Komponente `AnimatedObject` |
@@ -151,6 +152,12 @@ Komposition `Atemweg` (34 Sekunden, 60 Bilder pro Sekunde), rendern mit `npx rem
 ```
 
 Skripte in `scripts/atemweg/`, in dieser Reihenfolge: `freistellen.py` (Fotos), `modelle.py` (3D-Formen), `analyse.py` (Takt), `geraeusche.mjs` (ElevenLabs), `sound.py` (Mischung). Körperformen aus MakeHuman (CC0), Gangbewegung aus der CMU Motion Capture Database.
+
+## Touch (Lyrics-Edit mit Gegenständen)
+
+Komposition `Touch` (27 Sekunden, 60 Bilder pro Sekunde). Szenen in `src/touch/regie.ts`, Gegenstände in `src/touch/dinge.ts`, Wörter und Kamera in `public/touch/worte.json` (Aufbau wie bei `Sera`, dazu Reihen untereinander). `scripts/touch/vorbereiten.py` bereitet Schrift, Pistole, Modelle und Weltkarte auf. Lied, Liedtext und Pistolenfoto liegen nicht im Repository.
+
+Modelle: Sonnenbrille von Eric Chadwick / Darmstadt Graphics Group (CC BY 4.0, Farben geändert), Kamera von Maximillan Kamps / UX3D (CC0), Küsten aus Natural Earth (gemeinfrei).
 
 ## Sera (Lyrics-Video in Schwarz-Weiß)
 
