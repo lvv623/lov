@@ -61,7 +61,7 @@ const male = (c: CanvasRenderingContext2D, saetze: Fertig[], t: number) => {
     const vor = s.kam.some((q) => q[3] === "wisch" && q[1] === g.wort) ? 0.2 : 0, an = t - g.t + vor;
     if (an < 0) continue;
     // Wörter außerhalb des Ausschnitts verschwinden, sobald die Kamera angekommen ist
-    const da = g.wort >= k.fokus[1] && g.wort <= k.fokus[2] ? 1 : 1 - klemm((t - k.fokus[0] - 0.02) / 0.09);
+    const da = g.wort >= k.fokus[1] && g.wort <= k.fokus[2] ? 1 : k.fokus[3] === "schnitt" ? 0 : 1 - klemm((t - k.fokus[0] - 0.02) / 0.09);
     if (da <= 0) continue;
     const pop = vor ? 0 : 0.14 * (1 - raus(an / 0.13)), n = g.nr + s.von;
     c.save(); c.globalAlpha = da;
