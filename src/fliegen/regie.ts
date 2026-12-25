@@ -129,7 +129,7 @@ export class Regie {
     let f = t;
     if (t >= 10.17 && t < 11.37) f = 9.2 + (t - 10.17) * 0.55; // Hand am Gesicht, Zeitlupe
     else if (t >= 11.37 && t < 12.57) f = 0.4 + (t - 11.37) * 0.8;
-    else if (t >= 12.57 && t < 13.5) f = 12.9 + (t - 12.57) * 0.9;
+    else if (t >= 12.57 && t < 13.5) f = 13.2 + (t - 12.57) * 0.5;
     return Math.round(klemm(f, 0, LAENGE) * 60);
   }
   async render(t: number) {
@@ -152,8 +152,8 @@ export class Regie {
 
     if (si === 0) {
       // Dunkelheit: nur eine Lichtkante, dahinter springen die Deckenfelder an
-      this.zeig("p0", "halle"); h.an.value = weich(t, 0.5, 3.2) * 0.75; h.lampe.value = 0.7; h.licht.value = 0.35;
-      p0.u.licht.value = 0.02 + 0.1 * weich(t, 1, 2.4); p0.u.c1.value.setRGB(0.55, 0.68, 0.8).multiplyScalar(0.8 + 0.2 * wackel(t * 3)); p0.u.c2.value.setRGB(0.5, 0.6, 0.7).multiplyScalar(weich(t, 0.8, 2.2));
+      this.zeig("p0", "halle"); h.an.value = weich(t, 0.1, 3.0) * 0.75; h.lampe.value = 0.7; h.licht.value = 0.35;
+      p0.u.licht.value = 0.05 + 0.07 * weich(t, 1, 2.4); p0.u.c1.value.setRGB(0.85, 1.05, 1.25).multiplyScalar(0.8 + 0.2 * wackel(t * 3)); p0.u.c2.value.setRGB(0.5, 0.6, 0.7).multiplyScalar(weich(t, 0.8, 2.2));
       cam.p = v(misch(-0.12, 0.1, q), 1.42, misch(1.86, 1.55, weich(t, -0.6, 2.6))); cam.z = v(0, 1.5, -0.4); cam.f = 46; cam.hand = 0.6;
       Q.push(dunst(0.1)); L.push({ ort: v(-1.1, 2.3, -0.8), farbe: F(0.35, 0.42, 0.5) });
     } else if (si === 1) {
@@ -166,7 +166,7 @@ export class Regie {
       this.zeig("p0", "halle"); const T = 4.17, a = t < T ? 0 : 1, o = ort(0.49, 0.33); h.an.value = t < T ? 0.7 : 0.05; h.licht.value = 0.3;
       p0.u.form.value = 0.8 * (1 - a); p0.u.licht.value = misch(0.12, 0.6, weich(t, 3.6, 4.1)) * (1 - a); p0.u.hl.value.set(-0.9 + x * 1.2, 0.5, 0.55); p0.u.umriss.value = a * (0.75 + 0.25 * zuf(Math.floor(t * 30))); p0.u.c1.value.setRGB(0.4, 0.5, 0.6).multiplyScalar(1 - a);
       const e = Math.pow(klemm((t - T) / 0.6), 2);
-      cam.p = o.clone().add(v(0.1 - x * 0.08, -0.04, a ? misch(1.55, 1.25, e) : 0.95 - x * 0.08)); cam.z = o.clone().add(v(0, a ? -0.12 : 0, 0)); cam.f = a ? 46 : 40; b.zoom = 0.12 * e; b.dunkel = 0; cam.hand = 0.4;
+      cam.p = o.clone().add(v(0.1 - x * 0.08, -0.04, a ? misch(1.55, 1.25, e) : 0.95 - x * 0.08)); cam.z = o.clone().add(v(0, a ? -0.12 : 0, 0)); cam.f = a ? 46 : 40; b.zoom = 0.04 * e; b.dunkel = 0; cam.hand = 0.4;
       Q.push(dunst(0.06));
     } else if (si === 3) {
       // Drop: volles Licht, Vögel steigen hinter der Figur auf
@@ -237,7 +237,7 @@ export class Regie {
       // Ausklang: ruhige Fahrt, Federn, die Lampen verlöschen; endet auf dem Anfangsbild
       this.zeig("p0", "halle", "federn"); const aus = weich(t, 21.4, 23.6), e = weich(t, 21.4, 24);
       this.federn.setze(x, 1); this.federn.u.licht.value = 0.55 * (1 - weich(t, 22.6, 23.7));
-      h.an.value = (1 - aus) * 1.0; h.lampe.value = misch(0.9, 0.7, e); h.licht.value = misch(0.55, 0.35, e); p0.u.licht.value = misch(0.75, 0.02, aus); p0.u.c1.value.setRGB(0.55, 0.68, 0.8).multiplyScalar(misch(0.35, 0.8, aus)); p0.u.c2.value.setRGB(0.5, 0.6, 0.7).multiplyScalar(0.35 * (1 - aus));
+      h.an.value = (1 - aus) * 1.0; h.lampe.value = misch(0.9, 0.7, e); h.licht.value = misch(0.55, 0.35, e); p0.u.licht.value = misch(0.75, 0.05, aus); p0.u.c1.value.setRGB(0.85, 1.05, 1.25).multiplyScalar(misch(0.35, 0.8, aus)); p0.u.c2.value.setRGB(0.5, 0.6, 0.7).multiplyScalar(0.35 * (1 - aus));
       cam.p = v(misch(0.3, -0.12, weich(q, 0, 1)), misch(1.3, 1.42, weich(q, 0, 1)), misch(1.6, 1.86, weich(q, 0, 1))); cam.z = v(0, 1.5, -0.4); cam.f = 46; cam.hand = 0.6; Q.push(dunst(0.1)); L.push({ ort: v(-1.1, 2.3, -0.8), farbe: F(0.35, 0.42, 0.5) }); if (t < 22.8) K.push(staub);
     }
 

@@ -78,7 +78,7 @@ export class Person {
           k=mix(k,vec3(.0015,.0017,.002),sil);
           float r1a=1.-texture2D(m,v+normalize(r1)*vec2(.011,.0062)).r, r2a=1.-texture2D(m,v+normalize(r2)*vec2(.011,.0062)).r, w1=1.-textureLod(m,v+normalize(r1)*vec2(.05,.028),5.).r, w2=1.-textureLod(m,v+normalize(r2)*vec2(.05,.028),5.).r;
           k+=(c1*(r1a*.8+w1*w1*.45)+c2*(r2a*.8+w2*w2*.45))*(.07+l*1.45);
-          if(umriss>0.){ float q=0.; for(int i=0;i<8;i++){ float x=float(i)*.785; q=max(q,1.-texture2D(m,v+vec2(cos(x),sin(x)*.5625)*.0035).r); } k=mix(k,vec3(l*.06)+vec3(.9,.97,1.1)*2.6*q,umriss); }
+          if(umriss>0.){ float q=0.; for(int i=0;i<8;i++){ float x=float(i)*.785; q=max(q,1.-texture2D(m,v+vec2(cos(x),sin(x)*.5625)*.0035).r); } k=mix(k,vec3(l*.06)+vec3(.9,.97,1.1)*1.5*q,umriss); }
           k*=mix(1.,smoothstep(0.,.42,v.y),fuss);
           gl_FragColor=vec4(k*a,a); }`,
       }),

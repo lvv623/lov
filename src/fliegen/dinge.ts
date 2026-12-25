@@ -74,7 +74,7 @@ export class Federn {
     this.netz = new THREE.InstancedMesh(g, new THREE.ShaderMaterial({
       uniforms: this.u, side: THREE.DoubleSide, transparent: true, depthWrite: false,
       vertexShader: "varying vec2 v; varying float l,s; void main(){ v=uv; s=fract(instanceMatrix[3].z*7.); vec3 n=normalize(mat3(viewMatrix)*mat3(instanceMatrix)*vec3(0.,0.,1.)); l=.35+.65*abs(n.z)+.5*max(0.,n.y); gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.); }",
-      fragmentShader: "uniform float licht; varying vec2 v; varying float l,s; void main(){ float x=(v.x-.5)*2., y=v.y; float b=pow(sin(3.14159*pow(clamp(y*1.05-.08,0.,1.),.7)),.75)*.95; float fr=.06*sin(y*150.+abs(x)*30.)+.05*sin(y*61.+x*17.); float a=smoothstep(b+.02,b-.22,abs(x)+fr*abs(x)*2.)*step(.08,y); a=max(a*(.72+.28*sin((y+abs(x)*.35)*190.)),smoothstep(.05,.02,abs(x))*step(y,.95)); if(a<.02) discard; gl_FragColor=vec4(vec3(.82,.88,.95)*l*licht*(.75+.25*y),a*.95); }",
+      fragmentShader: "uniform float licht; varying vec2 v; varying float l,s; void main(){ float x=(v.x-.5)*2., y=v.y, ax=abs(x), q=clamp((y-.2)/.78,0.,1.); float b=pow(sin(3.14159*pow(q,.62)),.6)*.85; float ba=y*1.05-ax*.16; float kl=smoothstep(.93,.99,sin(ba*23.+s*9.+step(0.,x)*2.))*smoothstep(.25,.6,ax); float a=smoothstep(b+.03,b-.3,ax)*(1.-kl*.85)*(.62+.38*pow(abs(sin(ba*170.)),.6)); float da=smoothstep(.4,.1,q)*.35*exp(-ax*5.)*step(.16,y); a=max(max(a,da),smoothstep(.06,.02,ax)*step(.03,y)*step(y,.95)); if(a<.02) discard; float g=(.72+.28*sin(ba*170.))*(1.-.45*smoothstep(.07,.03,ax)); gl_FragColor=vec4(vec3(.82,.88,.95)*l*licht*g,a*.92); }",
     }), n);
     this.netz.frustumCulled = false;
     this.netz.renderOrder = 8;
@@ -85,7 +85,7 @@ export class Federn {
       const z = zuf(i + 3), y = x * (0.32 + zuf(i + 8) * 0.24), s = x * (1.5 + z) + i * 2.4, b = stoss * Math.exp(-Math.max(0, x) * 1.6);
       o.position.set((zuf(i) - 0.5) * 2.6 + Math.sin(s) * 0.17, 0.4 + ((zuf(i + 30) * 2.6 - y + 26) % 2.6), -1.6 + zuf(i + 60) * 1.9);
       o.position.y += (1 - b) * 0 + b * 0.6 * (zuf(i + 5) - 0.2);
-      o.rotation.set(1.1 + Math.cos(s) * 0.7, i + x * 0.9 * (z - 0.5), Math.sin(s) * 0.8 + wackel(x + i, i) * 0.4);
+      o.rotation.set(0.35 + Math.cos(s) * 0.6, Math.sin(i * 3 + x * 0.9) * 0.8, i * 1.7 + Math.sin(s) * 0.8 + wackel(x + i, i) * 0.4);
       o.scale.setScalar(x < 0 ? 0.0001 : (0.5 + zuf(i + 12) * 0.7) * klemm(x * 5));
       o.updateMatrix();
       this.netz.setMatrixAt(i, o.matrix);

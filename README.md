@@ -159,4 +159,4 @@ Komposition `Fliegen` (24 Sekunden, 60 Bilder pro Sekunde), rendern mit `npx rem
 - `src/fliegen/regie.ts`: 14 Szenen, Kamera, Licht und Beat. `dinge.ts`: Vögel, Federn, Schachkönig. `feintext.ts`: ruhige, feine Schrift.
 - Kino, Rauch und große Schrift kommen aus `src/atemweg/`.
 
-Skripte in `scripts/fliegen/`: `bilder.py maske` (Freistellen mit Robust Video Matting), `hochrechnen.py` (Real-ESRGAN), `bilder.py bilder` (60 fps, Maske, Hintergrund ohne Figur), `analyse.py` (Takt), `sound.py` (sechs leise Akzente unter dem Lied).
+Skripte in `scripts/fliegen/`: `bilder.py maske` (Freistellen mit Robust Video Matting), `hochrechnen.py` (Real-ESRGAN), `bilder.py bilder` (60 fps, Maske, Hintergrund ohne Figur), `zeichen.py` (eingebranntes Logo), `schulter.py` (Feinschliff der Maske), `analyse.py` (Takt), `sound.py` (sechs leise Akzente unter dem Lied).
