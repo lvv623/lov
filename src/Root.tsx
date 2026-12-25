@@ -1,4 +1,5 @@
 import { AnimatedObjectDemo, DEMO_FRAMES } from "./atemweg/AnimatedObject";
+import { FLIEGEN_FRAMES, Fliegen } from "./fliegen/Fliegen";
 import { ATEMWEG_FRAMES, Atemweg } from "./atemweg/Atemweg";
 import { FUENF_FRAMES, FuenfUhr } from "./fuenf/FuenfUhr";
 import { Kinshasa, KINSHASA_FRAMES } from "./kinshasa/Kinshasa";
@@ -34,6 +35,15 @@ export const RemotionRoot: React.FC = () => {
         height={1920}
         fps={60}
         durationInFrames={DEMO_FRAMES}
+      />
+      <Composition
+        id="Fliegen"
+        component={Fliegen}
+        width={1080}
+        height={1920}
+        fps={60}
+        durationInFrames={FLIEGEN_FRAMES}
+        defaultProps={{ ton: true }}
       />
       <Composition
         id="Atemweg"

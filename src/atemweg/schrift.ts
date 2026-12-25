@@ -153,6 +153,8 @@ export interface Block {
   neig?: [number, number, number];
   /** Text steht hinter allem, was näher als dieser Abstand ist */
   hinter?: number;
+  /** Farbe des Leuchtrands, sonst Rot */
+  glut?: [number, number, number];
   /** nachlaufende, unscharfe Kopien */
   echo?: number;
   bruchBei?: number;
@@ -238,6 +240,7 @@ export class Liedtext {
         u.zeit.value = t; u.deck.value = 1; u.mode.value = 0; u.streu.value = 0; u.bruch.value = 0; u.gli.value = 0; u.bew.value.set(0, 0); u.sil.value = 0; u.kon.value = 0;
         u.blitz.value = 0.9 * stoss(x - 0.06, 0.16);
         u.hell.value = q.w.rot && q.stil !== "gotisch" ? 1.75 : 1;
+        if (b.glut) u.kf.value.setRGB(...b.glut);
         u.chrom.value = q.stil === "chrom" ? 1 : 0;
         u.kon.value = q.stil === "gotisch" ? 0.75 + bass * 0.5 : q.w.rot ? 0.22 + bass * 0.3 : 0;
         if (rein === "schuss") { p.z += e * 3.2; sk *= 1 - nach * 1.6; u.deck.value = klemm(d * 2.5); u.bew.value.set(0, e * 0.25); r.z += e * 0.2 * (zuf(s0 + 2) - 0.5); }

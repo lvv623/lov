@@ -163,7 +163,7 @@ export class Kino {
       vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
       void main(){ float T=floor(zeit*30.); vec2 u=v;
         // Linse, Druckwelle, Störstreifen, Bildriss
-        vec2 c=u-.5; u=.5+c*(1.+li*(dot(c,c)-.32));
+        vec2 c=u-.5; u=.5+c*(1.+li*(dot(c,c)-.5));
         vec2 sd=(u-st.xy)*vec2(1.,asp); float sl=length(sd), sr=exp(-pow((sl-st.z)/.05,2.))*st.w; u-=sd/max(sl,.001)*sr*.045;
         float z1=floor(u.y*(9.+h(vec2(T,1.))*16.)), z2=floor(u.y*70.);
         float b1=step(1.-gl*.55,h(vec2(z1,T))), b2=step(1.-gl*.35,h(vec2(z2,T+5.)));

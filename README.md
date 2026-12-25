@@ -11,6 +11,7 @@
 | `Kinshasa` | „Kinshasa 1974“, dramatisierte 3D-Rekonstruktion des Boxkampfs Ali gegen Foreman |
 | `FuenfUhr` | Animiertes Lyrics-Video zu „5 A.M.“ mit Neon-Figuren, auf Beats und Gesang geschnitten |
 | `Atemweg` | 3D-Musikvideo zu „Atemweg“: maskierte Figuren, Rauch, Regen, Schrift im Takt |
+| `Fliegen` | Lyrics-Edit aus einem Realfilm: freigestellte Figur, räumliche Halle, Schrift hinter der Figur |
 | `AnimatedObjectDemo` | Alle 14 Einblendungen der Komponente `AnimatedObject` |
 | `ClayTest` | Testbild aller Clay-Posen und Gegenstände |
 | `BlackRed` | „Toxische Liebe“ im Stil black-red |
@@ -149,3 +150,13 @@ Komposition `Atemweg` (34 Sekunden, 60 Bilder pro Sekunde), rendern mit `npx rem
 ```
 
 Skripte in `scripts/atemweg/`, in dieser Reihenfolge: `freistellen.py` (Fotos), `modelle.py` (3D-Formen), `analyse.py` (Takt), `geraeusche.mjs` (ElevenLabs), `sound.py` (Mischung). Körperformen aus MakeHuman (CC0), Gangbewegung aus der CMU Motion Capture Database.
+
+## Fliegen (Lyrics-Edit aus Realfilm)
+
+Komposition `Fliegen` (24 Sekunden, 60 Bilder pro Sekunde), rendern mit `npx remotion render Fliegen out/fliegen.mp4 --gl=swangle`. Filmbilder, Lied, Liedtext (`public/fliegen/worte.json`) und Tonspur sind fremdes Material und liegen nicht im Repository. Ohne sie läuft das Video nicht.
+
+- `src/fliegen/film.ts`: Figur mit Maske und eigenem Licht, Halle aus dem Film als Raum (Boden, Wand, Decke mit schaltbaren Leuchtfeldern), Bildschirmwand.
+- `src/fliegen/regie.ts`: 14 Szenen, Kamera, Licht und Beat. `dinge.ts`: Vögel, Federn, Schachkönig. `feintext.ts`: ruhige, feine Schrift.
+- Kino, Rauch und große Schrift kommen aus `src/atemweg/`.
+
+Skripte in `scripts/fliegen/`: `bilder.py maske` (Freistellen mit Robust Video Matting), `hochrechnen.py` (Real-ESRGAN), `bilder.py bilder` (60 fps, Maske, Hintergrund ohne Figur), `analyse.py` (Takt), `sound.py` (sechs leise Akzente unter dem Lied).

@@ -33,3 +33,10 @@ public/atemweg/worte.json
 public/atemweg/pistole*.png
 public/atemweg/auto*.png
 public/atemweg/mix.mp3
+
+# Fremdmaterial "Fliegen"
+public/fliegen/b/
+public/fliegen/m/
+public/fliegen/h/
+public/fliegen/*.mp3
+public/fliegen/worte.json

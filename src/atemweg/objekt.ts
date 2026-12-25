@@ -85,6 +85,13 @@ export const tafelbild = (b: CanvasImageSource, bw: number, bh: number, rund = 0
     B[i] = a ? 0 : 1e12;
   }
   abstand(A, w, h); abstand(B, w, h);
+  // Abstand glätten, damit Umrisse auch stark vergrößert keine Treppen zeigen
+  const rs = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) rs[i] = A[i] - B[i];
+  for (let n = 0; n < 4; n++) {
+    const q = Float32Array.from(rs);
+    for (let y = 1; y < h - 1; y++) for (let x0 = 1; x0 < w - 1; x0++) { const i = y * w + x0; rs[i] = (q[i] * 4 + (q[i - 1] + q[i + 1] + q[i - w] + q[i + w]) * 2 + q[i - w - 1] + q[i - w + 1] + q[i + w - 1] + q[i + w + 1]) / 16; }
+  }
   const r = rund * w;
   for (let i = 0; i < w * h; i++) {
     const k = klemm(A[i] / r);
@@ -104,7 +111,7 @@ export const tafelbild = (b: CanvasImageSource, bw: number, bh: number, rund = 0
       o[j] = klemm(0.5 - gx * 0.2) * 255;
       o[j + 1] = klemm(0.5 + gy * 0.2) * 255;
       o[j + 2] = klemm(A[i] / r) * 255;
-      o[j + 3] = klemm(0.5 + (A[i] - B[i]) / 90) * 255;
+      o[j + 3] = klemm(0.5 + rs[i] / 90) * 255;
     }
   const relief = new THREE.DataTexture(o, w, h);
   relief.minFilter = relief.magFilter = THREE.LinearFilter;
@@ -146,6 +153,8 @@ const gitter = (nx: number, seite: number) => {
   return g;
 };
 
+/** Farbe der unteren Spiegelung in Chromschrift; für alle Tafeln gemeinsam */
+export const chromfarbe = { value: new THREE.Color(1.1, 0.05, 0.04) };
 export class Tafel {
   gruppe = new THREE.Group();
   netz: THREE.Mesh;
@@ -161,7 +170,7 @@ export class Tafel {
       mode: { value: 0 }, auf: { value: 1 }, streu: { value: 0 }, bruch: { value: 0 }, gli: { value: 0 },
       bew: { value: new THREE.Vector2() }, blitz: { value: 0 }, dick: { value: o.dick ?? 0.06 }, hell: { value: 1 },
       l1: { value: new V3(-0.6, 0.7, 0.6) }, f1: { value: new THREE.Color(0.5, 0.5, 0.56) }, l2: { value: new V3(0.9, 0.2, 0.25) }, f2: { value: new THREE.Color(1.1, 0.06, 0.04) },
-      um: { value: o.hell ? 1 : 0.55 }, strich: { value: -1 }, spie: { value: 0 }, hinter: { value: 0 }, roe: { value: 0 }, chrom: { value: 0 }, lage: { value: 0 },
+      um: { value: o.hell ? 1 : 0.55 }, strich: { value: -1 }, spie: { value: 0 }, hinter: { value: 0 }, roe: { value: 0 }, chrom: { value: 0 }, lage: { value: 0 }, chf: chromfarbe,
       ...(o.tiefe ?? { tz: { value: null }, nah: { value: 0.05 }, fern: { value: 100 }, mass: { value: new THREE.Vector2(1, 1) } }),
     };
     const mach = (sp: number) =>
@@ -177,7 +186,7 @@ export class Tafel {
             if(streu>0.){ vec2 m=aMi*${(1 + 2 * RAND).toFixed(2)}-${RAND + 0.5}; m.y*=sei; vec3 c=vec3(m,0.); float a=z(aMi),b=z(aMi+3.),e=z(aMi+7.); float w=clamp(streu*(1.3+.9*a)-.6*b,0.,1.6); vec3 d=vec3(m*2.2+(vec2(a,b)-.5)*1.5,(e-.35)*1.6); mat3 R=rot(vec3(a,b,e)*w*7.); p=c+R*(p-c)*max(0.,1.-w*.75)+d*w*w; p.xy+=vec2(sin(m.y*9.+zeit*3.+a*6.),cos(m.x*8.+zeit*2.))*.12*w; N=R*N; }
             if(bruch>0.){ vec2 m=aBr.xy*${(1 + 2 * RAND).toFixed(2)}-${RAND + 0.5}; m.y*=sei; vec3 c=vec3(m,0.); float w=bruch*(.6+.8*aBr.z); mat3 R=rot((aBr.zxy-.5)*w*9.); p=c+R*(p-c)+vec3(m*2.6*w,(aBr.z-.25)*2.2*w)+vec3(0.,-2.4*w*w*.5,0.); N=R*N; }
             dr=1.; N=normalMatrix*N; vec4 q=modelViewMatrix*vec4(p,1.); Q=q.xyz; gl_Position=projectionMatrix*q; }`,
-        fragmentShader: `uniform sampler2D t,r,tz; uniform float sei,zeit,deck,sil,kon,mode,auf,gli,blitz,hell,um,strich,spie,hinter,nah,fern,roe,streu,chrom,lage; uniform vec2 bew,mass; uniform vec3 kf,l1,f1,l2,f2; varying vec2 v; varying vec3 N,Q; varying float dr; ${NOISE}
+        fragmentShader: `uniform sampler2D t,r,tz; uniform float sei,zeit,deck,sil,kon,mode,auf,gli,blitz,hell,um,strich,spie,hinter,nah,fern,roe,streu,chrom,lage; uniform vec2 bew,mass; uniform vec3 chf,kf,l1,f1,l2,f2; varying vec2 v; varying vec3 N,Q; varying float dr; ${NOISE}
           vec4 T(vec2 u){ if(u.x<0.||u.y<0.||u.x>1.||u.y>1.) return vec4(0.); vec4 c=texture2D(t,u); return vec4(c.rgb*c.a,c.a); }
           void main(){ vec2 u=v; if(gli>0.){ float b=floor(u.y*22.), z=floor(zeit*30.); u.x+=(h31(vec3(b,z,1.))-.5)*gli*.5*step(1.-gli,h31(vec3(b,z,2.))); }
             if(hinter>0.){ float z=nah*fern/(fern-texture2D(tz,gl_FragCoord.xy/mass).r*(fern-nah)); if(z<hinter) discard; }
@@ -194,7 +203,7 @@ export class Tafel {
             vec3 li=vec3(um)+f1*max(0.,dot(W,normalize(l1)))*1.3+f2*max(0.,dot(W,normalize(l2)))*.7; vec3 k=g*li*hell+f1*gl0*.45*(1.-um*.8)+f2*gl1*.3*(1.-um*.8);
             float zu=strich<-.5?0.:exp(-pow((v.x*.8+v.y*.35-strich*1.5)/.07,2.)); k+=zu*(g*1.6+.16)*c.a; k+=blitz*(g*1.5+vec3(.8));
             k=mix(k,vec3(.003),sil*(1.-ma)); float a=c.a*mix(ma,1.,sil); k+=ka*kf*3.5*c.a;
-            if(chrom>0.){ vec3 R=reflect(-V,normalize(vec3(nn*1.5+.25*vec2(sin(v.y*9.*sei+zeit*2.6+v.x*7.),cos(v.x*13.-zeit*2.1)),.75)+vec3(fN.xy*1.4,0.))); float y=R.y+.22*sin(R.x*5.+zeit*1.7)+.12*sin(R.x*13.-zeit*2.3); float b=smoothstep(-.05,.03,y)*(1.-smoothstep(.03,.75,y)*.85)+smoothstep(.55,.72,y)*.9; vec3 q=mix(vec3(.012,.012,.016),vec3(.9,.93,1.),b)+vec3(1.1,.05,.04)*smoothstep(-.02,-.3,y)*smoothstep(-.75,-.35,y)*.8; q+=vec3(2.6)*pow(max(0.,R.x*.6+R.y*.5+R.z*.45),26.); k=mix(k,q,chrom); }
+            if(chrom>0.){ vec3 R=reflect(-V,normalize(vec3(nn*1.5+.25*vec2(sin(v.y*9.*sei+zeit*2.6+v.x*7.),cos(v.x*13.-zeit*2.1)),.75)+vec3(fN.xy*1.4,0.))); float y=R.y+.22*sin(R.x*5.+zeit*1.7)+.12*sin(R.x*13.-zeit*2.3); float b=smoothstep(-.05,.03,y)*(1.-smoothstep(.03,.75,y)*.85)+smoothstep(.55,.72,y)*.9; vec3 q=mix(vec3(.012,.012,.016),vec3(.9,.93,1.),b)+chf*smoothstep(-.02,-.3,y)*smoothstep(-.75,-.35,y)*.8; q+=vec3(2.6)*pow(max(0.,R.x*.6+R.y*.5+R.z*.45),26.); k=mix(k,q,chrom); }
             if(lage>0.) k=mix(g*.16,vec3(.05,.002,.003),.45)*(1.1-lage*.7);
             k=mix(k,vec3(.5,.75,.9)*((1.-abs(W.z))*1.3+dot(g,vec3(.3))*.7+.06),roe);
             float ko=lage>0.?0.:(smoothstep(.0075,.0025,abs(ab+.001))*2.6+exp(-max(0.,-ab)*70.)*step(ab,0.)*.4)*kon; vec3 o=k*a+kf*ko; a=max(a,min(1.,ko*.55)); 
