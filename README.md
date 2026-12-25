@@ -11,6 +11,7 @@
 | `Kinshasa` | „Kinshasa 1974“, dramatisierte 3D-Rekonstruktion des Boxkampfs Ali gegen Foreman |
 | `FuenfUhr` | Animiertes Lyrics-Video zu „5 A.M.“ mit Neon-Figuren, auf Beats und Gesang geschnitten |
 | `Atemweg` | 3D-Musikvideo zu „Atemweg“: maskierte Figuren, Rauch, Regen, Schrift im Takt |
+| `Zwei` | Serien-Edit „Two Faced“ im Querformat: gesprochener Anfang mit Elementkacheln, danach Schnitte auf den Schlag |
 | `Touch` | Lyrics-Edit mit räumlicher Schrift und 3D-Gegenständen (Ball, Presse, Pistole, Waage, Schere …) |
 | `Sera` | Lyrics-Video in Schwarz-Weiß: Wörter auf die Silbe, Wischer nach rechts, plötzliche Zooms |
 | `Fliegen` | Lyrics-Edit aus einem Realfilm: freigestellte Figur, räumliche Halle, Schrift hinter der Figur |
@@ -152,6 +153,10 @@ Komposition `Atemweg` (34 Sekunden, 60 Bilder pro Sekunde), rendern mit `npx rem
 ```
 
 Skripte in `scripts/atemweg/`, in dieser Reihenfolge: `freistellen.py` (Fotos), `modelle.py` (3D-Formen), `analyse.py` (Takt), `geraeusche.mjs` (ElevenLabs), `sound.py` (Mischung). Körperformen aus MakeHuman (CC0), Gangbewegung aus der CMU Motion Capture Database.
+
+## Zwei (Serien-Edit)
+
+Komposition `Zwei` (28 Sekunden, 1920×1080, 60 Bilder pro Sekunde). Schnittplan in `scripts/zwei/plan.py`, Aufbereitung der Bilder in `scripts/zwei/bilder.py` (Reihenfolge: auszug, plan.py, hoch, maske, film), Ton in `scripts/zwei/ton.py`, Effekte in `src/zwei/regie.ts`, Schrift und Kacheln in `src/zwei/schrift.ts`. Serienbilder (`public/zwei/b` und `m`), Ton und Schriften (Anton, Playfair Display, Oswald; OFL) liegen nicht im Repository.
 
 ## Touch (Lyrics-Edit mit Gegenständen)
 

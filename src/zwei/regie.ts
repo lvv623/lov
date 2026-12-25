@@ -98,7 +98,7 @@ export class Regie {
   /** alle Regler für Zeitpunkt t */
   private lage(t: number, id: string) {
     const b = (t - T0) / B, [ch, cv] = this.c, u = this.u, drop = b >= 0; for (const c of this.c) { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); }
-    this.setz({ zeit: t, art: 0, proben: 1, zoom: 1.03, dreh: 0, radial: 0, rgb: 0, blitz: 0, dunkel: 0, rand: 0, sil: 0, echo: 0, echoWeg: 0, spalt: 0, kalt: 0.55, vign: 0.55, doppel: 0, textRgb: 0, kontrast: 0.35, saett: 1.05, hell: ({ i2: 1.5, i4: 1.9, i5: 1.9, ende: 1.5, starr: 1.25, beutel: 1.6, beutel2: 1.6, waffe: 1.3, haus: 1.1 } as Record<string, number>)[id] ?? 1.15 });
+    this.setz({ zeit: t, art: 0, proben: 1, zoom: 1.03, dreh: 0, radial: 0, rgb: 0, blitz: 0, dunkel: 0, rand: 0, sil: 0, echo: 0, echoWeg: 0, spalt: 0, kalt: 0.55, vign: 0.55, doppel: 0, textRgb: 0, kontrast: 0.35, saett: 1.05, hell: ({ i2: 1.5, i4: 1.9, i5: 1.9, ende: 1.5, starr: 1.25, beutel: 2, beutel2: 2, rauch: 1.7, strasse: 1.3, waffe: 1.3, haus: 1.1 } as Record<string, number>)[id] ?? 1.15 });
     const Z = u.zentrum.value as THREE.Vector2, SCH = u.schub.value as THREE.Vector2, WI = u.wisch.value as THREE.Vector2, E = u.ein.value as THREE.Vector3; Z.set(0.5, 0.5); SCH.set(0, 0); WI.set(0, 0); E.set(1, 1, 1); (u.randF.value as THREE.Vector3).set(0.3, 1, 0.55);
     // leichtes Schweben wie aus der Hand, auf dem Bass ein Ruck
     let ruck = 0, puls = 0; for (const [a, k] of BASS) if (b >= a) { const x = (b - a) * B; ruck += k * Math.exp(-x * 9); puls += k * Math.exp(-x * 6); }
@@ -114,7 +114,7 @@ export class Regie {
       case "hut": { // Titelwort springt vor die Figur und rutscht dann hinter sie
         const x = seit(3.5), hin = b >= 4.25; Z.set(0.56, 0.55); zoom += 0.04 + x * 0.09; this.setz({ dunkel: 0.72 * weich(x, 0, 0.12), rand: 0.55 + 0.6 * puls }); gross(hin ? ch : cv, ["T", El.W as Teil, "O"], 960, 540, { gr: hin ? 1010 + 60 * x : 760, an: x + 0.1 }); if (hin) { this.setz({ textRgb: 0 }); zoom += 0.1 * Math.exp(-seit(4.25) * 14); } break; }
       case "teilL": { const x = seit(5), y = seit(6.5); this.setz({ art: 1, spalt: 0.005 + 0.012 * Math.exp(-Math.max(0, y) * 9) * (y > 0 ? 1 : 0), rand: 0 }); E.set(raus(x / 0.28), raus((x - 0.1) / 0.28), 1); zoom += 0.02 + 0.04 * x; this.geteilt(cv, seit(6.5)); if (y > 0) zoom += 0.12 * Math.exp(-y * 12); break; }
-      case "beutel": { const rot = b < 8.5; this.setz({ sil: rot ? 1 : 0, kontrast: 0.6 }); (u.silH.value as THREE.Vector3).set(0.95, 0.05, 0.04); Z.set(0.47, 0.5); zoom += 0.04; break; }
+      case "beutel": { this.setz({ sil: 0.9 * Math.exp(-seit(8) * 9), kontrast: 0.45 }); (u.silH.value as THREE.Vector3).set(0.95, 0.05, 0.04); Z.set(0.47, 0.5); zoom += 0.04; break; }
       case "waffe": { Z.set(0.5, 0.5); zoom += 0.05 + 0.25 * seit(9); this.setz({ kontrast: 0.6, vign: 0.8 }); break; }
       case "starr": { // Umrisse laufen mit jedem Schlag nach außen
         const x = seit(10), q = (b - 10) % 1; Z.set(0.49, 0.62); zoom += 0.1 + 0.16 * x; (u.lage.value as THREE.Vector4).set(0.49, 0.45, 0, 0); this.setz({ echo: 1.5 * (1 - q) * klemm(q * 12), echoWeg: 0.05 + 0.13 * raus(q * 0.9), rand: 0.35, dunkel: 0.35, kalt: 0.9, vign: 0.75 }); zoom += 0.05 * Math.exp(-q * B * 12); break; }
@@ -122,14 +122,14 @@ export class Regie {
       case "s1": case "s2": case "s3": { const n = id === "s1" ? 0 : id === "s2" ? 1 : 2; this.setz({ kalt: 1, kontrast: 0.65, vign: 0.8 }); zoom += 0.1 + 0.05 * n; dreh += [0.02, -0.035, 0.05][n]; if (n) this.risse(cv, n + (n === 2 && b > 15.8 ? 2 : 0)); break; }
       case "brille": { const x = seit(16); blitz = 0.75 * Math.exp(-x * 12); Z.set(0.66, 0.6); zoom += 0.22 - 0.1 * raus(x / 1); const an = seit(17); if (an > -0.05) { this.setz({ dunkel: 0.55 * weich(an, 0, 0.15), rand: 0.5 + 0.5 * puls }); for (let i = -1; i < 2; i++) gross(ch, [El.He as Teil, "ISENBERG"], 930 + (i % 2 ? 1 : -1) * (an * 60 - 30), 540 + i * 300, { gr: 318, an: an - Math.abs(i) * 0.09 + 0.06, umriss: i !== 0 }); } break; }
       case "koffer": { const n = Math.floor((b - 18.5) * 2), x = seit(18.5); this.setz({ sil: n === 1 ? 1 : 0, saett: 1.25 }); (u.silH.value as THREE.Vector3).set(0.18, 0.95, 0.42); Z.set(0.5, 0.45); zoom += 0.05 + 0.1 * x; (u.lage.value as THREE.Vector4).set(0.5, 0.35, 0, 0); if (n === 2) this.setz({ echo: 1.6 * Math.exp(-seit(19.5) * 4), echoWeg: 0.05 + 0.5 * seit(19.5) }); break; }
-      case "rauch": { Z.set(0.62, 0.6); zoom += 0.2; this.setz({ rand: 0.5, dunkel: 0.3 }); break; }
+      case "rauch": { Z.set(0.62, 0.6); zoom += 0.2; this.setz({ rand: 0.4 }); break; }
       case "leder": { Z.set(0.62, 0.6); zoom += 0.08 + 0.08 * seit(21); (u.lage.value as THREE.Vector4).set(0.65, 0.4, 0, 0); this.setz({ kalt: 0.25, echo: 1.2 * Math.exp(-seit(21) * 3), echoWeg: 0.02 + 0.3 * seit(21) }); (u.randF.value as THREE.Vector3).set(1, 0.62, 0.2); break; }
       case "strasse": { zoom += 0.06; this.setz({ kalt: 0.8, saett: 1.15 }); break; }
       case "d1": { this.setz({ art: 2, spalt: 0.0022 + 0.004 * puls, vign: 0.45 }); E.set(raus(seit(24) / 0.22), raus(seit(24.5) / 0.22), raus(seit(25) / 0.22)); if (b < 24.5) E.y = 0; if (b < 25) E.z = 0; zoom += 0.02 * seit(24); break; }
       case "wueste": { Z.set(0.66, 0.6); zoom += 0.15; this.setz({ saett: 1.2, rand: 0.4 }); break; }
       case "s4": case "s5": { this.setz({ kalt: 1, kontrast: 0.65, vign: 0.8 }); zoom += 0.12; dreh += id === "s4" ? -0.04 : 0.05; break; }
-      case "beutel2": { const s = b < 28.5; this.setz({ sil: s ? 0 : 1 }); (u.silH.value as THREE.Vector3).set(0.95, 0.05, 0.04); Z.set(0.5, 0.5); zoom += 0.06; break; }
-      case "ende": { const x = seit(29); Z.set(0.52, 0.55); zoom += 0.03 + 0.05 * x; this.setz({ kalt: 0.8, vign: 0.9 }); gross(cv, ["T", El.W as Teil, "O ", El.F as Teil, "ACED"], 960, 560, { gr: 230, an: x - 0.24, ab: x - 1.32 }); cv.globalCompositeOperation = "destination-over"; cv.fillStyle = `rgba(0,0,0,${weich(x, 1.0, 1.45)})`; cv.fillRect(0, 0, W, H); cv.globalCompositeOperation = "source-over"; break; }
+      case "beutel2": { this.setz({ sil: 0.9 * Math.exp(-seit(28) * 9), kontrast: 0.45 }); (u.silH.value as THREE.Vector3).set(0.95, 0.05, 0.04); Z.set(0.5, 0.5); zoom += 0.06; break; }
+      case "ende": { const x = seit(29); Z.set(0.52, 0.55); zoom += 0.03 + 0.05 * x; this.setz({ kalt: 0.8, vign: 0.9 }); gross(cv, ["T", El.W as Teil, "O ", El.F as Teil, "ACED"], 960, 850, { gr: 230, an: x - 0.24, ab: x - 1.32 }); cv.globalCompositeOperation = "destination-over"; cv.fillStyle = `rgba(0,0,0,${weich(x, 1.0, 1.45)})`; cv.fillRect(0, 0, W, H); cv.globalCompositeOperation = "source-over"; break; }
     }
     this.rahmen(zoom); this.setz({ zoom, dreh, radial, blitz: klemm(blitz), proben }); this.tex.forEach((x) => (x.needsUpdate = true));
   }
