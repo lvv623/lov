@@ -1,4 +1,5 @@
 import { AnimatedObjectDemo, DEMO_FRAMES } from "./atemweg/AnimatedObject";
+import { Blau, BLAU_FRAMES } from "./blau/Blau";
 import { Musso, MUSSO_FRAMES } from "./musso/Musso";
 import { Zwei, ZWEI_FRAMES } from "./zwei/Zwei";
 import { Touch, TOUCH_FRAMES } from "./touch/Touch";
@@ -42,6 +43,7 @@ export const RemotionRoot: React.FC = () => {
       />
       <Composition id="Musso" component={Musso} width={1080} height={1920} fps={60} durationInFrames={MUSSO_FRAMES} />
       <Composition id="MussoQuer" component={Musso} defaultProps={{ quer: true }} width={1920} height={1080} fps={60} durationInFrames={MUSSO_FRAMES} />
+      <Composition id="Blau" component={Blau} width={1920} height={1080} fps={60} durationInFrames={BLAU_FRAMES} />
       <Composition id="Zwei" component={Zwei} width={1920} height={1080} fps={60} durationInFrames={ZWEI_FRAMES} />
       <Composition id="Touch" component={Touch} width={1080} height={1920} fps={60} durationInFrames={TOUCH_FRAMES} />
       <Composition id="Sera" component={Sera} width={1080} height={1920} fps={60} durationInFrames={SERA_FRAMES} />

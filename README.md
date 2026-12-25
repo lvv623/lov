@@ -193,3 +193,9 @@ Skripte in `scripts/fliegen/`: `bilder.py maske` (Freistellen mit Robust Video M
 `regie.ts` steuert Schrift hinter der Figur, Kontur, Geisterbilder, Silhouetten, Röntgen, Polizeilicht, Kamerablitze, Laser und Balken; `dinge.ts` enthält Herz, Münzen, Scheine und Steine. Film, Lied und Liedtext liegen nicht im Repository (`public/musso/`).
 
 Querformat: Komposition `MussoQuer` (1920×1080). `scripts/musso/quer.py` berechnet den 16:9-Ausschnitt, `QUER=1 film.py` setzt die hochgerechnete Mitte in die volle Bildbreite.
+
+## Blau (Lyrics-Edit in der Stimmung des Musikvideos)
+
+`src/blau/`, Komposition `Blau`, 1920×1080, 60 fps, 44,5 s mit Abspann. Eigene Lichtstimmung je Szene (Blau, Wasser, Rot, Gewächshaus …), Schrift hinter der Figur, Gegenstände zum Text (Telefon, Uhr, Kalender, Herz, Funken, Glasbruch).
+
+`scripts/blau/`: `aufbereiten.py auszug|maske|hoch` → `plan.py` → `film.py` → `ton.py`. Titel und Künstler für den Abspann stehen in `public/blau/worte.json` (nicht im Repository, ebenso Film und Lied).
