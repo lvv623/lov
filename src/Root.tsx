@@ -1,4 +1,5 @@
 import { AnimatedObjectDemo, DEMO_FRAMES } from "./atemweg/AnimatedObject";
+import { Sera, SERA_FRAMES } from "./sera/Sera";
 import { FLIEGEN_FRAMES, Fliegen } from "./fliegen/Fliegen";
 import { ATEMWEG_FRAMES, Atemweg } from "./atemweg/Atemweg";
 import { FUENF_FRAMES, FuenfUhr } from "./fuenf/FuenfUhr";
@@ -36,6 +37,7 @@ export const RemotionRoot: React.FC = () => {
         fps={60}
         durationInFrames={DEMO_FRAMES}
       />
+      <Composition id="Sera" component={Sera} width={1080} height={1920} fps={60} durationInFrames={SERA_FRAMES} />
       <Composition
         id="Fliegen"
         component={Fliegen}

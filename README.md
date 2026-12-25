@@ -11,6 +11,7 @@
 | `Kinshasa` | „Kinshasa 1974“, dramatisierte 3D-Rekonstruktion des Boxkampfs Ali gegen Foreman |
 | `FuenfUhr` | Animiertes Lyrics-Video zu „5 A.M.“ mit Neon-Figuren, auf Beats und Gesang geschnitten |
 | `Atemweg` | 3D-Musikvideo zu „Atemweg“: maskierte Figuren, Rauch, Regen, Schrift im Takt |
+| `Sera` | Lyrics-Video in Schwarz-Weiß: Wörter auf die Silbe, Wischer nach rechts, plötzliche Zooms |
 | `Fliegen` | Lyrics-Edit aus einem Realfilm: freigestellte Figur, räumliche Halle, Schrift hinter der Figur |
 | `AnimatedObjectDemo` | Alle 14 Einblendungen der Komponente `AnimatedObject` |
 | `ClayTest` | Testbild aller Clay-Posen und Gegenstände |
@@ -150,6 +151,10 @@ Komposition `Atemweg` (34 Sekunden, 60 Bilder pro Sekunde), rendern mit `npx rem
 ```
 
 Skripte in `scripts/atemweg/`, in dieser Reihenfolge: `freistellen.py` (Fotos), `modelle.py` (3D-Formen), `analyse.py` (Takt), `geraeusche.mjs` (ElevenLabs), `sound.py` (Mischung). Körperformen aus MakeHuman (CC0), Gangbewegung aus der CMU Motion Capture Database.
+
+## Sera (Lyrics-Video in Schwarz-Weiß)
+
+Komposition `Sera` (44 Sekunden, 60 Bilder pro Sekunde). `public/sera/worte.json` legt je Satz fest: `worte` (Text, Zeit im Lied), `kam` (Zeit, erstes und letztes Wort im Bild, `schnitt`/`wisch`/`ruck`, Breite) und `inv` (Wechsel zwischen Schwarz und Weiß). Lied und Liedtext sind fremdes Material und liegen nicht im Repository.
 
 ## Fliegen (Lyrics-Edit aus Realfilm)
 
