@@ -199,3 +199,13 @@ Querformat: Komposition `MussoQuer` (1920×1080). `scripts/musso/quer.py` berech
 `src/blau/`, Komposition `Blau`, 1920×1080, 60 fps, 41,9 s. Eigene Lichtstimmung je Szene (Blau, Wasser, Rot, Gewächshaus …), Schrift hinter der Figur, Gegenstände zum Text (Telefon, Uhr, Kalender, Herz, Funken, Glasbruch).
 
 `scripts/blau/`: `aufbereiten.py auszug|maske|hoch` → `plan.py` → `film.py` → `ton.py`. Film, Lied und Liedtext liegen nicht im Repository (`public/blau/`).
+
+## Unter (Dark Underground Street Edit)
+
+Komposition `Unter`, 1920x1080, 60 fps, 24,5 s. Jede der 40 Einstellungen hat in `src/unter/regie.ts` (`FX_`) ihre eigenen Effekte, Schnitte und Tempo-Verläufe stehen in `scripts/unter/plan.py`.
+
+1. `scripts/unter/aufbereiten.py auszug|alt|maske|hoch` bereitet die Szenen vor
+2. `scripts/unter/plan.py` schreibt den Schnittplan (Augenpositionen kommen aus `augen.json`)
+3. `scripts/unter/film.py` erzeugt die 60-fps-Bilder, `scripts/unter/ton.py` den Ton
+
+Aufnahmen, Lied und Liedtext liegen in `public/unter/` und sind nicht im Repository.
