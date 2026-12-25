@@ -7,7 +7,9 @@ import { Dinge } from "./dinge";
 import PLAN from "./plan.json";
 import QUER from "./quer.json";
 
-export const MUSSO_FRAMES = PLAN.bilder;
+/** Abspann nach dem Edit, in Bildern */
+const ABSPANN = 264;
+export const MUSSO_FRAMES = PLAN.bilder + ABSPANN;
 interface Gross { w: string; a: number; b: number; y: number; gr: number; got?: number; vorn?: number; rot?: number }
 interface Worte { gross: Gross[]; klein: { w: [string, number][]; b: number; y: number }[] }
 type F3 = [number, number, number];
@@ -85,6 +87,7 @@ export class Regie {
   private setz(o: Record<string, number>) { for (const [k, v] of Object.entries(o)) this.u[k].value = v; }
 
   async zeichne(f: number) {
+    if (f >= PLAN.bilder) return this.abspann(f - PLAN.bilder);
     const t = f / 60 + PLAN.ab, i = PLAN.spuren.findIndex((s) => f >= s.von && f < s.von + s.q.length), sp = PLAN.spuren[i], n = String(f - sp.von).padStart(4, "0"), [b, m] = await Promise.all(["b", "m"].map((a) => this.hol(`musso/${this.quer ? "q" : ""}${a}/${sp.id}_${n}.jpg`)));
     this.u.b.value = b; this.u.m.value = m; const [ch, cv] = this.c; for (const c of this.c) { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.W, this.H); if (this.quer) c.scale(0.5625, 0.5625); }
     const seit = t - (sp.von / 60 + PLAN.ab), rest = (sp.von + sp.q.length - f) / 60, Z = this.u.zentrum.value as THREE.Vector2, SCH = this.u.schub.value as THREE.Vector2, WI = this.u.wisch.value as THREE.Vector2; let ruck = 0, puls = 0;
@@ -103,6 +106,23 @@ export class Regie {
     this.laser(ch, t); this.schrift(ch, cv, t); this.augen(cv, t, sp.id, seit); this.tex.forEach((x) => (x.needsUpdate = true));
     let da = false; for (const j of [0, 1]) { const x = this.d.setz(t, j === 1); this.r.setRenderTarget(this.rt[j]); this.r.clear(); if (x) { da = true; this.r.render(this.d.s, this.d.k); } } this.r.setRenderTarget(null); this.setz({ hatD: da ? 1 : 0 });
     this.r.render(this.s, this.k);
+  }
+  /** Abspann wie im Musikvideo: Nachtszene in Zeitlupe, dunkel, davor die Angaben im Takt */
+  private async abspann(f: number) {
+    const t = PLAN.bilder / 60 + PLAN.ab + f / 60, n = String(Math.floor(f * 0.4)).padStart(4, "0"), [b, m] = await Promise.all(["b", "m"].map((a) => this.hol(`musso/${this.quer ? "q" : ""}${a}/s10_${n}.jpg`)));
+    this.u.b.value = b; this.u.m.value = m; const c = this.c[1], an = weich(t, 25.0, 25.5) * (1 - weich(t, 28.6, 29.3)); for (const x of this.c) { x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, this.W, this.H); if (this.quer) x.scale(0.5625, 0.5625); }
+    (this.u.schub.value as THREE.Vector2).set(0.002 * Math.sin(t * 1.3), 0.002 * Math.sin(t)); (this.u.wisch.value as THREE.Vector2).set(0, 0); (this.u.zentrum.value as THREE.Vector2).set(0.5, 0.5);
+    this.setz({ zeit: t, zoom: 1.04 + 0.0004 * f, dreh: 0, radial: 0, proben: 1, rgb: 0.0008, textRgb: 0, blitz: 0, grund: 0.75, kontur: 0, geist: 0, wirr: 0, foto: 0, polL: 0, polR: 0, roen: 0, licht: 0.34 * an, an, koerper: 1, saett: 0.9, silA: 0, hatD: 0 });
+    const MX = this.quer ? 850 : 540;
+    const zeile = (a: number, y: number, gr: number, txt: string, weite: number, schrift: string, farbe: string) => {
+      const e = raus((t - a) / 0.5); if (e <= 0) return; c.save(); c.font = schrift.replace("#", String(gr)); c.textAlign = "center"; c.letterSpacing = `${(weite * (1.35 - 0.35 * e) + (t - a) * 0.6).toFixed(2)}px`; c.globalAlpha = e * (1 - weich(t, 28.5, 29.1)); if (e < 0.97) c.filter = `blur(${((1 - e) * 14).toFixed(1)}px)`; c.shadowColor = "rgba(0,0,0,.9)"; c.shadowBlur = 24; c.fillStyle = farbe; c.fillText(txt, MX + weite / 2, y); c.restore();
+    };
+    const klein = "500 #px Jost", dick = "700 #px Jost", grau = "rgba(205,218,238,.85)", g = this.quer ? 1.35 : 1;
+    zeile(25.2, 560, 255 * g, "ATEMWEG", 6, `900 #px ${BLOCK}`, "#f3f8ff");
+    zeile(25.55, 760, 40 * g, "ARTIST", 16, klein, grau); zeile(25.6, 838, 74 * g, "MUSSO", 12, dick, "#fff");
+    zeile(26.41, 1040, 44 * g, "EDITED BY", 18, klein, "#ff4a42"); zeile(26.48, 1180, 124 * g, "lvv.623", 8, dick, "#fff");
+    const l = raus((t - 26.7) / 0.6) * 260 * g; if (l > 1) { c.save(); c.globalAlpha = 1 - weich(t, 28.5, 29.1); c.fillStyle = "#ff2a24"; c.fillRect(MX - l, 1240, 2 * l, 5); c.restore(); }
+    this.tex.forEach((x) => (x.needsUpdate = true)); this.r.setRenderTarget(null); this.r.render(this.s, this.k);
   }
   /** Lage des Hochkant-Ausschnitts im Bild: linke Kante und Breite (0–1) */
   private lage(id: string, seit: number) { if (!this.quer) return { v: 0, s: 1 }; const q = (QUER as Record<string, { s: number; v: number[] }>)[id]; return { v: q.v[Math.min(q.v.length - 1, Math.max(0, Math.round(seit * 60)))], s: q.s }; }

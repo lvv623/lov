@@ -183,7 +183,7 @@ Skripte in `scripts/fliegen/`: `bilder.py maske` (Freistellen mit Robust Video M
 
 ## Musso (Lyrics-Edit aus dem Musikvideo, Stil „Fliegen“)
 
-`src/musso/`, Komposition `Musso`, 1080×1920, 60 fps, 24,4 s. Quermaterial mit vielen Einstellungen wird hochkant um die Figur geführt.
+`src/musso/`, Komposition `Musso`, 1080×1920, 60 fps, 28,8 s mit Abspann. Quermaterial mit vielen Einstellungen wird hochkant um die Figur geführt.
 
 1. `scripts/musso/aufbereiten.py auszug|maske|rahmen|hoch` – Szenen ausschneiden, Figur freistellen, Ausschnitt führen, hochrechnen
 2. `scripts/musso/plan.py` – Schnittplan auf den Bass (`src/musso/plan.json`)

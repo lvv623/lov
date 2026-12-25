@@ -7,7 +7,7 @@ from scipy.signal import butter, sosfilt
 
 R, AB = 44100, 0.6
 D = f"{os.path.dirname(os.path.abspath(__file__))}/../../public/musso"
-x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", f"{D}/song.mp3", "-t", "24.4", "-ac", "2", "-ar", str(R), "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).astype(float) * 1.3
+x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", f"{D}/song.mp3", "-t", "28.8", "-ac", "2", "-ar", str(R), "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).astype(float) * 1.3
 z = np.random.default_rng(3)
 fx = np.zeros_like(x)
 
