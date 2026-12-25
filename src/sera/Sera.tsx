@@ -101,8 +101,8 @@ export const Sera: React.FC = () => {
     const q = h.getContext("2d")!, m = document.createElement("canvas"); m.width = W + 2 * RAND; m.height = H;
     const f = m.getContext("2d")!;
     c.globalCompositeOperation = "source-over"; c.globalAlpha = 1; c.fillStyle = "#000"; c.fillRect(0, 0, W, H); c.globalCompositeOperation = "lighter";
-    // echte Bewegungsunschärfe: Zwischenbilder aufaddieren, nie über einen Satzwechsel hinweg
-    const s = satz.findLast((x) => t >= x.von), anfang = s?.von ?? 0;
+    // echte Bewegungsunschärfe: Zwischenbilder aufaddieren, nie über einen Schnitt hinweg
+    const s = satz.findLast((x) => t >= x.von), anfang = Math.max(s?.von ?? 0, ...(s?.kam ?? []).filter((x) => x[3] === "schnitt" && x[0] <= t).map((x) => x[0]));
     const SCHRITTE = s && kamera(s, t).eile > 0.04 ? 32 : 8;
     for (let i = 0; i < SCHRITTE; i++) {
       const eile = male(q, satz, Math.max(anfang, t - (i / SCHRITTE) * (0.7 / fps)));
@@ -114,7 +114,7 @@ export const Sera: React.FC = () => {
       }
     }
     c.globalAlpha = 1;
-    const hell = s ? (s.hell + (s.inv ?? []).filter((x) => t >= x).length) % 2 : 0;
+    const hell = s ? (s.hell + (s.inv ?? []).filter((x) => t >= x - 0.03).length) % 2 : 0;
     if (hell) { c.globalCompositeOperation = "difference"; c.fillStyle = "#fff"; c.fillRect(0, 0, W, H); }
     continueRender(warte);
   }, [satz, n, fps, warte]);
