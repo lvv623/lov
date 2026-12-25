@@ -31,9 +31,10 @@ const FRAG = /* glsl */ `precision highp float; in vec2 vUv; out vec4 aus;
 uniform sampler2D b0,b1,b2,m0,m1,m2,hinten,vorn; uniform int art,proben; uniform float zeit,zoom,dreh,radial,rgb,blitz,dunkel,rand,sil,echo,echoWeg,spalt,kalt,vign,doppel,textRgb,kontrast,saett,hell; uniform vec2 zentrum,schub,wisch; uniform vec3 randF,silH,silF,ein; uniform vec4 lage;
 float hsh(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 vec2 sp(vec2 u){ u=clamp(u,-1.,2.); return 1.-abs(1.-mod(u,2.)); }
+float drin(vec2 q){ return step(-.03,q.y)*step(q.y,1.03); }
 void quelle(vec2 u,out vec3 c,out float m){
-  if(art==1){ float g=.5+(u.y-.5)*.16; if(u.x<g-spalt*.5){ vec2 q=sp(u+vec2(.12+.05*(1.-ein.x),-(1.-ein.x)*.9)); c=texture(b0,q).rgb*vec3(1.08,1.,.9); m=texture(m0,q).r; } else if(u.x>g+spalt*.5){ vec2 q=sp(u+vec2(-.2,(1.-ein.y)*.9)); c=texture(b1,q).rgb*vec3(.78,1.,.88); m=texture(m1,q).r; } else { c=vec3(.85,1.,.9); m=1.; } return; }
-  if(art==2){ float s=(u.y-.5)*.1,x=u.x-s; vec2 q; if(x<.3333-spalt){ q=sp(u+vec2(.2,1.-ein.x)); c=texture(b0,q).rgb; m=texture(m0,q).r; c*=step(ein.x,.0)<.5?1.:0.; } else if(x>.3333+spalt&&x<.6667-spalt){ q=sp(u+vec2(.12,ein.y-1.)); c=texture(b1,q).rgb*step(.001,ein.y); m=texture(m1,q).r; } else if(x>.6667+spalt){ q=sp(u+vec2(-.26,1.-ein.z)); c=texture(b2,q).rgb*step(.001,ein.z); m=texture(m2,q).r; } else { c=vec3(.92,1.,.95); m=1.; } return; }
+  if(art==1){ float g=.5+(u.y-.5)*.16; if(u.x<g-spalt*.5){ vec2 q=u+vec2(.12+.05*(1.-ein.x),-(1.-ein.x)*.9); float d=drin(q); q=sp(q); c=d*texture(b0,q).rgb*vec3(1.08,1.,.9); m=texture(m0,q).r; } else if(u.x>g+spalt*.5){ vec2 q=u+vec2(-.2,(1.-ein.y)*.9); float d=drin(q); q=sp(q); c=d*texture(b1,q).rgb*vec3(.78,1.,.88); m=texture(m1,q).r; } else { c=vec3(.85,1.,.9); m=1.; } return; }
+  if(art==2){ float s=(u.y-.5)*.1,x=u.x-s; vec2 q; if(x<.3333-spalt){ q=u+vec2(.2,1.-ein.x); float d=drin(q); q=sp(q); c=d*texture(b0,q).rgb; m=texture(m0,q).r; } else if(x>.3333+spalt&&x<.6667-spalt){ q=u+vec2(.12,ein.y-1.); float d=drin(q); q=sp(q); c=d*texture(b1,q).rgb*step(.001,ein.y); m=texture(m1,q).r; } else if(x>.6667+spalt){ q=u+vec2(-.26,1.-ein.z); float d=drin(q); q=sp(q); c=d*texture(b2,q).rgb*step(.001,ein.z); m=texture(m2,q).r; } else { c=vec3(.92,1.,.95); m=1.; } return; }
   vec2 q=sp(u); c=texture(b0,q).rgb; m=texture(m0,q).r;
   if(doppel>.001){ vec2 r=sp(vec2(1.-u.x,u.y)*.92+.04); vec3 d=texture(b0,r).rgb; float n=texture(m0,r).r; c=mix(c,1.-(1.-c)*(1.-d*vec3(.45,.95,.65)*(.35+.65*n)),doppel); }
 }
