@@ -47,8 +47,8 @@ const start = () => {
   B1 = leinwand(W / 4, H / 4);
   B2 = leinwand(W / 12, H / 12);
   KORN = [0, 1, 2, 3].map((n) => {
-    const c = leinwand(270, 480),
-      d = c.createImageData(270, 480);
+    const c = leinwand(720, 1280),
+      d = c.createImageData(720, 1280);
     for (let i = 0; i < d.data.length; i += 4) {
       const v = 128 + (hash(i * 0.37 + n * 991) - 0.5) * 210;
       d.data[i] = d.data[i + 1] = d.data[i + 2] = v;
@@ -210,7 +210,14 @@ const lichteinfall = (c: C, t: number, a: number) => {
   schein(c, 760 + 320 * Math.sin(t * 0.33), -40, 560, GOLD, a * 0.4);
 };
 /** Linsenreflexe auf der Achse Lichtquelle zu Bildmitte */
-const reflexe = (c: C, x: number, y: number, h: string, a: number) => {
+const reflexe = (
+  c: C,
+  x: number,
+  y: number,
+  h: string,
+  a: number,
+  kreise = true,
+) => {
   if (a <= 0.01) return;
   c.save();
   c.globalCompositeOperation = "lighter";
@@ -223,12 +230,14 @@ const reflexe = (c: C, x: number, y: number, h: string, a: number) => {
   c.globalAlpha = 0.35;
   c.fillRect(x - 620, y - 9, 1240, 18);
   c.globalAlpha = 1;
-  for (const [k, r, s] of [
-    [0.5, 34, 0.2],
-    [0.9, 74, 0.1],
-    [1.35, 26, 0.24],
-    [1.8, 118, 0.07],
-  ]) {
+  for (const [k, r, s] of !kreise
+    ? []
+    : [
+        [0.5, 34, 0.2],
+        [0.9, 74, 0.1],
+        [1.35, 26, 0.24],
+        [1.8, 118, 0.07],
+      ]) {
     const px = x + (540 - x) * k,
       py = y + (960 - y) * k;
     c.beginPath();
@@ -316,7 +325,14 @@ export const film = (c: C, t: number, text: Wort[][]) => {
   if (warm) reflexe(c, 560, 905, GOLD, warm * (0.6 + 0.4 * p));
   if (i === 4) reflexe(c, 800, 612, "#9fc0ff", 0.55 + 0.3 * p);
   if (i === 6)
-    reflexe(c, 540, 790, CYAN, (0.6 + 0.5 * p) * sm(SZ[6], SZ[6] + 0.8, t));
+    reflexe(
+      c,
+      540,
+      790,
+      CYAN,
+      (0.6 + 0.5 * p) * sm(SZ[6], SZ[6] + 0.8, t),
+      false,
+    );
   bluete(c, 0.5 + 0.2 * p + 0.12 * stoss(t, BRUCH, 4));
   farbversatz(
     c,
@@ -386,8 +402,7 @@ export const film = (c: C, t: number, text: Wort[][]) => {
   }
   c.save();
   c.globalCompositeOperation = "overlay";
-  c.globalAlpha = 0.1;
-  c.imageSmoothingEnabled = false;
+  c.globalAlpha = 0.085;
   const n = Math.floor(t * 24);
   c.drawImage(KORN[n % 4], -hash(n) * 90, -hash(n + 5) * 160, 1350, 2400);
   c.restore();

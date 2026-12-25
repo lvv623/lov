@@ -139,7 +139,8 @@ const flackern = (t: number, saat: number) =>
   hash(Math.floor(t * 17) + saat * 77) > 0.86 ? 0.25 : 1;
 
 // ---------- 1: Straße um fünf ----------
-let spiegel: C | null = null;
+let spiegel: C | null = null,
+  wellen: C | null = null;
 const haeuser = (c: C, k: Kamera, t: number, fein: boolean) => {
   for (let i = 8; i >= 0; i--)
     for (const q of [-1, 1]) {
@@ -309,7 +310,7 @@ export const strasse = (c: C, t: number) => {
       [9, 0, z + 190],
       [-9, 0, z + 190],
     ]);
-    c.fillStyle = farbe("#d9c8ff", 0.4);
+    c.fillStyle = farbe("#d9c8ff", 0.2);
     c.fill();
   }
   // Oberleitungen
@@ -421,25 +422,35 @@ export const strasse = (c: C, t: number) => {
 };
 /** Spiegelung im nassen Asphalt: gespiegelte Welt, weich und in Wellen versetzt */
 const haeuserSpiegel = (c: C, k: Kamera, t: number, hori: number) => {
-  spiegel ??= leinwand(W / 4, H / 4);
-  const s = spiegel;
+  spiegel ??= leinwand(W / 2, H / 2);
+  wellen ??= leinwand(W / 2, H / 2);
+  const s = spiegel,
+    o = wellen;
   s.setTransform(1, 0, 0, 1, 0, 0);
-  s.clearRect(0, 0, W / 4, H / 4);
-  s.scale(0.25, 0.25);
+  s.clearRect(0, 0, W / 2, H / 2);
+  s.scale(0.5, 0.5);
   k.spiegel = true;
   haeuser(s, k, t, false);
   k.spiegel = false;
-  c.save();
-  c.globalAlpha = 0.62;
-  c.globalCompositeOperation = "screen";
-  const h0 = Math.floor(hori / 4);
-  for (let y = h0; y < H / 4; y += 2) {
-    const tief = (y - h0) / 200,
+  o.clearRect(0, 0, W / 2, H / 2);
+  const h0 = Math.floor(hori / 2);
+  for (let y = h0; y < H / 2; y++) {
+    const tief = (y - h0) / 400,
       v =
-        Math.sin(y * 0.55 + t * 3.1) * 26 * tief +
-        rausch(y * 0.21 + t * 1.6) * 34 * tief;
-    c.drawImage(s.canvas, 0, y, W / 4, 2, v, y * 4, W, 8.6);
+        (Math.sin(y * 0.16 + t * 3.1) * 9 +
+          Math.sin(y * 0.37 - t * 2.2) * 4 +
+          rausch(y * 0.07 + t * 1.6) * 12) *
+        tief;
+    o.drawImage(s.canvas, 0, y, W / 2, 1, v, y, W / 2, 1);
   }
+  c.save();
+  c.beginPath();
+  c.rect(-300, hori, W + 600, H);
+  c.clip();
+  c.globalCompositeOperation = "screen";
+  c.filter = "blur(5px)";
+  c.globalAlpha = 0.72;
+  c.drawImage(o.canvas, 0, 0, W, H);
   c.restore();
 };
 
@@ -1760,16 +1771,25 @@ export const tunnel = (c: C, t: number) => {
   lb.addColorStop(0.35, farbe("#2f7cff", 0.3));
   lb.addColorStop(1, farbe("#1a3cff", 0));
   c.fillStyle = lb;
-  for (let y = y0; y < 1500; y += 6) {
-    const q = (y - y0) / 500,
-      b =
-        26 +
-        330 * q +
-        (18 * Math.sin(y * 0.21 - t * 3) + 20 * rausch(y * 0.09 + t * 2)) *
-          q *
-          2;
-    c.fillRect(ex - b, y, b * 2, 4);
-  }
+  const kante = (y: number, m: number) => {
+    const q = (y - y0) / 500;
+    return (
+      ex +
+      m *
+        (26 +
+          330 * q +
+          (16 * Math.sin(y * 0.09 - t * 3 + m) +
+            16 * rausch(y * 0.05 + t * 2, m + 2)) *
+            q *
+            2)
+    );
+  };
+  c.beginPath();
+  for (let y = y0; y <= 1500; y += 5) c.lineTo(kante(y, -1), y);
+  for (let y = 1500; y >= y0; y -= 5) c.lineTo(kante(y, 1), y);
+  c.closePath();
+  c.filter = "blur(22px)";
+  c.fill();
   c.restore();
   for (const x of [-R, -210, 210, R]) {
     flaeche(
