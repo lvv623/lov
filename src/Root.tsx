@@ -1,4 +1,5 @@
 import { AnimatedObjectDemo, DEMO_FRAMES } from "./atemweg/AnimatedObject";
+import { Zwei, ZWEI_FRAMES } from "./zwei/Zwei";
 import { Touch, TOUCH_FRAMES } from "./touch/Touch";
 import { Sera, SERA_FRAMES } from "./sera/Sera";
 import { FLIEGEN_FRAMES, Fliegen } from "./fliegen/Fliegen";
@@ -38,6 +39,7 @@ export const RemotionRoot: React.FC = () => {
         fps={60}
         durationInFrames={DEMO_FRAMES}
       />
+      <Composition id="Zwei" component={Zwei} width={1920} height={1080} fps={60} durationInFrames={ZWEI_FRAMES} />
       <Composition id="Touch" component={Touch} width={1080} height={1920} fps={60} durationInFrames={TOUCH_FRAMES} />
       <Composition id="Sera" component={Sera} width={1080} height={1920} fps={60} durationInFrames={SERA_FRAMES} />
       <Composition
