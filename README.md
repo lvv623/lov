@@ -9,6 +9,7 @@
 | `Russland` | „Russland und seine Tiere“, Rot-Schwarz-Karten mit laufenden 3D-Tieren |
 | `Tatort` | „Tatort Deutschland“, sechs Kriminalfälle mit flachen Papierfiguren, Schuss und Zeitlupe |
 | `Kinshasa` | „Kinshasa 1974“, dramatisierte 3D-Rekonstruktion des Boxkampfs Ali gegen Foreman |
+| `FuenfUhr` | Animiertes Lyrics-Video zu „5 A.M.“ mit Neon-Figuren, auf Beats und Gesang geschnitten |
 | `ClayTest` | Testbild aller Clay-Posen und Gegenstände |
 | `BlackRed` | „Toxische Liebe“ im Stil black-red |
 
@@ -117,3 +118,15 @@ Komposition `Kinshasa` (66 Sekunden, 60 Bilder pro Sekunde), rendern mit `npx re
 - `scripts/kinshasa/`: `voices.mjs` (Stimme), `geraeusche.mjs` (Geräusche), `zeiten.mjs` und danach `sound.py` (Tonspur), `bewegung.py` (Bewegungsdaten), `figuren/` (Körperformen), `schrift.py` (3D-Buchstaben).
 
 Quellen: Körperformen aus MakeHuman (CC0). Bewegungen aus der CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu, gefördert durch NSF EIA-0196217), BVH-Fassung von cgspeed. Stimme und neun Geräusche von ElevenLabs.
+
+## 5 A.M. (Lyrics-Video)
+
+Komposition `FuenfUhr` (42 Sekunden, 60 Bilder pro Sekunde), rendern mit `npx remotion render FuenfUhr out/fuenf-uhr.mp4`. Alles ist selbst auf eine Leinwand gezeichnet, es sind keine Bilder enthalten.
+
+**Fehlende Dateien:** Lied und Liedtext gehören den Urhebern und liegen nicht im Repository. Benötigt werden `public/fuenf/song.mp3` und `public/fuenf/worte.json`:
+
+1. `python3 scripts/fuenf/analyse.py lied.mp4 --start 8.07 --laenge 42` schneidet das Lied zu, misst Tempo, Beats, Bass und Lautstärke und schreibt `src/fuenf/zeitleiste.json`.
+2. `python3 scripts/fuenf/worte.py scribe.json` macht aus einer Spracherkennung mit Wortzeiten (ElevenLabs Scribe) die Textzeilen.
+
+- `src/fuenf/szenen.ts`: die sieben Szenen. `figur.ts`: Figuren mit Haltung, Blick und Laufzyklus. `dinge.ts`: Herz, Handy, Nachrichten, Uhr, Hologramme, Glasbruch, Fortschrittslinie.
+- `src/fuenf/film.ts`: Übergänge, Kamera, Licht und Farbränder. `schrift.ts`: Textanimation. `malen.ts`: Grundlagen und Musiksteuerung.

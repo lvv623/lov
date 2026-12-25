@@ -1,3 +1,4 @@
+import { FUENF_FRAMES, FuenfUhr } from "./fuenf/FuenfUhr";
 import { Kinshasa, KINSHASA_FRAMES } from "./kinshasa/Kinshasa";
 import { Tatort, TATORT_FRAMES } from "./tatort/Tatort";
 import { type CalculateMetadataFunction, Composition } from "remotion";
@@ -142,6 +143,14 @@ export const RemotionRoot: React.FC = () => {
         height={HEIGHT}
         fps={60}
         durationInFrames={TATORT_FRAMES}
+      />
+      <Composition
+        id="FuenfUhr"
+        component={FuenfUhr}
+        width={1080}
+        height={1920}
+        fps={60}
+        durationInFrames={FUENF_FRAMES}
       />
     </>
   );

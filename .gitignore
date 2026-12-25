@@ -21,3 +21,7 @@ public/heist/*.jpg
 
 # Bilder Dritter im Russland-Video
 public/russland/bild-*
+
+# Lied und Liedtext Dritter im Video „5 A.M.“
+public/fuenf/song.mp3
+public/fuenf/worte.json
