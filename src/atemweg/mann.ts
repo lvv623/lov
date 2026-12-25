@@ -100,6 +100,8 @@ export interface Haltung {
   dreh?: number;
   zuege?: Zug[];
   /** Aufnahme als Grundlage statt der Standhaltung */
+  /** Gehen auf der Stelle: Zahl der Doppelschritte bis jetzt; den Weg gibt ort vor */
+  gang?: number;
   clip?: [ClipName, number, number];
   kopf?: [number, number];
   /** eigene Handziele in Figur-Koordinaten */
@@ -300,6 +302,29 @@ export class Mann extends Skelett {
     p.d.shinL.set(0.06, -1, -0.03).normalize();
     p.d.legR.set(-0.09, -1, 0.06).normalize();
     p.d.shinR.set(-0.06, -1, -0.07).normalize();
+    if (h.gang !== undefined) {
+      const w = h.gang * Math.PI * 2,
+        r = (x: number, a: number) => new V3(x, -Math.cos(a), Math.sin(a)).normalize();
+      p.p.x += Math.cos(w) * 0.018;
+      p.q.hip.multiply(eul(0.03, -0.12 * Math.sin(w), 0.04 * Math.cos(w)));
+      p.q.spine.multiply(eul(0.03, 0.03 * Math.sin(w), -0.02 * Math.cos(w)));
+      p.q.chest.multiply(eul(0.02, 0.13 * Math.sin(w), -0.03 * Math.cos(w)));
+      p.q.clavL.copy(p.q.chest);
+      p.q.clavR.copy(p.q.chest);
+      for (const [q, x] of [["L", 1], ["R", -1]] as const) {
+        const f = w + (x > 0 ? 0 : Math.PI),
+          vor = Math.sin(f),
+          knie = 0.1 + 0.95 * Math.pow(Math.max(0, Math.cos(f + 0.35)), 1.4),
+          huefte = 0.07 + 0.42 * vor,
+          arm = -0.05 - 0.38 * vor;
+        p.d[`leg${q}`].copy(r(x * 0.035, huefte));
+        p.d[`shin${q}`].copy(r(x * 0.02, huefte - knie));
+        p.q[`foot${q}`].copy(eul(0.75 * Math.pow(Math.max(0, Math.sin(f - 2.2 - Math.PI / 2 + 1.1)), 2) - 0.28 * Math.pow(Math.max(0, vor), 3), x * 0.1, 0));
+        p.d[`arm${q}`].copy(r(x * 0.2, arm));
+        p.d[`fore${q}`].copy(r(x * 0.06, arm + 0.38 - 0.18 * vor));
+        p.d[`tip${q}`].copy(r(0, arm + 0.45 - 0.18 * vor));
+      }
+    }
     let gang = 0;
     if (h.clip) {
       p = mix(p, this.mo.sample(h.clip[0], h.clip[1]), h.clip[2]);
