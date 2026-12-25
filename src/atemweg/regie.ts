@@ -253,7 +253,7 @@ export class Regie {
       const g = m0.glutort(), e = Math.pow(weich(t, 0.42, 1.08), 1.6),
         w = misch(-1.62 + t * 0.55, 0.12, e), r = misch(0.4 - t * 0.12, 1.1, e), c = g.clone().lerp(v(0, 1.66, 0.05), 0.35 + e * 0.5);
       cam.p = c.clone().add(v(Math.sin(w) * r, misch(0.0, 0.06, e) + 0.16 * Math.sin(Math.PI * klemm(e)), Math.cos(w) * r)); cam.z = c; cam.f = misch(33, 38, e); cam.r = (1 - e) * 0.16 - 0.1; cam.hand = 0.12 + e * 0.6;
-      b.fokus = cam.p.distanceTo(g) + e * 0.06; b.blende = 0.3; b.zoom = 0.28 * Math.sin(Math.PI * klemm(e)); b.licht = 1.25; b.rgb = 0.004 + e * 0.012; b.dunkel = 1 - weich(t, 0, 0.1);
+      b.fokus = cam.p.distanceTo(g) + e * 0.06; b.blende = 0.3; b.zoom = 0.28 * Math.sin(Math.PI * klemm(e)); b.licht = 1.25; b.rgb = 0.004 + e * 0.012;
       this.licht(this.rimR, v(1.6, 2.4, -1.3), kopf, F(1, 0.05, 0.03), 26); this.licht(this.rimK, v(-1.6, 2.3, -1), kopf, F(0.65, 0.8, 1), 14); this.licht(this.key, v(-1.1, 2.6, 1.6), kopf, F(0.8, 0.86, 1), 5);
       zugrauch(m0, z); regen = 0.8;
     } else if (si === 1) {
@@ -428,9 +428,9 @@ export class Regie {
       L.push({ ort: v(1.6, 1.8, vz - 1.4), farbe: F(1.6, 0.08, 0.05) }, { ort: v(-1.6, 2.2, vz - 1), farbe: F(0.7, 0.8, 1) }); Q.push({ ...dunst(undefined, 0.15, 0.5, vz - 0.4) }); regen = 1.3;
     } else {
       // Stille: ein letzter Zug; die Kamera kreist zurück auf das Anfangsbild, damit die Schleife schließt
-      this.zeig("m0"); const z = [{ heran: 32, zieht: 32.72, weg: 34.6, aus: 35, ende: 36 }]; m0.haltung({ t, zuege: z, kopf: [0.05, 0] }); m0.augen(weich(t, 33.1, 33.35) * (1 - weich(t, 33.75, 33.95)) * 1.2);
+      this.zeig("m0", "boden", "stadt", "regen"); regen = 0.8 * weich(t, 33.2, 34); const z = [{ heran: 32, zieht: 32.72, weg: 34.6, aus: 35, ende: 36 }]; m0.haltung({ t, zuege: z, kopf: [0.05, 0] }); m0.augen(weich(t, 33.1, 33.35) * (1 - weich(t, 33.75, 33.95)) * 1.2);
       const g = m0.glutort(), e = 1 - weich(t, 32.85, 34.05), w = misch(-1.62, 0.12, e), r = misch(0.4, 1.02, e), c = g.clone().lerp(v(0, 1.66, 0.05), 0.35 + e * 0.5);
-      cam.p = c.clone().add(v(Math.sin(w) * r, 0.06 * e + 0.16 * Math.sin(Math.PI * e), Math.cos(w) * r)); cam.z = c; cam.f = misch(33, 38, e); cam.r = (1 - e) * 0.16 - 0.1; cam.hand = 0.12 + e * 0.4; b.fokus = cam.p.distanceTo(g); b.blende = 0.35; b.dunkel = weich(t, 34.05, 34.18); b.licht = 1.15;
+      cam.p = c.clone().add(v(Math.sin(w) * r, 0.06 * e + 0.16 * Math.sin(Math.PI * e), Math.cos(w) * r)); cam.z = c; cam.f = misch(33, 38, e); cam.r = (1 - e) * 0.16 - 0.1; cam.hand = 0.12 + e * 0.4; b.fokus = cam.p.distanceTo(g); b.blende = 0.35; b.licht = 1.15;
       this.licht(this.rimR, v(1.6, 2.4, -1.3), kopf, F(1, 0.05, 0.03), 20 * (0.6 + e * 0.4)); this.licht(this.rimK, v(-1.6, 2.3, -1), kopf, F(0.65, 0.8, 1), 12 * (0.6 + e * 0.4)); this.licht(this.key, v(-1.1, 2.6, 1.6), kopf, F(0.8, 0.86, 1), 3 * (0.6 + e * 0.4)); L.push({ ort: v(0.6, 2, -0.3), farbe: F(0.3, 0.02, 0.02) }); zugrauch(m0, z);
     }
 
