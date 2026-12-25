@@ -8,7 +8,8 @@ import { Funken, Rauch, type Funkenflug, type Lampe, type Quelle } from "../atem
 import { BLOCK, Liedtext, leinwand, type Block } from "../atemweg/schrift";
 import { Federn, Vogelschwarm, kippen, koenig } from "./dinge";
 import { Feintext, type Zeile } from "./feintext";
-import { Film, Halle, Monitorwand, Person, ort } from "./film";
+import augen from "./augen.json";
+import { Film, Halle, Monitorwand, Person, Spur, ort } from "./film";
 import takt from "./takt.json";
 const V3 = THREE.Vector3;
 type V3 = THREE.Vector3;
@@ -26,8 +27,18 @@ export interface Material {
   worte: Worte;
 }
 /** Schnitte: Intro, Hände, Maske, Drop, Schirme, Perfekt, Hand am Gesicht, Dreifach, Hände, Davon, König, Gott, Suchlicht, Schluss */
-const S = [0, 2.4, 3.57, 4.77, 7.17, 8.92, 10.17, 11.37, 12.57, 13.5, 14.78, 16.77, 18.0, 19.42, LAENGE];
+const S = [0, 2.4, 3.57, 4.77, 7.17, 8.92, 10.17, 11.37, 12.57, 13.5, 14.78, 16.77, 17.74, 19.42, LAENGE];
 const SCHLAG: [number, number][] = [[4.77, 1.2], [5.37, 0.35], [6.57, 0.5], [7.77, 0.35], [8.97, 0.7], [10.17, 0.45], [11.37, 0.5], [12.57, 0.45], [13.77, 0.4], [14.37, 0.35], [16.5, 0.9], [16.8, 0.6], [18.6, 0.7], [19.2, 0.3], [20.7, 0.3], [22.07, 0.2]];
+/** Leuchtkontur: Beginn, Dauer, Stärke */
+const KONTUR: [number, number, number][] = [[4.86, 0.5, 0.8], [8.97, 0.45, 0.7], [11.97, 0.55, 1], [14.14, 0.5, 0.8], [16.86, 0.5, 0.7], [20.7, 0.6, 0.7]];
+/** Verzerrung auf Bassschlägen: Zeit, Stärke */
+const VERZERRT: [number, number][] = [[5.25, 0.55], [7.65, 0.7], [9.6, 0.5], [11.1, 0.7], [12.45, 0.6], [14.4, 0.75], [17.27, 0.45], [19.2, 0.8], [21.3, 0.5]];
+/** Blitz in einer Farbe: Zeit, Bilder, Farbe */
+const BLITZ: [number, number, [number, number, number]][] = [[4.77, 3, [0, 0, 0]], [6.62, 3, [0.004, 0.005, 0.006]], [11.37, 4, [1.1, 1.2, 1.3]], [13.5, 4, [0.004, 0.005, 0.006]], [18.6, 4, [1.1, 0.02, 0.02]], [20.72, 3, [0.004, 0.005, 0.006]]];
+/** leuchtende Augen: Beginn, Dauer, Farbe */
+const AUGEN: [number, number, [number, number, number]][] = [[3.85, 0.98, [0.9, 1.05, 1.25]], [11.97, 0.6, [0.9, 1.05, 1.25]], [18.6, 0.8, [2.8, 0.09, 0.06]], [23.0, 0.8, [0.8, 0.95, 1.15]]];
+/** nachziehende Kopien: Beginn, Ende, Abstand in Filmbildern, Richtung */
+const GEIST: [number, number, number, number][] = [[5.42, 6.6, 7, -1], [12.57, 13.5, 6, 1], [14.12, 14.78, 6, -1], [19.42, 20.4, 7, 1]];
 const wert = (k: number[], t: number) => k[Math.min(k.length - 1, Math.max(0, Math.round(t * 60)))];
 
 export class Regie {
@@ -42,6 +53,8 @@ export class Regie {
   private fein: Feintext;
   private g: Record<string, THREE.Object3D> = {};
   private p: Person[];
+  private spur = [0, 1, 2].map(() => new Spur());
+  private geist: Person[];
   private halle: Halle;
   private schirme: Monitorwand;
   private voegel = new Vogelschwarm(46);
@@ -77,6 +90,8 @@ export class Regie {
     this.key.shadow.radius = 4;
     this.p = [0, 1, 2].map(() => new Person(this.film));
     this.p.forEach((q, i) => rein(`p${i}`, q.gruppe));
+    this.geist = this.spur.map((q) => new Person(q, true));
+    this.geist.forEach((q, i) => rein(`g${i}`, q.gruppe));
     // Schrift, die als Licht auf dem Hallenboden liegt
     const c = leinwand(1024, 1366);
     c.fillStyle = "#000"; c.fillRect(0, 0, 1024, 1366); c.fillStyle = "#fff"; c.textAlign = "center"; c.filter = "blur(3px)";
@@ -133,7 +148,8 @@ export class Regie {
     return Math.round(klemm(f, 0, LAENGE) * 60);
   }
   async render(t: number) {
-    await this.film.lade(this.filmbild(t));
+    const nr = this.filmbild(t), zieh = GEIST.find(([a, e]) => t >= a && t < e);
+    await Promise.all([this.film.lade(nr), ...(zieh ? this.spur.map((q, i) => q.lade(Math.max(this.filmbild(Math.max(zieh[0], S[S.findLastIndex((x) => x <= t)])), nr - (i + 1) * zieh[2]))) : [])]);
     const b = blick(), bass = wert(takt.bass, t), snare = wert(takt.snare, t), si = Math.max(0, S.findLastIndex((x) => x <= t)), x = t - S[si], dauer = S[si + 1] - S[si], q = klemm(x / dauer);
     const Q: Quelle[] = [], L: Lampe[] = [], K: Funkenflug[] = [], h = this.halle.u, [p0, p1, p2] = this.p;
     const cam = { p: v(0, 1.4, 1.95), z: v(0, 1.4, 0), f: 46, r: 0, hand: 1 };
@@ -241,6 +257,8 @@ export class Regie {
       cam.p = v(misch(0.3, -0.12, weich(q, 0, 1)), misch(1.3, 1.42, weich(q, 0, 1)), misch(1.6, 1.86, weich(q, 0, 1))); cam.z = v(0, 1.5, -0.4); cam.f = 46; cam.hand = 0.6; Q.push(dunst(0.1)); L.push({ ort: v(-1.1, 2.3, -0.8), farbe: F(0.35, 0.42, 0.5) }); if (t < 22.8) K.push(staub);
     }
 
+    this.figureffekte(t, nr, bass, zieh);
+
     // sanfte Handkamera, Bassstoß, Schnittübergänge
     let st = 0; for (const [a, s0] of SCHLAG) if (t >= a) st += s0 * stoss(t - a, 0.3);
     const ruhe = klemm(t * 2) * klemm((LAENGE - t) * 2), hd = cam.hand * ruhe, zi = (n: number) => wackel(t * 1.3, n) * 0.7 + wackel(t * 3.1, n + 9) * 0.2, ru = (n: number) => wackel(t * 22, n) * st;
@@ -258,6 +276,23 @@ export class Regie {
     this.text.setze(t, bass);
     this.fein.setze(t, bass);
     this.bild(t, b);
+  }
+  /** Leuchtkontur, Blitze, Augenlicht, Verzerrung und nachziehende Kopien der Figur */
+  private figureffekte(t: number, nr: number, bass: number, zieh?: (typeof GEIST)[number]) {
+    const p = this.p[0], u = p.u;
+    let g = 0, vz = 0; for (const [a, d, s] of KONTUR) if (t >= a && t < a + d) g += s * weich(t, a, a + 0.05) * (1 - weich(t, a + d * 0.35, a + d));
+    for (const [a, s] of VERZERRT) vz += t >= a && t < a + 0.4 ? s * stoss(t - a, 0.22) * (1 - weich(t, a + 0.25, a + 0.4)) : 0;
+    u.glanz.value = g * (0.85 + bass * 0.4); u.verz.value = vz; u.blitz.value.w = 0;
+    for (const [a, n, c] of BLITZ) if (t >= a - 0.004 && t < a + n / 60 - 0.004) { u.blitz.value.set(...c, 1); u.umriss.value = 0; }
+    const e = (augen as (number[] | null)[])[Math.min(nr, augen.length - 1)];
+    u.auge.value.set(-1, -1, -1, -1); u.augef.value.setRGB(0, 0, 0);
+    if (e) for (const [a, d, c] of AUGEN) if (t >= a && t < a + d) { const kipp = t > 18 && t < 19.42 ? 0.006 : 0 /* Kopf im Nacken: Öffnung sitzt tiefer */; u.auge.value.set(e[0], 1 - e[1] - kipp, e[2], 1 - e[3] - kipp); const s = weich(t, a, a + 0.07) * (1 - weich(t, a + d - 0.18, a + d)) * (0.9 + 0.25 * bass + 0.1 * wackel(t * 9)); u.augef.value.setRGB(c[0] * s, c[1] * s, c[2] * s); }
+    this.geist.forEach((q, i) => {
+      q.gruppe.visible = !!zieh; if (!zieh) return;
+      const v0 = q.u, an = weich(t, zieh[0], zieh[0] + 0.12) * (1 - weich(t, zieh[1] - 0.2, zieh[1])), k = i + 1, s = zieh[3];
+      q.gruppe.position.copy(p.gruppe.position).add(v(s * k * (0.07 + 0.035 * bass), 0, -0.06 * k)); q.gruppe.scale.copy(p.gruppe.scale);
+      v0.licht.value = 0.5; v0.ton.value.setRGB(0.6, 0.85, 1.3); v0.deck.value = an * [0.42, 0.27, 0.15][i]; v0.fuss.value = u.fuss.value; v0.zeit.value = t; v0.verz.value = vz * 0.6; v0.c1.value.setRGB(0.3, 0.42, 0.6); v0.c2.value.setRGB(0.3, 0.42, 0.6);
+    });
   }
   private bild(t: number, b: Blick) {
     this.kino.zeige(this.s, this.k, this.rauch.szene, this.text.szene, this.text.kamera, t, b, [this.bo]);

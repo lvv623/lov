@@ -43,11 +43,30 @@ export class Film {
   }
 }
 
+/** ein einzelnes früheres Filmbild (nur Figur) */
+export class Spur {
+  b = new THREE.Texture();
+  m = new THREE.Texture();
+  h = this.b;
+  private nr = -1;
+  constructor() {
+    for (const t of [this.b, this.m]) { t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; }
+    this.b.colorSpace = THREE.SRGBColorSpace;
+  }
+  async lade(n: number) {
+    const i = Math.max(0, Math.min(BILDER - 1, Math.round(n)));
+    if (i === this.nr) return;
+    const q = await Promise.all(["b", "m"].map(async (o) => { const g = new Image(); g.src = staticFile(`fliegen/${o}/${`${i}`.padStart(4, "0")}.jpg`); await g.decode(); return g; }));
+    [this.b, this.m].forEach((t, k) => { t.image = q[k]; t.needsUpdate = true; });
+    this.nr = i;
+  }
+}
+
 const figurGitter = new THREE.PlaneGeometry(BREIT, HOCH, 72, 128);
 export class Person {
   gruppe = new THREE.Group();
   u;
-  constructor(f: Film) {
+  constructor(f: { b: THREE.Texture; m: THREE.Texture }, echo = false) {
     this.u = {
       b: { value: f.b }, m: { value: f.m },
       licht: { value: 0.7 }, sil: { value: 0 }, deck: { value: 1 }, fuss: { value: 0 }, zeit: { value: 0 },
@@ -58,17 +77,27 @@ export class Person {
       hl: { value: new THREE.Vector3(-0.6, 0.4, 0.7) }, form: { value: 0 },
       /** Lichtkegel: Mitte, Radius, Wirkung */
       spot: { value: new THREE.Vector4(0.5, 0.5, 0.3, 0) },
+      /** Blitz: ganze Figur in einer Farbe (rgb, Stärke) */
+      blitz: { value: new THREE.Vector4(1, 1, 1, 0) },
+      /** Leuchtkontur mit Schein nach außen */
+      glanz: { value: 0 }, glanzf: { value: new THREE.Color(0.7, 0.85, 1.1) },
+      /** Verzerrung auf dem Bass, 0–1 */
+      verz: { value: 0 },
+      /** Augen: Ort links/rechts im Bild und Farbe */
+      auge: { value: new THREE.Vector4(-1, -1, -1, -1) }, augef: { value: new THREE.Color(0, 0, 0) },
       umriss: { value: 0 }, ton: { value: new THREE.Color(1, 1, 1) }, auf: { value: 1 },
     };
-    const vs = `uniform sampler2D m; varying vec2 v; void main(){ v=uv; float a=textureLod(m,uv,6.).r; vec3 p=position; p.z+=.2*sqrt(clamp(a,0.,1.))-.12; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`,
-      kopf = `uniform sampler2D b,m; uniform float licht,sil,deck,fuss,zeit,form,umriss,auf; uniform vec2 r1,r2; uniform vec3 c1,c2,hl,ton; uniform vec4 spot; varying vec2 v; ${NOISE}
+    const vs = `uniform sampler2D m; varying vec2 vv; void main(){ vv=uv; float a=textureLod(m,uv,6.).r; vec3 p=position; p.z+=.2*sqrt(clamp(a,0.,1.))-.12; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`,
+      kopf = `uniform sampler2D b,m; uniform float licht,sil,deck,fuss,zeit,form,umriss,auf; uniform vec2 r1,r2; uniform vec3 c1,c2,hl,ton; uniform vec4 spot,blitz; uniform float verz; varying vec2 vv; vec2 v; ${NOISE}
+        // Welle durch den Körper und versetzte Streifen; v ist danach der verzerrte Bildort
+        void biege(){ v=vv; if(verz>.002){ float z=floor(zeit*30.), s=floor(vv.y*34.), q=h31(vec3(s,z,3.)); v.x+=verz*(.02*sin(vv.y*19.-zeit*34.)+.012*sin(vv.y*47.+zeit*51.)+(q-.5)*.11*step(.8,h31(vec3(s,z,8.)))); v.y+=verz*.009*sin(vv.x*24.+zeit*40.); } }
         float weg(){ return auf>.995?1.:smoothstep(-.03,.06,auf*1.3-fbm(vec3(v*vec2(5.,9.),zeit*.3))-(1.-v.y)*.15); }`,
       farbe = new THREE.ShaderMaterial({
         uniforms: this.u, transparent: true, depthWrite: false, side: THREE.DoubleSide,
         blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
         vertexShader: vs,
         fragmentShader: `${kopf}
-        void main(){ float a=texture2D(m,v).r*weg()*deck; if(a<.004) discard; vec3 c=texture2D(b,v).rgb; float l=dot(c,vec3(.3,.59,.11));
+        void main(){ biege(); float a=texture2D(m,v).r*weg()*deck; if(a<.004) discard; vec3 c=texture2D(b,v).rgb; float l=dot(c,vec3(.3,.59,.11));
           // Form aus der weichgezeichneten Maske und der Helligkeit
           vec2 e=vec2(.012,.007); float w=5.; vec2 g=vec2(textureLod(m,v+vec2(e.x,0.),w).r-textureLod(m,v-vec2(e.x,0.),w).r,textureLod(m,v+vec2(0.,e.y),w).r-textureLod(m,v-vec2(0.,e.y),w).r);
           vec2 f=vec2(dot(textureLod(b,v+vec2(.004,0.),2.).rgb-textureLod(b,v-vec2(.004,0.),2.).rgb,vec3(.33)),dot(textureLod(b,v+vec2(0.,.0023),2.).rgb-textureLod(b,v-vec2(0.,.0023),2.).rgb,vec3(.33)));
@@ -79,13 +108,33 @@ export class Person {
           float r1a=1.-texture2D(m,v+normalize(r1)*vec2(.011,.0062)).r, r2a=1.-texture2D(m,v+normalize(r2)*vec2(.011,.0062)).r, w1=1.-textureLod(m,v+normalize(r1)*vec2(.05,.028),5.).r, w2=1.-textureLod(m,v+normalize(r2)*vec2(.05,.028),5.).r;
           k+=(c1*(r1a*.8+w1*w1*.45)+c2*(r2a*.8+w2*w2*.45))*(.07+l*1.45);
           if(umriss>0.){ float q=0.; for(int i=0;i<8;i++){ float x=float(i)*.785; q=max(q,1.-texture2D(m,v+vec2(cos(x),sin(x)*.5625)*.0035).r); } k=mix(k,vec3(l*.06)+vec3(.9,.97,1.1)*1.5*q,umriss); }
+          k=mix(k,blitz.rgb*(.92+.08*l),blitz.a);
           k*=mix(1.,smoothstep(0.,.42,v.y),fuss);
           gl_FragColor=vec4(k*a,a); }`,
       }),
-      tief = new THREE.ShaderMaterial({ uniforms: this.u, colorWrite: false, side: THREE.DoubleSide, vertexShader: vs, fragmentShader: `${kopf} void main(){ if(texture2D(m,v).r*weg()*deck<.5) discard; gl_FragColor=vec4(1.); }` });
+      tief = new THREE.ShaderMaterial({ uniforms: this.u, colorWrite: false, side: THREE.DoubleSide, vertexShader: vs, fragmentShader: `${kopf} void main(){ biege(); if(texture2D(m,v).r*weg()*deck<.5) discard; gl_FragColor=vec4(1.); }` });
     const f1 = new THREE.Mesh(figurGitter, farbe), f2 = new THREE.Mesh(figurGitter, tief);
-    f1.renderOrder = 6;
+    f1.renderOrder = echo ? 4 : 6;
     f2.renderOrder = 7;
+    f2.visible = !echo;
+    // Schein um die Figur und Augenlicht
+    for (const augen of [0, 1]) {
+    // Kontur folgt der Wölbung, das Augenlicht liegt auf einer ebenen Fläche in Kopftiefe
+    const hof = new THREE.Mesh(figurGitter, new THREE.ShaderMaterial({
+      uniforms: this.u, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+      vertexShader: augen ? "varying vec2 vv; void main(){ vv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position+vec3(0.,0.,.06),1.); }" : vs,
+      fragmentShader: `${kopf} uniform float glanz; uniform vec3 glanzf,augef; uniform vec4 auge;
+        float licht0(vec2 o,float br){ vec2 d=(vv-o)*vec2(.5625,1.); float r=length(d*vec2(1./br,1.)); return exp(-r*r*90000.)*5.+exp(-r*95.)*.5+.35*exp(-abs(d.y)*900.-abs(d.x)*26.); }
+        void main(){ biege(); vec3 k=vec3(0.);
+          if(glanz>.002&&${1 - augen}==1){ float a=texture2D(m,v).r, w=0., s=0.; for(int i=0;i<12;i++){ float x=float(i)*.5236; vec2 d=vec2(cos(x),sin(x)*.5625); w=max(w,texture2D(m,v+d*.0045).r); s+=textureLod(m,v+d*.02,4.).r+textureLod(m,v+d*.045,5.).r; }
+            k+=glanzf*glanz*(1.-a)*(w*3.+pow(s/24.,1.4)*1.1); }
+          float da=step(0.,auge.x)*${augen}.; k+=augef*da*(licht0(auge.xy,1.25)+licht0(auge.zw,1.5)*.8);
+          gl_FragColor=vec4(k*deck,1.); }` }));
+    hof.renderOrder = 9;
+    hof.position.y = KH;
+    hof.frustumCulled = false;
+    this.gruppe.add(hof);
+    }
     for (const q of [f1, f2]) { q.position.y = KH; q.frustumCulled = false; }
     this.gruppe.add(f1, f2);
   }
