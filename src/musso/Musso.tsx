@@ -8,9 +8,9 @@ import { AbsoluteFill, Audio, cancelRender, continueRender, delayRender, staticF
 import { MUSSO_FRAMES, Regie } from "./regie";
 
 export { MUSSO_FRAMES };
-export const Musso: React.FC = () => {
+export const Musso: React.FC<{ quer?: boolean }> = ({ quer = false }) => {
   const n = useCurrentFrame(), ref = useRef<HTMLCanvasElement>(null), [regie, setRegie] = useState<Regie | null>(null), [warte] = useState(() => delayRender("Regie laden"));
-  useEffect(() => { Promise.all(["900 90px 'Sofia Sans Extra Condensed'", "700 90px 'UnifrakturCook'", "500 90px 'Jost'", "700 90px 'Jost'"].map((f) => document.fonts.load(f, "Aä"))).then(() => { const r = new Regie(document.createElement("canvas")); return r.lade().then(() => { setRegie(r); continueRender(warte); }); }).catch(cancelRender); }, [warte]);
+  useEffect(() => { Promise.all(["900 90px 'Sofia Sans Extra Condensed'", "700 90px 'UnifrakturCook'", "500 90px 'Jost'", "700 90px 'Jost'"].map((f) => document.fonts.load(f, "Aä"))).then(() => { const r = new Regie(document.createElement("canvas"), quer); return r.lade().then(() => { setRegie(r); continueRender(warte); }); }).catch(cancelRender); }, [warte, quer]);
   useEffect(() => { if (!regie) return; const h = delayRender(`Bild ${n}`); let weg = false; regie.zeichne(n).then(() => { if (!weg) ref.current?.getContext("2d")?.drawImage(regie.r.domElement, 0, 0); continueRender(h); }).catch(cancelRender); return () => { weg = true; continueRender(h); }; }, [regie, n]);
-  return <AbsoluteFill style={{ background: "#000" }}><canvas ref={ref} width={1080} height={1920} /><Audio src={staticFile("musso/mix.mp3")} /></AbsoluteFill>;
+  return <AbsoluteFill style={{ background: "#000" }}><canvas ref={ref} width={quer ? 1920 : 1080} height={quer ? 1080 : 1920} /><Audio src={staticFile("musso/mix.mp3")} /></AbsoluteFill>;
 };

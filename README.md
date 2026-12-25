@@ -191,3 +191,5 @@ Skripte in `scripts/fliegen/`: `bilder.py maske` (Freistellen mit Robust Video M
 4. `scripts/musso/ton.py` – Song plus wenige leise Akzente
 
 `regie.ts` steuert Schrift hinter der Figur, Kontur, Geisterbilder, Silhouetten, Röntgen, Polizeilicht, Kamerablitze, Laser und Balken; `dinge.ts` enthält Herz, Münzen, Scheine und Steine. Film, Lied und Liedtext liegen nicht im Repository (`public/musso/`).
+
+Querformat: Komposition `MussoQuer` (1920×1080). `scripts/musso/quer.py` berechnet den 16:9-Ausschnitt, `QUER=1 film.py` setzt die hochgerechnete Mitte in die volle Bildbreite.
