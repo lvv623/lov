@@ -1,3 +1,5 @@
+import { AnimatedObjectDemo, DEMO_FRAMES } from "./atemweg/AnimatedObject";
+import { ATEMWEG_FRAMES, Atemweg } from "./atemweg/Atemweg";
 import { FUENF_FRAMES, FuenfUhr } from "./fuenf/FuenfUhr";
 import { Kinshasa, KINSHASA_FRAMES } from "./kinshasa/Kinshasa";
 import { Tatort, TATORT_FRAMES } from "./tatort/Tatort";
@@ -25,6 +27,23 @@ const calculateMetadata: CalculateMetadataFunction<ReelProps> = ({
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Composition
+        id="AnimatedObjectDemo"
+        component={AnimatedObjectDemo}
+        width={1080}
+        height={1920}
+        fps={60}
+        durationInFrames={DEMO_FRAMES}
+      />
+      <Composition
+        id="Atemweg"
+        component={Atemweg}
+        width={1080}
+        height={1920}
+        fps={60}
+        durationInFrames={ATEMWEG_FRAMES}
+        defaultProps={{ ton: true }}
+      />
       <Composition
         id="Reel"
         component={Reel}

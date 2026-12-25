@@ -95,7 +95,7 @@ export class Mocap {
   }
 }
 
-const basis = (z: Vec, up: Vec) => {
+export const basis = (z: Vec, up: Vec) => {
   const x = new V3().crossVectors(up, z).normalize(),
     y = new V3().crossVectors(z, x).normalize();
   return new Q4().setFromRotationMatrix(
@@ -353,27 +353,15 @@ export const makeBoot = (
   return m;
 };
 
-export class Figure {
+/** Skelett ohne Haut: Gelenke, Haltungen aus der Bewegungsaufnahme und inverse Kinematik der Arme */
+export class Skelett {
   root = new THREE.Group();
   bones: THREE.Bone[] = [];
-  sweat = { value: 0.5 };
-  gloves: THREE.Group[] = [];
   jaw = 0;
-  private rest: Vec[];
-  private skel: THREE.Skeleton;
+  protected rest: Vec[];
+  protected skel: THREE.Skeleton;
   private W: THREE.Quaternion[] = BONES.map(() => new Q4());
-  private J: Record<string, Vec>;
-  constructor(
-    public who: Who,
-    buf: ArrayBuffer,
-  ) {
-    const J = (this.J = Object.fromEntries(
-        Object.entries(meta.info[who]).map(([k, v]) => [
-          k,
-          new V3(...(v as [number, number, number])),
-        ]),
-      )),
-      st = STYLES[who];
+  constructor(protected J: Record<string, Vec>) {
     this.rest = BONES.map(([n]) => J[n]);
     BONES.forEach(([, par], i) => {
       const b = new THREE.Bone();
@@ -386,6 +374,175 @@ export class Figure {
     });
     this.root.updateMatrixWorld(true);
     this.skel = new THREE.Skeleton(this.bones);
+  }
+  restDir(a: string, b: string) {
+    return this.J[b].clone().sub(this.J[a]).normalize();
+  }
+  len(a: string, b: string) {
+    return this.J[a].distanceTo(this.J[b]);
+  }
+  /** Überträgt eine Haltung auf das Skelett. reach zieht eine Hand per inverser Kinematik an ein Ziel (Figur-Koordinaten) */
+  apply(
+    pose: Pose,
+    o: {
+      reach?: Partial<Record<"L" | "R", { at: Vec; w: number; pole?: Vec }>>;
+      thumb?: number;
+      ground?: boolean;
+      fist?: number;
+      hand?: Partial<Record<"L" | "R", { q: THREE.Quaternion; w: number }>>;
+    } = {},
+  ) {
+    const W = this.W,
+      set = (n: string, q: THREE.Quaternion) => W[ID[n]].copy(q),
+      pos: Record<string, Vec> = {};
+    (["hip", "spine", "chest", "neck", "head"] as const).forEach((n) =>
+      set(n, pose.q[n]),
+    );
+    set(
+      "jaw",
+      pose.q.head
+        .clone()
+        .multiply(new Q4().setFromAxisAngle(new V3(1, 0, 0), this.jaw)),
+    );
+    pos.hip = pose.p.clone();
+    const child = (n: string, par: string) =>
+      (pos[n] = this.J[n]
+        .clone()
+        .sub(this.J[par])
+        .applyQuaternion(W[ID[par]])
+        .add(pos[par]));
+    child("spine", "hip");
+    child("chest", "spine");
+    child("neck", "chest");
+    child("head", "neck");
+    const cx = new V3(1, 0, 0).applyQuaternion(pose.q.chest),
+      hx = new V3(1, 0, 0).applyQuaternion(pose.q.hip);
+    for (const s of ["L", "R"] as const) {
+      const sg = s === "L" ? 1 : -1;
+      set(`clav${s}`, pose.q.chest.clone().slerp(pose.q[`clav${s}`], 0.75));
+      child(`clav${s}`, "chest");
+      const S = child(`arm${s}`, `clav${s}`);
+      let u = pose.d[`arm${s}`].clone(),
+        f = pose.d[`fore${s}`].clone();
+      const r = o.reach?.[s],
+        a = this.len(`arm${s}`, `fore${s}`),
+        b = this.len(`fore${s}`, `hand${s}`);
+      if (r && r.w > 0.001) {
+        const cur = S.clone().addScaledVector(u, a).addScaledVector(f, b),
+          T = cur.lerp(r.at, r.w),
+          d = T.clone().sub(S),
+          l = Math.min(d.length(), (a + b) * 0.995);
+        d.normalize();
+        const el = S.clone().addScaledVector(u, a),
+          pole = (
+            r.pole
+              ? el.sub(S).normalize().lerp(r.pole.clone().normalize(), r.w)
+              : el.sub(S)
+          ).addScaledVector(new V3(0, -1, 0), 0.05);
+        pole.addScaledVector(d, -pole.dot(d)).normalize();
+        const c = (a * a + l * l - b * b) / (2 * a * l),
+          si = Math.sqrt(Math.max(0, 1 - c * c));
+        u = d.clone().multiplyScalar(c).addScaledVector(pole, si).normalize();
+        f = S.clone()
+          .addScaledVector(d, l)
+          .sub(S.clone().addScaledVector(u, a))
+          .normalize();
+      }
+      const u0 = this.restDir(`arm${s}`, `fore${s}`),
+        f0 = this.restDir(`fore${s}`, `hand${s}`),
+        n0 = new V3().crossVectors(u0, f0).normalize();
+      const n = new V3()
+        .crossVectors(u, f)
+        .addScaledVector(cx, -0.12)
+        .normalize();
+      set(`arm${s}`, basis(u, n).multiply(basis(u0, n0).invert()));
+      const fq = basis(f, n).multiply(basis(f0, n0).invert());
+      set(`fore${s}`, fq);
+      child(`fore${s}`, `arm${s}`);
+      child(`hand${s}`, `fore${s}`);
+      const t0 = new V3(0, 0, 1),
+        h0 = this.restDir(`hand${s}`, `handTip${s}`),
+        h = f
+          .clone()
+          .lerp(pose.d[`tip${s}`], o.fist ?? 0.12)
+          .normalize();
+      const th = cx
+        .clone()
+        .multiplyScalar(-sg)
+        .addScaledVector(new V3(0, 1, 0), o.thumb ?? 0.55)
+        .normalize();
+      set(`hand${s}`, basis(h, th).multiply(basis(h0, t0).invert()));
+      if (o.hand?.[s]) W[ID[`hand${s}`]].slerp(o.hand[s].q, o.hand[s].w);
+      set(
+        `twist${s}`,
+        fq.clone().slerp(basis(f, th).multiply(basis(f0, t0).invert()), 0.5),
+      );
+      child(`leg${s}`, "hip");
+      const k = pose.d[`leg${s}`],
+        sh = pose.d[`shin${s}`],
+        k0 = this.restDir(`leg${s}`, `shin${s}`),
+        s0 = this.restDir(`shin${s}`, `foot${s}`),
+        X = new V3(1, 0, 0);
+      const kn = new V3()
+        .crossVectors(k, sh)
+        .multiplyScalar(1.4)
+        .addScaledVector(hx, 0.22)
+        .normalize();
+      set(`leg${s}`, basis(k, kn).multiply(basis(k0, X).invert()));
+      set(`shin${s}`, basis(sh, kn).multiply(basis(s0, X).invert()));
+      set(`foot${s}`, pose.q[`foot${s}`]);
+      child(`shin${s}`, `leg${s}`);
+      child(`foot${s}`, `shin${s}`);
+    }
+    let dy = 0;
+    if (o.ground !== false) {
+      let m = 9;
+      for (const s of ["L", "R"] as const)
+        for (const q of [new V3(0, -0.085, -0.055), new V3(0, -0.082, 0.17)])
+          m = Math.min(
+            m,
+            q.applyQuaternion(W[ID[`foot${s}`]]).y + pos[`foot${s}`].y,
+          );
+      dy = -m;
+    }
+    BONES.forEach(([n, par], i) => {
+      const b = this.bones[i];
+      if (par) b.quaternion.copy(W[ID[par]]).invert().multiply(W[i]);
+      else {
+        b.position.copy(pos.hip);
+        b.position.y += dy;
+        b.quaternion.copy(W[i]);
+      }
+      void n;
+    });
+    this.root.updateMatrixWorld(true);
+  }
+  /** Ort eines Gelenks in der Welt, mit Versatz im Knochenraum */
+  at(n: string, off?: Vec) {
+    const v = (off?.clone() ?? new V3()).applyMatrix4(
+      this.bones[ID[n]].matrixWorld,
+    );
+    return v;
+  }
+}
+
+export class Figure extends Skelett {
+  sweat = { value: 0.5 };
+  gloves: THREE.Group[] = [];
+  constructor(
+    public who: Who,
+    buf: ArrayBuffer,
+  ) {
+    super(
+      Object.fromEntries(
+        Object.entries(meta.info[who]).map(([k, v]) => [
+          k,
+          new V3(...(v as [number, number, number])),
+        ]),
+      ),
+    );
+    const J = this.J,
+      st = STYLES[who];
     const add = (part: string, mat: THREE.Material, shell = 0) => {
       const P = (meta.parts as unknown as Record<string, Part>)[part],
         w = P.who[who];
@@ -524,153 +681,6 @@ export class Figure {
         makeBoot(leather, s === "L" ? 1 : -1, this.J[`foot${s}`].y, laces),
       ),
     );
-  }
-  private restDir(a: string, b: string) {
-    return this.J[b].clone().sub(this.J[a]).normalize();
-  }
-  len(a: string, b: string) {
-    return this.J[a].distanceTo(this.J[b]);
-  }
-  /** Überträgt eine Haltung auf das Skelett. reach zieht eine Hand per inverser Kinematik an ein Ziel (Figur-Koordinaten) */
-  apply(
-    pose: Pose,
-    o: {
-      reach?: Partial<Record<"L" | "R", { at: Vec; w: number; pole?: Vec }>>;
-      thumb?: number;
-      ground?: boolean;
-      fist?: number;
-    } = {},
-  ) {
-    const W = this.W,
-      set = (n: string, q: THREE.Quaternion) => W[ID[n]].copy(q),
-      pos: Record<string, Vec> = {};
-    (["hip", "spine", "chest", "neck", "head"] as const).forEach((n) =>
-      set(n, pose.q[n]),
-    );
-    set(
-      "jaw",
-      pose.q.head
-        .clone()
-        .multiply(new Q4().setFromAxisAngle(new V3(1, 0, 0), this.jaw)),
-    );
-    pos.hip = pose.p.clone();
-    const child = (n: string, par: string) =>
-      (pos[n] = this.J[n]
-        .clone()
-        .sub(this.J[par])
-        .applyQuaternion(W[ID[par]])
-        .add(pos[par]));
-    child("spine", "hip");
-    child("chest", "spine");
-    child("neck", "chest");
-    child("head", "neck");
-    const cx = new V3(1, 0, 0).applyQuaternion(pose.q.chest),
-      hx = new V3(1, 0, 0).applyQuaternion(pose.q.hip);
-    for (const s of ["L", "R"] as const) {
-      const sg = s === "L" ? 1 : -1;
-      set(`clav${s}`, pose.q.chest.clone().slerp(pose.q[`clav${s}`], 0.75));
-      child(`clav${s}`, "chest");
-      const S = child(`arm${s}`, `clav${s}`);
-      let u = pose.d[`arm${s}`].clone(),
-        f = pose.d[`fore${s}`].clone();
-      const r = o.reach?.[s],
-        a = this.len(`arm${s}`, `fore${s}`),
-        b = this.len(`fore${s}`, `hand${s}`);
-      if (r && r.w > 0.001) {
-        const cur = S.clone().addScaledVector(u, a).addScaledVector(f, b),
-          T = cur.lerp(r.at, r.w),
-          d = T.clone().sub(S),
-          l = Math.min(d.length(), (a + b) * 0.995);
-        d.normalize();
-        const el = S.clone().addScaledVector(u, a),
-          pole = (
-            r.pole
-              ? el.sub(S).normalize().lerp(r.pole.clone().normalize(), r.w)
-              : el.sub(S)
-          ).addScaledVector(new V3(0, -1, 0), 0.05);
-        pole.addScaledVector(d, -pole.dot(d)).normalize();
-        const c = (a * a + l * l - b * b) / (2 * a * l),
-          si = Math.sqrt(Math.max(0, 1 - c * c));
-        u = d.clone().multiplyScalar(c).addScaledVector(pole, si).normalize();
-        f = S.clone()
-          .addScaledVector(d, l)
-          .sub(S.clone().addScaledVector(u, a))
-          .normalize();
-      }
-      const u0 = this.restDir(`arm${s}`, `fore${s}`),
-        f0 = this.restDir(`fore${s}`, `hand${s}`),
-        n0 = new V3().crossVectors(u0, f0).normalize();
-      const n = new V3()
-        .crossVectors(u, f)
-        .addScaledVector(cx, -0.12)
-        .normalize();
-      set(`arm${s}`, basis(u, n).multiply(basis(u0, n0).invert()));
-      const fq = basis(f, n).multiply(basis(f0, n0).invert());
-      set(`fore${s}`, fq);
-      child(`fore${s}`, `arm${s}`);
-      child(`hand${s}`, `fore${s}`);
-      const t0 = new V3(0, 0, 1),
-        h0 = this.restDir(`hand${s}`, `handTip${s}`),
-        h = f
-          .clone()
-          .lerp(pose.d[`tip${s}`], o.fist ?? 0.12)
-          .normalize();
-      const th = cx
-        .clone()
-        .multiplyScalar(-sg)
-        .addScaledVector(new V3(0, 1, 0), o.thumb ?? 0.55)
-        .normalize();
-      set(`hand${s}`, basis(h, th).multiply(basis(h0, t0).invert()));
-      set(
-        `twist${s}`,
-        fq.clone().slerp(basis(f, th).multiply(basis(f0, t0).invert()), 0.5),
-      );
-      child(`leg${s}`, "hip");
-      const k = pose.d[`leg${s}`],
-        sh = pose.d[`shin${s}`],
-        k0 = this.restDir(`leg${s}`, `shin${s}`),
-        s0 = this.restDir(`shin${s}`, `foot${s}`),
-        X = new V3(1, 0, 0);
-      const kn = new V3()
-        .crossVectors(k, sh)
-        .multiplyScalar(1.4)
-        .addScaledVector(hx, 0.22)
-        .normalize();
-      set(`leg${s}`, basis(k, kn).multiply(basis(k0, X).invert()));
-      set(`shin${s}`, basis(sh, kn).multiply(basis(s0, X).invert()));
-      set(`foot${s}`, pose.q[`foot${s}`]);
-      child(`shin${s}`, `leg${s}`);
-      child(`foot${s}`, `shin${s}`);
-    }
-    let dy = 0;
-    if (o.ground !== false) {
-      let m = 9;
-      for (const s of ["L", "R"] as const)
-        for (const q of [new V3(0, -0.085, -0.055), new V3(0, -0.082, 0.17)])
-          m = Math.min(
-            m,
-            q.applyQuaternion(W[ID[`foot${s}`]]).y + pos[`foot${s}`].y,
-          );
-      dy = -m;
-    }
-    BONES.forEach(([n, par], i) => {
-      const b = this.bones[i];
-      if (par) b.quaternion.copy(W[ID[par]]).invert().multiply(W[i]);
-      else {
-        b.position.copy(pos.hip);
-        b.position.y += dy;
-        b.quaternion.copy(W[i]);
-      }
-      void n;
-    });
-    this.root.updateMatrixWorld(true);
-  }
-  /** Ort eines Gelenks in der Welt, mit Versatz im Knochenraum */
-  at(n: string, off?: Vec) {
-    const v = (off?.clone() ?? new V3()).applyMatrix4(
-      this.bones[ID[n]].matrixWorld,
-    );
-    return v;
   }
   fist(s: "L" | "R") {
     const d = this.restDir(`hand${s}`, `handTip${s}`);

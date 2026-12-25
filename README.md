@@ -10,6 +10,8 @@
 | `Tatort` | „Tatort Deutschland“, sechs Kriminalfälle mit flachen Papierfiguren, Schuss und Zeitlupe |
 | `Kinshasa` | „Kinshasa 1974“, dramatisierte 3D-Rekonstruktion des Boxkampfs Ali gegen Foreman |
 | `FuenfUhr` | Animiertes Lyrics-Video zu „5 A.M.“ mit Neon-Figuren, auf Beats und Gesang geschnitten |
+| `Atemweg` | 3D-Musikvideo zu „Atemweg“: maskierte Figuren, Rauch, Regen, Schrift im Takt |
+| `AnimatedObjectDemo` | Alle 14 Einblendungen der Komponente `AnimatedObject` |
 | `ClayTest` | Testbild aller Clay-Posen und Gegenstände |
 | `BlackRed` | „Toxische Liebe“ im Stil black-red |
 
@@ -130,3 +132,20 @@ Komposition `FuenfUhr` (42 Sekunden, 60 Bilder pro Sekunde), rendern mit `npx re
 
 - `src/fuenf/szenen.ts`: die sieben Szenen. `figur.ts`: Figuren mit Haltung, Blick und Laufzyklus. `dinge.ts`: Herz, Handy, Nachrichten, Uhr, Hologramme, Glasbruch, Fortschrittslinie.
 - `src/fuenf/film.ts`: Übergänge, Kamera, Licht und Farbränder. `schrift.ts`: Textanimation. `malen.ts`: Grundlagen und Musiksteuerung.
+
+## Atemweg (Musikvideo)
+
+Komposition `Atemweg` (34 Sekunden, 60 Bilder pro Sekunde), rendern mit `npx remotion render Atemweg out/atemweg.mp4 --gl=swangle`. Lied, Liedtext mit Wortzeiten (`public/atemweg/worte.json`), Tonspur und die beiden Fotos (Auto, Pistole) sind fremdes Material und liegen nicht im Repository. Ohne sie läuft das Video nicht.
+
+- `src/atemweg/regie.ts`: Drehbuch mit 22 Szenen, Kamera, Licht und Farbstimmung.
+- `src/atemweg/mann.ts`: maskierte Figur mit Trainingsanzug, Kappe und Tasche; zieht am Joint, atmet, Röntgenblick.
+- `src/atemweg/rauch.ts`: Rauch und Funken. `physik.ts`: Feder, Fall, Aufprall. `kino.ts`: Schärfentiefe, Bewegungsunschärfe, Spiegelungen, Störungen, Korn.
+- `src/atemweg/schrift.ts`: Liedtext in den Stilen Block, Gotisch, Beton, Chrom, Zeitung und Rauch.
+- `src/atemweg/dinge.ts`: Herz, Lunge, Geld, Steine, Wände, Autoinnenraum, Uhr, Diamant, Regen und Stadt.
+- `src/atemweg/AnimatedObject.tsx`: wiederverwendbare Komponente für jedes Bild mit Alphakanal. 14 Einblendungen, Abgänge, Masse, Feder, Dämpfung, Kontur, Klang und Bass-Reaktion sind einstellbar:
+
+```tsx
+<AnimatedObject src="bild.png" variante="silhouetteFall" abgang="splitter" x={540} y={900} breite={800} masse={2} ein={1} aus={4} />
+```
+
+Skripte in `scripts/atemweg/`, in dieser Reihenfolge: `freistellen.py` (Fotos), `modelle.py` (3D-Formen), `analyse.py` (Takt), `geraeusche.mjs` (ElevenLabs), `sound.py` (Mischung). Körperformen aus MakeHuman (CC0), Gangbewegung aus der CMU Motion Capture Database.

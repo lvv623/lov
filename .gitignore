@@ -25,3 +25,11 @@ public/russland/bild-*
 # Lied und Liedtext Dritter im Video „5 A.M.“
 public/fuenf/song.mp3
 public/fuenf/worte.json
+
+# Lied und Liedtext sowie zugeschickte Bilder Dritter im Video „Atemweg“
+public/atemweg/song.mp3
+src/atemweg/worte.json
+public/atemweg/worte.json
+public/atemweg/pistole*.png
+public/atemweg/auto*.png
+public/atemweg/mix.mp3
