@@ -1,4 +1,5 @@
 import { AnimatedObjectDemo, DEMO_FRAMES } from "./atemweg/AnimatedObject";
+import { Zuhause, ZUHAUSE_FRAMES } from "./zuhause/Zuhause";
 import { Planet, PLANET_FRAMES } from "./planet/Planet";
 import { Unter, UNTER_FRAMES } from "./unter/Unter";
 import { Blau, BLAU_FRAMES } from "./blau/Blau";
@@ -46,6 +47,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="Musso" component={Musso} width={1080} height={1920} fps={60} durationInFrames={MUSSO_FRAMES} />
       <Composition id="MussoQuer" component={Musso} defaultProps={{ quer: true }} width={1920} height={1080} fps={60} durationInFrames={MUSSO_FRAMES} />
       <Composition id="Blau" component={Blau} width={1920} height={1080} fps={60} durationInFrames={BLAU_FRAMES} />
+      <Composition id="Zuhause" component={Zuhause} width={1440} height={1080} fps={60} durationInFrames={ZUHAUSE_FRAMES} />
       <Composition id="Planet" component={Planet} width={1080} height={1920} fps={60} durationInFrames={PLANET_FRAMES} />
       <Composition id="Unter" component={Unter} width={1920} height={1080} fps={60} durationInFrames={UNTER_FRAMES} />
       <Composition id="Zwei" component={Zwei} width={1920} height={1080} fps={60} durationInFrames={ZWEI_FRAMES} />

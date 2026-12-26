@@ -219,3 +219,10 @@ Komposition `Planet`, 1080x1920, 60 fps, 27,6 s. Eine durchgehende Aufnahme, Sch
 3. `scripts/planet/film.py` erzeugt die 60-fps-Bilder, `scripts/planet/ton.py` den Ton
 
 Aufnahme, Lied, Liedtext und Gegenstände liegen in `public/planet/` und sind nicht im Repository.
+
+## Zuhause
+
+Gezeichnetes Lyrics-Edit (1440×1080, 60 fps, 15,85 s): Text Wort für Wort, dazu eine Zeitleiste mit Symbolen und sieben Szenen, die sich als Kreis öffnen. Komplett in Canvas gezeichnet.
+
+- `src/zuhause/figur.ts` Figuren und Herz, `src/zuhause/regie.ts` Szenen, Leiste, Text, `src/zuhause/symbole.json` Symbole (Lucide, ISC-Lizenz)
+- Nicht im Repository: `public/zuhause/mix.mp3` (Lied) und `public/zuhause/worte.json` (`[{bis, z: [[{w, t, s, f}]]}]`: Wort, Startzeit, Symbol, Farbe)
