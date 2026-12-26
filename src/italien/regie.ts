@@ -111,7 +111,7 @@ export class Regie {
     this.setz({ zeit: t, zoom, dreh: this.lenkung(t) + 0.004 * Math.sin(t * 0.9) + ruck * 0.006 * Math.sin(t * 63), radial, proben, rgb: Math.min(0.012, ruck * 0.006), textRgb: Math.min(0.006, ruck * 0.003), blitz: fo * 0.22 + (t >= 14.77 ? 0.4 * Math.exp(-(t - 14.77) * 14) : 0), grund, kontur: summe(KONTUR), geist: ge ? weich(t, ge[0], ge[0] + 0.15) * weich(ge[1] - t, 0, 0.12) : 0, geistR: ge ? ge[2] * (0.75 + 0.25 * raus((t - ge[0]) / 0.5)) : 1, wirr: VERZERRT.reduce((a, [x, k]) => a + (t >= x && t < x + 0.22 ? k * (1 - (t - x) / 0.22) : 0), 0), foto: fo, fotoS: foto ? foto[2] : 0, polL: 0, polR: 0, licht: (0.8 + 0.2 * Math.min(1, puls)) * an, an, koerper, saett: 0.9, ...this.wetter(t), silA: si ? 1 : 0 });
     if (si) (this.u.sil.value as THREE.Vector3).set(...si[2]);
     this.laser(ch, t); this.uhr(ch, t); this.strecke(ch, t); this.sterne(ch, t); this.schrift(ch, cv, t); this.tex.forEach((x) => (x.needsUpdate = true));
-    let da = false; for (const j of [0, 1]) { const x = this.d.setz(t, j === 1); this.r.setRenderTarget(this.rt[j]); this.r.clear(); if (x) { da = true; this.r.render(this.d.s, this.d.k); } } this.r.setRenderTarget(null); this.setz({ hatD: da ? 1 : 0 });
+    let da = false; for (const j of [0, 1]) { const x = this.d.setz(t, j === 1); this.r.setRenderTarget(this.rt[j]); this.r.clear(); da ||= x; this.r.render(this.d.s, this.d.k); } this.r.setRenderTarget(null); this.setz({ hatD: da ? 1 : 0 });
     this.r.render(this.s, this.k);
   }
   /** riesige Wörter, meist hinter der Figur, dazu ruhige Kursivzeilen im unteren Drittel */
