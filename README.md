@@ -209,3 +209,13 @@ Komposition `Unter`, 1920x1080, 60 fps, 24,5 s. Jede der 40 Einstellungen hat in
 3. `scripts/unter/film.py` erzeugt die 60-fps-Bilder, `scripts/unter/ton.py` den Ton
 
 Aufnahmen, Lied und Liedtext liegen in `public/unter/` und sind nicht im Repository.
+
+## Planet (Lyrics-Edit im Stil von „Musso“ und „Fliegen“)
+
+Komposition `Planet`, 1080x1920, 60 fps, 27,6 s. Eine durchgehende Aufnahme, Schnitte entstehen durch Kamerasprünge im Takt (`KAM` in `src/planet/regie.ts`).
+
+1. `scripts/planet/aufbereiten.py sauber|maske|hoch` bereitet die Aufnahme vor
+2. `scripts/planet/dinge.py` stellt die Gegenstände frei (Rose, Blütenblätter, Glasherz, Seidentuch) und berechnet den Planeten
+3. `scripts/planet/film.py` erzeugt die 60-fps-Bilder, `scripts/planet/ton.py` den Ton
+
+Aufnahme, Lied, Liedtext und Gegenstände liegen in `public/planet/` und sind nicht im Repository.
