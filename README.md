@@ -236,3 +236,13 @@ Gezeichnetes Lyrics-Edit (1440×1080, 60 fps, 15,85 s): Text Wort für Wort, daz
 3. `scripts/batzen/film.py` – 60 fps und Datamosh-Übergänge
 
 Zum Text: Tankanzeige, Münzen, Herz, Scheine, Röntgenblitz, durchgestrichene Wörter. Clips, Lied und Liedtext liegen in `public/batzen/` und sind nicht im Repository.
+
+## Maybach (Lyrics-Edit im Stil von „Musso“, Hochformat)
+
+`src/maybach/`, Komposition `Maybach`, 1080×1920, 60 fps, 12,4 s. Durchgehende Aufnahme, lippensynchron; Schnitte entstehen durch Kamerasprünge im Takt.
+
+1. `scripts/maybach/aufbereiten.py auszug|maske|hoch` – Einblendung entfernen, Figuren freistellen, hochrechnen
+2. `scripts/maybach/plan.py` – Kamerasprünge (`src/maybach/plan.json`)
+3. `scripts/maybach/film.py` – 60 fps und Datamosh-Übergänge
+
+Der Piepton im Lied morst SOS: `PIEP` in `regie.ts` steuert Morsezeichen und Notlicht. Aufnahme, Lied und Liedtext liegen in `public/maybach/` und sind nicht im Repository.
