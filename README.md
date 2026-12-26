@@ -226,3 +226,13 @@ Gezeichnetes Lyrics-Edit (1440×1080, 60 fps, 15,85 s): Text Wort für Wort, daz
 
 - `src/zuhause/figur.ts` Figuren und Herz, `src/zuhause/regie.ts` Szenen, Leiste, Text, `src/zuhause/symbole.json` Symbole (Lucide, ISC-Lizenz)
 - Nicht im Repository: `public/zuhause/mix.mp3` (Lied) und `public/zuhause/worte.json` (`[{bis, z: [[{w, t, s, f}]]}]`: Wort, Startzeit, Symbol, Farbe)
+
+## Batzen (Lyrics-Edit im Stil von „Musso“, Querformat)
+
+`src/batzen/`, Komposition `Batzen`, 1920×1080, 60 fps, 23,4 s.
+
+1. `scripts/batzen/aufbereiten.py auszug|maske|hoch` – Clips trennen, Figur freistellen, hochrechnen
+2. `scripts/batzen/plan.py` – Schnittplan auf den Bass mit Bildausschnitt je Einstellung (`src/batzen/plan.json`)
+3. `scripts/batzen/film.py` – 60 fps und Datamosh-Übergänge
+
+Zum Text: Tankanzeige, Münzen, Herz, Scheine, Röntgenblitz, durchgestrichene Wörter. Clips, Lied und Liedtext liegen in `public/batzen/` und sind nicht im Repository.
