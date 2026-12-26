@@ -246,3 +246,13 @@ Zum Text: Tankanzeige, Münzen, Herz, Scheine, Röntgenblitz, durchgestrichene W
 3. `scripts/maybach/film.py` – 60 fps und Datamosh-Übergänge
 
 Der Piepton im Lied morst SOS: `PIEP` in `regie.ts` steuert Morsezeichen und Notlicht. Aufnahme, Lied und Liedtext liegen in `public/maybach/` und sind nicht im Repository.
+
+## Italien (Lyrics-Edit einer Fahrt, Querformat)
+
+`src/italien/`, Komposition `Italien`, 1920×1080, 60 fps, 23,1 s. Stil von „Musso“, aber jede Zeile hat eine eigene Farbe und einen eigenen Effekt (Polaroids, Wasser, Fensterscheibe, Uhr, Schilder, Strecke, Jahreszeiten).
+
+1. `scripts/italien/aufbereiten.py auszug|maske|hoch` – Clips ausschneiden, Figur oder Himmel trennen, hochrechnen
+2. `scripts/italien/plan.py <Ordner>` – Schnittplan und Helligkeit je Szene (`src/italien/plan.json`)
+3. `scripts/italien/film.py` – 60 fps und Datamosh-Übergänge
+
+`FARBE` in `regie.ts` steuert die Farben je Szene, `dinge.ts` enthält die 3D-Gegenstände. Video, Lied, Standbilder und Liedtext liegen in `public/italien/` und sind nicht im Repository.
