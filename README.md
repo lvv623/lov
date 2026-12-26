@@ -256,3 +256,22 @@ Der Piepton im Lied morst SOS: `PIEP` in `regie.ts` steuert Morsezeichen und Not
 3. `scripts/italien/film.py` – 60 fps und Datamosh-Übergänge
 
 `FARBE` in `regie.ts` steuert die Farben je Szene, `dinge.ts` enthält die 3D-Gegenstände. Video, Lied, Standbilder und Liedtext liegen in `public/italien/` und sind nicht im Repository.
+
+## Vektor (Lyrics-Edit auf weißem Grund, 4:3)
+
+`src/vektor/`, Komposition `Vektor`, 1440×1080, 60 fps, 27 s. Bänder, Ranken, Punktraster, Sterne und Boxen werden im Code gezeichnet (`werkzeug.ts`), `szenen.ts` enthält eine Szene je Textzeile.
+
+1. `scripts/vektor/aufbereiten.py` – Personen freistellen und in schwarze Schattenfiguren umwandeln
+2. `scripts/vektor/ausschnitte.py` – Auto, Schuh, Schild und Skyline ausschneiden und auf vier Farbstufen reduzieren
+
+Figuren, Ausschnitte, Lied und Liedtext (`worte.json`) liegen in `public/vektor/` und sind nicht im Repository.
+
+## Nachtblau (Clip-Edit ohne Text, Querformat)
+
+`src/nachtblau/`, Komposition `Nachtblau`, 1920×1080, 60 fps, 27 s. 39 Schnitte auf 145 BPM, dazwischen blaue Tontrennung; Übergänge stehen in `ART`, Bassschläge in `BASS` (`regie.ts`).
+
+1. `scripts/nachtblau/aufbereiten.py auszug|hoch` – Clips ausschneiden und hochrechnen
+2. `scripts/nachtblau/plan.py <Ordner>` – Schnittliste (`src/nachtblau/plan.json`)
+3. `scripts/nachtblau/film.py` – Zwischenbilder auf 60 fps
+
+Clips und Lied liegen in `public/nachtblau/` und sind nicht im Repository.
