@@ -61,6 +61,11 @@ if modus == "trennen":
         nah = cv2.GaussianBlur(cv2.dilate(s, np.ones((9, 9))), (0, 0), 2)
         hell = np.clip((L - 0.17) / 0.06, 0, 1)
         heller = np.clip((L - 0.5) / 0.1, 0, 1) * np.clip((haut - 0.08) / 0.05, 0, 1)
+        if 58 <= i <= 81:  # die Hand geht vor dem Kopf des Nachbarn vorbei: nur sein Gesicht bleibt weg
+            hand = np.clip((L - 0.27) / 0.06, 0, 1) * np.clip((haut - 0.045) / 0.03, 0, 1)
+            gross = 0.45 if 61 <= i <= 67 or 72 <= i <= 78 else 1
+            gesicht = np.clip((1 - np.hypot((X - x_ - 0.1 * r) / (0.95 * r * gross), (Y - y_ - 0.1 * r) / (0.7 * r * gross))) / 0.2, 0, 1)
+            heller = np.maximum(heller, cv2.morphologyEx((hand * (1 - gesicht)).astype(np.float32), cv2.MORPH_CLOSE, np.ones((7, 7))))
         weg = np.maximum(weg, leib * (1 - nah) * (1 - np.where(kopf > 0.5, heller, hell)))
         weg *= 1 - np.clip((1.12 - np.hypot((X - hx) / (0.8 * hr), (Y - hy) / (1.25 * hr))) / 0.15, 0, 1)
         q = m * (1 - weg)
@@ -68,7 +73,7 @@ if modus == "trennen":
         c, Z, st, _ = cv2.connectedComponentsWithStats((q > 0.25).astype(np.uint8))
         gut = np.zeros(c)
         for k in range(1, c):
-            gut[k] = st[k, 4] > 150 and (s[Z == k] > 0.5).any() or (st[k, 4] > 0.75 * r * r and haut[Z == k].mean() > 0.07 and L[Z == k].mean() > 0.3 and st[k, 1] > hy - 1.8 * hr)
+            gut[k] = st[k, 4] > 150 and (s[Z == k] > 0.5).any() or (st[k, 4] > 0.75 * r * r and haut[Z == k].mean() > 0.07 and L[Z == k].mean() > 0.3 and st[k, 1] > hy - 1.8 * hr and not (i < 131 and st[k, 0] + st[k, 2] / 2 < x_ - 1.1 * r and st[k, 1] + st[k, 3] / 2 > y_ + 3 * r))
         q *= cv2.GaussianBlur(gut[Z].astype(np.float32), (0, 0), 1)
         # kleine Löcher schließen
         q = np.maximum(q, m * cv2.morphologyEx(q.astype(np.float32), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))))
