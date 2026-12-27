@@ -2,3 +2,9 @@
 const BASS: [number, number][] = [[0.13, 0.55], [0.4, 0.6], [0.73, 0.7], [0.92, 0.75], [1.27, 1], [2.02, 1], [3.11, 0.4], [3.64, 1], [4.02, 1], [4.92, 0.4], [5.27, 1], [6.93, 0.4], [7.27, 1], [7.65, 0.9], [8.02, 0.9], [9.27, 0.8], [10.02, 0.9], [11.82, 0.4], [12.02, 1], [13.27, 0.8], [14.02, 0.9], [15.27, 0.8], [15.65, 0.8], [16.02, 0.9], [18.02, 0.8], [19.27, 0.9], [19.65, 0.6], [20.02, 0.8]];
 export const stoss = (t: number) => { let s = 0; for (const [b, k] of BASS) if (t >= b && t < b + 0.6) s += k * Math.exp(-(t - b) * 8) * Math.min(1, (t - b) / 0.016 + 0.4); return s; };
 export const ruettel = (t: number, k: number) => 6 * k * Math.sin(t * 2.3);
+/** Lautstärke im Stimmbereich ab 16,6 s, 30 Werte je Sekunde, 0 bis 99 */
+const STIMME = [67, 40, 4, 3, 2, 8, 20, 7, 0, 22, 20, 73, 59, 65, 35, 73, 99, 57, 14, 10, 60, 51, 77, 21, 12, 12, 23, 68, 80, 37, 14, 74, 95, 62, 25, 0, 1, 2, 1, 3, 30, 48, 39, 61, 23, 24, 21, 19, 19, 18, 16, 15, 11, 10, 10, 10, 11, 11, 59, 27, 46, 99, 92, 41, 0, 0, 1, 2, 4, 40, 60, 35, 1, 0, 0, 10, 77, 71, 15, 6, 60, 44, 31, 8, 0, 45, 84, 46, 47, 17, 99, 99, 99, 8, 0, 0, 0, 0, 0, 41, 51, 13, 19, 64, 20, 13, 12, 15, 15, 10, 10, 24, 12, 8, 2, 9, 13, 11, 25, 50, 21, 14, 14, 6, 1, 0, 3, 3, 1, 0, 17, 0, 0, 21, 35, 14, 12, 26, 31, 21, 17, 68, 7, 0];
+export const stimme = (t: number) => { const i = (t - 16.6) * 30, a = Math.floor(i); if (a < 0 || a >= STIMME.length - 1) return 0; return (STIMME[a] + (STIMME[a + 1] - STIMME[a]) * (i - a)) / 99; };
+/** Akkustand in Prozent: fällt über das ganze Lied, mit einem Ruck bei jedem Bassschlag; 20 % bei 14,35 s, 1 % bei 20,3 s */
+const roh = (t: number) => { let s = t * 1.1; for (const [b, k] of BASS) if (t > b) s += k * Math.min(1, (t - b) / 0.14); return s; };
+export const akku = (t: number) => Math.max(1, t < 14.35 ? 100 - (80 * roh(Math.max(0, t))) / roh(14.35) : 20 - (19 * (roh(t) - roh(14.35))) / (roh(20.3) - roh(14.35)));

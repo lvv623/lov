@@ -318,10 +318,11 @@ Rendern mit `--gl=swangle`. Lied und Liedtext (`worte.json`) liegen in `public/a
 `src/wechselhaft/`, Komposition `Wechselhaft`, 1080×1920, 60 fps, 21,6 s. Jede Liedzeile wird zu einer App, die Apps gehen ohne Schnitt ineinander über.
 
 - `bau.tsx` – Federn, Symbole, Statusleiste, Liedzeilen, Bildfolgen, Tastatur
-- `apps.tsx` – die App-Szenen (Musik, Health, Aktien, Wallet, Familie, Gruppenchat, Fotos, Wetter, Film, Startbildschirm, Wecker, Nachrichten, Sperrbildschirm)
-- `leben.tsx` – bewegter Hintergrund (Licht, Bänder, Teilchen) und Schweben der Gegenstände
-- `Wechselhaft.tsx` – Ablauf und Übergänge, `takt.ts` – Bassschläge
-- `scripts/wechselhaft/dinge.js` + `dinge.mjs` – rechnet Herz, Lautsprecher, Erde, Wecker und Schloss mit three.js als Bildfolgen; braucht einen Ordner `tex/` mit Texturen aus den three.js-Beispielen (`royal_esplanade_1k.hdr`, `earth_*_4096.jpg`, `brick_*.jpg`)
+- `apps.tsx` – die App-Szenen (Musik, Health, Aktien, Wallet, Familie, Karten, Fotogalerie, Wetter, Film, Startbildschirm, Wecker, Nachrichten, Sprachnachricht, Sperrbildschirm)
+- `icons.tsx` – App-Symbole im iOS-Stil, `zeichen.ts` – Bedienzeichen aus framework7-icons (MIT)
+- `Wechselhaft.tsx` – Ablauf und 3D-Übergänge (App-Umschalter, Würfel, Klappen, Tiefe), `takt.ts` – Bassschläge, Stimmverlauf und Akkustand
+- `scripts/wechselhaft/dinge.js` + `dinge.mjs` – rechnet Herz, Lautsprecher, Erde, Stadtkarte, Wecker und Schloss mit three.js als Bildfolgen; braucht einen Ordner `tex/` mit Texturen aus den three.js-Beispielen (`royal_esplanade_1k.hdr`, `earth_*_4096.jpg`, `brick_*.jpg`)
+- `scripts/wechselhaft/fotos.py` – Galeriebilder aus freien Panoramen
 - `scripts/wechselhaft/ton.py` – Lied zuschneiden und leise Geräusche
 
 Lied, Liedtext (`worte.json`) und Bildfolgen liegen in `public/wechselhaft/` und sind nicht im Repository.
