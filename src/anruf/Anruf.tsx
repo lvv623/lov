@@ -30,11 +30,12 @@ class Buehne {
     this.handy.neu();
   }
   /** Lage des Telefons: Grundhaltung je App, dazu Schweben, Bassstoß, volle Drehung oder Fahrt durch die Linse */
-  private lage(t: number): Haltung {
+  private lage(zeit: number): Haltung {
+    const t = Math.max(0, zeit);
     const i = APPS.findLastIndex((a) => t >= a.ab), x = t - APPS[i].ab, dauer = (APPS[i + 1]?.ab ?? DAUER) - APPS[i].ab, S = STIMMUNG[i], V = STIMMUNG[Math.max(0, i - 1)], p = weich01((x + 0.02) / 0.62), u = klemm(x / dauer), ende = (s: typeof S) => [s.x, s.y, s.z + s.fahrt, s.rx, s.ry + s.schwenk, s.rz], jetzt = [S.x, S.y, S.z + S.fahrt * u, S.rx, S.ry + S.schwenk * u, S.rz], v = i ? ende(V) : jetzt, q = jetzt.map((n, k) => misch(v[k], n, p)); let bass = 0; for (const b of BASS) if (t >= b && t < b + 0.5) bass += Math.exp(-(t - b) * 9);
     const h: Haltung = { x: q[0] + 0.025 * Math.sin(t * 1.1), y: q[1] + 0.045 * Math.sin(t * 1.35 + 1), z: q[2] + 0.55 + 0.13 * bass, rx: q[3] + 0.028 * Math.sin(t * 0.9), ry: q[4] + 0.045 * Math.sin(t * 0.8 + 2), rz: q[5] + 0.014 * Math.sin(t * 1.2) };
     if (t < 1.35) { const k = 1 - weich01((t - 0.1) / 1.1); h.ry += Math.PI * k; h.z += 1.6 * k * k; h.rz -= 0.35 * k; h.x -= 0.5 * k; } // Anfang: Rückseite dreht sich nach vorn
-    const n = APPS[i + 1], w = n && STIMMUNG[i + 1].wechsel; if (w === "dreh" && n.ab - t < 0.3) h.ry += Math.PI * 0.5 * ((0.3 - (n.ab - t)) / 0.3) ** 2; if (S.wechsel === "dreh" && x < 0.42) { const k = 1 - x / 0.42; h.ry -= Math.PI * 1.5 * k * k - 0; } if (w === "linse" && n.ab - t < 0.5) { const k = weich01((0.5 - (n.ab - t)) / 0.34), r = klemm((0.3 - (n.ab - t)) / 0.3) ** 2; h.ry = misch(h.ry, Math.PI, k); h.rx *= 1 - k; h.rz *= 1 - k; h.x = misch(h.x, 0.68, k); h.y = misch(h.y, -1.34, r + (1 - r) * k * 0.6); h.z += 8.9 * r - h.z * r; }
+    const n = APPS[i + 1], w = n && STIMMUNG[i + 1].wechsel; if (w === "dreh" && n.ab - t < 0.3) h.ry += Math.PI * 0.5 * ((0.3 - (n.ab - t)) / 0.3) ** 2; if (S.wechsel === "dreh" && x < 0.42) { const k = 1 - x / 0.42; h.ry -= Math.PI * 1.5 * k * k - 0; } if (w === "linse" && n.ab - t < 0.36) { const k = weich01((0.36 - (n.ab - t)) / 0.22), r = klemm((0.22 - (n.ab - t)) / 0.22) ** 2; h.ry = misch(h.ry, Math.PI, k); h.rx *= 1 - k; h.rz *= 1 - k; h.x = misch(h.x, 0.68, k); h.y = misch(h.y, -1.34, r + (1 - r) * k * 0.6); h.z += 8.9 * r - h.z * r; }
     if (S.wechsel === "linse" && x < 0.5) { const k = 1 - weich01(x / 0.5); h.z += 5.2 * k * k; h.rz += 0.25 * k; } if (S.stoss && t > S.stoss) { const k = Math.exp(-(t - S.stoss) * 5); h.x += 0.12 * k * Math.sin(t * 83); h.y += 0.1 * k * Math.cos(t * 71); h.rz += 0.06 * k * Math.sin(t * 60); } if (t > 49.2) h.z -= 2.2 * weich01((t - 49.2) / 0.6); return h;
   }
   private hinten(c: C, t: number, bass: number) {
