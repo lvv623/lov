@@ -220,6 +220,17 @@ Komposition `Planet`, 1080x1920, 60 fps, 27,6 s. Eine durchgehende Aufnahme, Sch
 
 Aufnahme, Lied, Liedtext und Gegenstände liegen in `public/planet/` und sind nicht im Repository.
 
+## Studio (Lyrics-Edit im Stil von „Fliegen“)
+
+Komposition `Studio`, 1080x1920, 60 fps, 28,4 s, rendern mit `--gl=swangle`. Eine durchgehende Aufnahme aus dem Tonstudio; Schnitte entstehen durch Kamerasprünge im Takt, die Leuchtröhren an der Decke werden im Shader geschaltet und gefärbt.
+
+1. `scripts/studio/aufbereiten.py sauber|maske` – Logo ausblenden, alle Personen freistellen
+2. `scripts/studio/person.py merkmale|verfolgen` – Hauptperson mit Segment Anything (ONNX aus den rembg-Releases) verfolgen
+3. `scripts/studio/rahmen.py trennen|weg|hoch` – andere Personen abziehen, Ausschnitt führen, hochrechnen
+4. `scripts/studio/film.py` – 60 fps, `scripts/studio/ton.py` – Lied plus wenige leise Akzente
+
+`regie.ts` enthält Kamera (`KAM`), Licht und Effekte (Kontur, Silhouetten, Nebel, Spiegelbruch, Tempo-Streifen, Brillenglut), `dinge.ts` Sportwagen, Studiomikrofon, Scheine und Münzen. Wagenmodell: „Car Concept“, © 2024 Darmstadt Graphics Group GmbH (Eric Chadwick), CC BY 4.0, Lack und Lichter geändert. Aufnahme, Lied, Liedtext und Modell liegen in `public/studio/` und sind nicht im Repository.
+
 ## Zuhause
 
 Gezeichnetes Lyrics-Edit (1440×1080, 60 fps, 15,85 s): Text Wort für Wort, dazu eine Zeitleiste mit Symbolen und sieben Szenen, die sich als Kreis öffnen. Komplett in Canvas gezeichnet.
