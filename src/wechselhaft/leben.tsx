@@ -1,0 +1,23 @@
+/** Lebendiger Hintergrund: wandernde Lichtflecken, fließende Bänder und treibende Teilchen. Alles hängt nur an der Liedzeit. */
+import React from "react";
+import { H, Sym, W } from "./bau";
+import { stoss } from "./takt";
+
+const zufall = (i: number, k = 1) => { const x = Math.sin(i * 91.7 + k * 217.3) * 24634.6345; return x - Math.floor(x); };
+/** gemeinsames Schweben der Gegenstände, damit sie über App-Wechsel hinweg weiterlaufen */
+export const schweb = (t: number, k = 1): string => `translate(${(17 * k * Math.sin(t * 2.1)).toFixed(2)}px,${(23 * k * Math.sin(t * 2.7 + 1)).toFixed(2)}px) rotate(${(1.9 * k * Math.sin(t * 1.8 + 0.5)).toFixed(3)}deg)`;
+export type Art = "staub" | "blasen" | "regen" | "kerzen" | "sterne" | { sym: string[] };
+type P = { t: number; farben: string[]; band?: string; art?: Art; zahl?: number; teil?: string; staerke?: number; tempo?: number };
+export const Leben: React.FC<P> = ({ t, farben, band, art, zahl = 34, teil = "#fff", staerke = 1, tempo = 1 }) => {
+  const b = stoss(t), z = t * tempo;
+  return <div style={{ position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none" }}>
+    {farben.map((f, i) => { const g = 1050 + 260 * Math.sin(z * 1.3 + i * 2) + 90 * b, x = W / 2 + 430 * Math.sin(z * (0.95 + 0.17 * i) + i * 2.1), y = H * (0.2 + (0.62 * i) / Math.max(1, farben.length - 1)) + 300 * Math.cos(z * (0.8 + 0.13 * i) + i * 1.3); return <div key={i} style={{ position: "absolute", left: x - g / 2, top: y - g / 2, width: g, height: g, background: `radial-gradient(closest-side,${f},transparent)`, opacity: staerke * (0.85 + 0.15 * b) }} />; })}
+    {band ? <svg width={W} height={H} style={{ position: "absolute", left: 0, top: 0, filter: "blur(16px)" }}>{[0, 1, 2].map((k) => { const p = [...Array(28)].map((_, i) => { const x = -60 + i * 45; return `${x},${(620 + k * 400 + 130 * Math.sin(x * 0.0042 + z * (1.9 + k * 0.4) + k * 2) + 60 * Math.sin(x * 0.009 - z * 2.3 + k)).toFixed(1)}`; }).join(" "); return <polyline key={k} points={p} fill="none" stroke={band} strokeWidth={70 + 34 * Math.sin(z * 1.6 + k * 2) + 26 * b} opacity={0.3 * staerke} strokeLinejoin="round" />; })}</svg> : null}
+    {art === "regen" ? [...Array(zahl)].map((_, i) => { const v = 900 + 900 * zufall(i, 2), l = 34 + 60 * zufall(i, 3), y = ((zufall(i, 4) * 2200 + t * v) % 2200) - 140; return <div key={i} style={{ position: "absolute", left: zufall(i) * W, top: y, width: 3 + 2 * zufall(i, 5), height: l, borderRadius: 4, background: `linear-gradient(transparent,${teil})`, opacity: 0.2 + 0.4 * zufall(i, 6) }} />; })
+      : art === "kerzen" ? [...Array(zahl)].map((_, i) => { const x = ((((i * W * 1.25) / zahl - t * 150) % (W * 1.25)) + W * 1.25) % (W * 1.25) - 90, h = 90 + 260 * zufall(i, 2) + 46 * Math.sin(t * 5 + i * 1.7), y = 560 + 900 * (x / W) * 0.7 + 240 * zufall(i, 3), rot = zufall(i, 4) > 0.3; return <React.Fragment key={i}><div style={{ position: "absolute", left: x + 17, top: y - 60, width: 4, height: h + 120, background: rot ? "#ff453a" : "#7f8cff", opacity: 0.15 }} /><div style={{ position: "absolute", left: x, top: y, width: 38, height: h, borderRadius: 6, background: rot ? "#ff453a" : "#7f8cff", opacity: 0.15 }} /></React.Fragment>; })
+      : art === "sterne" ? [...Array(zahl)].map((_, i) => { const w = zufall(i) * 6.2832, d = (zufall(i, 2) + t * (0.16 + 0.2 * zufall(i, 3))) % 1, r = 120 + d * d * 1500, g = 2 + 7 * d; return <div key={i} style={{ position: "absolute", left: W / 2 + Math.cos(w) * r, top: 1150 + Math.sin(w) * r, width: g * (1 + 3.2 * d), height: g, borderRadius: g, background: teil, opacity: Math.min(1, d * 2.6) * 0.8, transform: `rotate(${w}rad)` }} />; })
+      : art ? [...Array(zahl)].map((_, i) => { const n = 0.35 + 0.65 * zufall(i, 3), v = 130 + 330 * n, y = 2000 - ((zufall(i, 2) * 2100 + t * v) % 2100), x = zufall(i) * W + 60 * Math.sin(t * (1.2 + n) + i * 2), g = typeof art === "object" ? 34 + 62 * n : art === "blasen" ? 12 + 46 * n * n : 5 + 13 * n * n, o = (0.25 + 0.6 * zufall(i, 5)) * (0.75 + 0.25 * Math.sin(t * 5 + i * 3));
+        if (typeof art === "object") return <div key={i} style={{ position: "absolute", left: x - g / 2, top: y, opacity: o * 0.42, transform: `rotate(${26 * Math.sin(t * 2 + i)}deg)` }}><Sym n={art.sym[i % art.sym.length]} g={g} f={teil} voll={art.sym[i % art.sym.length] === "herz"} /></div>;
+        return <div key={i} style={{ position: "absolute", left: x - g / 2, top: y, width: g, height: g, borderRadius: g, opacity: o, ...(art === "blasen" ? { border: `2.5px solid ${teil}`, background: `radial-gradient(circle at 32% 28%,${teil},transparent 42%)` } : { background: teil, boxShadow: `0 0 ${g * 1.6}px ${teil}`, filter: n > 0.88 ? "blur(3px)" : undefined }) }} />; }) : null}
+  </div>;
+};

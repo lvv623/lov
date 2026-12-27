@@ -319,6 +319,7 @@ Rendern mit `--gl=swangle`. Lied und Liedtext (`worte.json`) liegen in `public/a
 
 - `bau.tsx` – Federn, Symbole, Statusleiste, Liedzeilen, Bildfolgen, Tastatur
 - `apps.tsx` – die App-Szenen (Musik, Health, Aktien, Wallet, Familie, Gruppenchat, Fotos, Wetter, Film, Startbildschirm, Wecker, Nachrichten, Sperrbildschirm)
+- `leben.tsx` – bewegter Hintergrund (Licht, Bänder, Teilchen) und Schweben der Gegenstände
 - `Wechselhaft.tsx` – Ablauf und Übergänge, `takt.ts` – Bassschläge
 - `scripts/wechselhaft/dinge.js` + `dinge.mjs` – rechnet Herz, Lautsprecher, Erde, Wecker und Schloss mit three.js als Bildfolgen; braucht einen Ordner `tex/` mit Texturen aus den three.js-Beispielen (`royal_esplanade_1k.hdr`, `earth_*_4096.jpg`, `brick_*.jpg`)
 - `scripts/wechselhaft/ton.py` – Lied zuschneiden und leise Geräusche
