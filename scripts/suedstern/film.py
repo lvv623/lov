@@ -57,9 +57,10 @@ def bild(c, t):
         v, r = dis.calc(a[1], b[1], None), dis.calc(b[1], a[1], None)
         x, y = np.meshgrid(np.arange(FW, dtype=np.float32), np.arange(FH, dtype=np.float32))
         d = cv2.absdiff(cv2.remap(b[1], x + v[..., 0], y + v[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE), a[1]).mean()
-        if d > 13:
+        zu = d > (4 if c == "nike" else 13)  # Hand am Schuh ruckt zu schnell zum Mischen
+        if zu:
             print("nicht gemischt", c, i, round(d))
-        fluss[c, i] = None if d > 13 else (v, r)
+        fluss[c, i] = None if zu else (v, r)
     if fluss[c, i] is None:  # Bilder zu verschieden: nicht mischen
         return a[0] if k < 0.5 else b[0]
     v, r = fluss[c, i]
