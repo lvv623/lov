@@ -312,3 +312,15 @@ Clips, Lied und Liedtext liegen in `public/suedstern/` und sind nicht im Reposit
 - `regie.ts` – Haltung, Farben und Wechselart je App, Bassschläge
 
 Rendern mit `--gl=swangle`. Lied und Liedtext (`worte.json`) liegen in `public/anruf/` und sind nicht im Repository.
+
+## Wechselhaft (Lyrics-Edit als iPhone-Bildschirm, Hochformat)
+
+`src/wechselhaft/`, Komposition `Wechselhaft`, 1080×1920, 60 fps, 21,6 s. Jede Liedzeile wird zu einer App, die Apps gehen ohne Schnitt ineinander über.
+
+- `bau.tsx` – Federn, Symbole, Statusleiste, Liedzeilen, Bildfolgen, Tastatur
+- `apps.tsx` – die App-Szenen (Musik, Health, Aktien, Wallet, Familie, Gruppenchat, Fotos, Wetter, Film, Startbildschirm, Wecker, Nachrichten, Sperrbildschirm)
+- `Wechselhaft.tsx` – Ablauf und Übergänge, `takt.ts` – Bassschläge
+- `scripts/wechselhaft/dinge.js` + `dinge.mjs` – rechnet Herz, Lautsprecher, Erde, Wecker und Schloss mit three.js als Bildfolgen; braucht einen Ordner `tex/` mit Texturen aus den three.js-Beispielen (`royal_esplanade_1k.hdr`, `earth_*_4096.jpg`, `brick_*.jpg`)
+- `scripts/wechselhaft/ton.py` – Lied zuschneiden und leise Geräusche
+
+Lied, Liedtext (`worte.json`) und Bildfolgen liegen in `public/wechselhaft/` und sind nicht im Repository.

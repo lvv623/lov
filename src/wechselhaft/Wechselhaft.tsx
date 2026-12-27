@@ -1,0 +1,37 @@
+/** Lyrics-Edit „Wechselhaft“: ein iPhone-Bildschirm ohne Schnitt, jede Zeile wird zu einer App. Hochformat, 60 fps */
+import "@fontsource-variable/inter";
+import React, { useEffect, useState } from "react";
+import { AbsoluteFill, Audio, cancelRender, continueRender, delayRender, staticFile, useCurrentFrame } from "remotion";
+import { Aktien, Alarm, Chat, Fam, Film, Foto, Geist, Gruppe, Kalt, Musik, Reise, Schluss, Start, symbolOrt, Tief, Warm } from "./apps";
+import { FONT, H, klemm, misch, W, weich, Zeile } from "./bau";
+
+export const WECHSELHAFT_FRAMES = Math.round(21.6 * 60);
+type Rechteck = [number, number, number, number, number];
+/** Wechsel: kreis = Kreis wächst aus einem Punkt, feld = App wächst aus einem Rechteck, karte = von unten, schub = von rechts, wisch = Frost- oder Hitzekante, schrumpf = alte App fällt in ihr Symbol, hart */
+type Szene = { id: string; ab: number; C: React.FC<{ t: number; z: Zeile[] }>; art: "kreis" | "feld" | "karte" | "schub" | "wisch" | "schrumpf" | "hart"; d: number; ort?: Rechteck | (() => Rechteck) };
+const S: Szene[] = [
+  { id: "musik", ab: -1, C: Musik, art: "hart", d: 0 }, { id: "tief", ab: 1.56, C: Tief, art: "kreis", d: 0.36, ort: [540, 1130, 0, 0, 0] }, { id: "aktien", ab: 2.76, C: Aktien, art: "karte", d: 0.36 }, { id: "reise", ab: 3.92, C: Reise, art: "karte", d: 0.38 },
+  { id: "fam", ab: 5.66, C: Fam, art: "kreis", d: 0.38, ort: [412, 1010, 0, 0, 0] }, { id: "gruppe", ab: 6.74, C: Gruppe, art: "schub", d: 0.36 }, { id: "foto", ab: 7.98, C: Foto, art: "feld", d: 0.36, ort: [140, 1142, 560, 112, 54] },
+  { id: "kalt", ab: 10.04, C: Kalt, art: "wisch", d: 0.4 }, { id: "warm", ab: 11.1, C: Warm, art: "wisch", d: 0.42 }, { id: "film", ab: 12.2, C: Film, art: "kreis", d: 0.4, ort: [540, 1140, 0, 0, 0] }, { id: "geist", ab: 13.17, C: Geist, art: "hart", d: 0 },
+  { id: "schief", ab: 14.1, C: Start, art: "schrumpf", d: 0.36, ort: [664 - 80, 1326 - 80, 160, 160, 38] }, { id: "alarm", ab: 15.24, C: Alarm, art: "feld", d: 0.32, ort: () => { const [x, y] = symbolOrt(6, 15.26); return [x - 80, y - 80, 160, 160, 38]; } },
+  { id: "chat", ab: 16.36, C: Chat, art: "karte", d: 0.36 }, { id: "schluss", ab: 20.34, C: Schluss, art: "hart", d: 0 },
+];
+const voll: React.CSSProperties = { position: "absolute", inset: 0, overflow: "hidden" };
+export const Wechselhaft: React.FC = () => {
+  const n = useCurrentFrame(), t = n / 60, [worte, setWorte] = useState<Record<string, Zeile[]> | null>(null), [warte] = useState(() => delayRender("Liedtext und Schrift laden"));
+  useEffect(() => { Promise.all([fetch(staticFile("wechselhaft/worte.json")).then((r) => r.json()), document.fonts.load("740 90px 'Inter Variable'", "Aäß’"), document.fonts.load("400 40px 'Inter Variable'")]).then(([w]) => { setWorte(w); continueRender(warte); }).catch(cancelRender); }, [warte]);
+  if (!worte) return null; const i = S.findLastIndex((s) => t >= s.ab), s = S[i], alt = S[i - 1], p = s.d ? klemm((t - s.ab) / s.d) : 1, q = weich(p), Neu = s.C, Alt = alt?.C, zN = worte[s.id] ?? [], zA = alt ? (worte[alt.id] ?? []) : [];
+  const o = typeof s.ort === "function" ? s.ort() : s.ort; let sn: React.CSSProperties = {}, sa: React.CSSProperties = {}, oben = false, dunkel = 0, kante: React.ReactNode = null;
+  if (p < 1 && Alt) {
+    if (s.art === "kreis") { const r = Math.pow(q, 1.25) * 1560; sn = { clipPath: `circle(${r}px at ${o![0]}px ${o![1]}px)` }; sa = { transform: `scale(${1 + 0.12 * q})`, transformOrigin: `${o![0]}px ${o![1]}px` }; dunkel = 0.35 * q; kante = <div style={{ position: "absolute", left: o![0] - r, top: o![1] - r, width: 2 * r, height: 2 * r, borderRadius: "50%", boxShadow: `0 0 0 ${5 * (1 - q)}px rgba(255,255,255,.5), 0 0 90px 20px rgba(0,0,0,${0.5 * (1 - q)})` }} />; }
+    if (s.art === "karte") { const k = 1 - Math.pow(1 - p, 3.4); sn = { transform: `translateY(${(1 - k) * H}px)`, borderRadius: misch(90, 0, weich((p - 0.6) / 0.4)), boxShadow: "0 -20px 80px rgba(0,0,0,.45)" }; sa = { transform: `scale(${1 - 0.09 * k}) translateY(${-26 * k}px)`, borderRadius: 90 * k }; dunkel = 0.6 * k; }
+    if (s.art === "schub") { const k = 1 - Math.pow(1 - p, 3.2); sn = { transform: `translateX(${(1 - k) * W}px)`, boxShadow: "-20px 0 70px rgba(0,0,0,.22)" }; sa = { transform: `translateX(${-0.3 * W * k}px)` }; dunkel = 0.12 * k; }
+    if (s.art === "feld" || s.art === "schrumpf") { const auf = s.art === "feld", k = auf ? 1 - Math.pow(1 - p, 3.6) : 1 - Math.pow(p, 0.62) * (2 - Math.pow(p, 0.62)), [x, y, w, h, r] = o!, X = misch(x, 0, k), Y = misch(y, 0, k), B = misch(w, W, k), HH = misch(h, H, k), m = B / W, f: React.CSSProperties = { inset: "auto", left: X, top: Y, width: B, height: HH, borderRadius: misch(r, p > 0.96 && auf ? 0 : 60 * (1 - k) + (k > 0.98 ? 0 : 50), k) }, innen: React.CSSProperties = { position: "absolute", left: 0, top: 0, width: W, height: H, transform: `scale(${m}) translateY(${(-(H - HH / m) * 0.55) * (1 - k)}px)`, transformOrigin: "0 0" };
+      if (auf) return <AbsoluteFill style={{ background: "#000", fontFamily: FONT }}><div style={{ ...voll, transform: `scale(${1 + 0.1 * k})`, filter: `brightness(${1 - 0.5 * k})` }}><Alt t={t} z={zA} /></div><div style={{ ...voll, ...f, opacity: klemm(p / 0.14), boxShadow: "0 30px 120px rgba(0,0,0,.5)" }}><div style={innen}><Neu t={t} z={zN} /></div></div><Audio src={staticFile("wechselhaft/mix.mp3")} /></AbsoluteFill>;
+      return <AbsoluteFill style={{ background: "#000", fontFamily: FONT }}><div style={{ ...voll, transform: `scale(${1.12 - 0.12 * q})` }}><Neu t={t} z={zN} /></div><div style={{ ...voll, ...f, opacity: 1 - klemm((p - 0.72) / 0.28), boxShadow: "0 30px 120px rgba(0,0,0,.5)" }}><div style={innen}><Alt t={t} z={zA} /></div></div><Audio src={staticFile("wechselhaft/mix.mp3")} /></AbsoluteFill>; }
+    if (s.art === "wisch") { const warm = s.id === "warm", zack = (x: number) => 46 * Math.sin(x * 0.021 + 1) + 30 * Math.sin(x * 0.057 + t * 9) + (warm ? 0 : 24 * (((x / 36) % 2) - 1)), y0 = warm ? misch(H + 160, -200, q) : misch(-200, H + 160, q), pts = [...Array(31)].map((_, k) => `${k * 36}px ${(y0 + zack(k * 36)).toFixed(1)}px`).join(","); sn = { clipPath: `polygon(${warm ? `${pts},1080px 1920px,0px 1920px` : `${pts},1080px 0px,0px 0px`})` }; const lp = [...Array(31)].map((_, k) => `${k * 36},${(y0 + zack(k * 36)).toFixed(1)}`).join(" "); kante = <svg width={W} height={H} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}><polyline points={lp} fill="none" stroke={warm ? "#ffb04a" : "#bfe6ff"} strokeWidth={46} opacity={0.35} style={{ filter: "blur(18px)" }} /><polyline points={lp} fill="none" stroke={warm ? "#fff0b0" : "#fff"} strokeWidth={9} strokeLinejoin="round" style={{ filter: "blur(1.5px)" }} /></svg>; }
+    oben = true;
+  }
+  return <AbsoluteFill style={{ background: "#000", fontFamily: FONT }}>{oben && Alt ? <div style={{ ...voll, ...sa }}><Alt t={t} z={zA} />{dunkel ? <div style={{ position: "absolute", inset: 0, background: "#000", opacity: dunkel }} /> : null}</div> : null}{kante && s.art === "kreis" ? kante : null}<div style={{ ...voll, ...sn }}><Neu t={t} z={zN} /></div>{s.art === "wisch" ? kante : null}
+    {t < 0.34 ? <div style={{ position: "absolute", inset: 0, background: "#000", opacity: 1 - weich((t + 0.04) / 0.36) }} /> : null}{s.id === "schluss" && t < 20.5 ? <div style={{ ...voll, opacity: 1 - weich((t - 20.34) / 0.15) }}><Alt t={t} z={zA} /></div> : null}<Audio src={staticFile("wechselhaft/mix.mp3")} /></AbsoluteFill>;
+};

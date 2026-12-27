@@ -9,6 +9,7 @@ import { Batzen, BATZEN_FRAMES } from "./batzen/Batzen";
 import { Zuhause, ZUHAUSE_FRAMES } from "./zuhause/Zuhause";
 import { Planet, PLANET_FRAMES } from "./planet/Planet";
 import { Studio, STUDIO_FRAMES } from "./studio/Studio";
+import { Wechselhaft, WECHSELHAFT_FRAMES } from "./wechselhaft/Wechselhaft";
 import { Unter, UNTER_FRAMES } from "./unter/Unter";
 import { Blau, BLAU_FRAMES } from "./blau/Blau";
 import { Musso, MUSSO_FRAMES } from "./musso/Musso";
@@ -64,6 +65,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="Italien" component={Italien} width={1920} height={1080} fps={60} durationInFrames={ITALIEN_FRAMES} />
       <Composition id="Batzen" component={Batzen} width={1920} height={1080} fps={60} durationInFrames={BATZEN_FRAMES} />
       <Composition id="Zuhause" component={Zuhause} width={1440} height={1080} fps={60} durationInFrames={ZUHAUSE_FRAMES} />
+      <Composition id="Wechselhaft" component={Wechselhaft} width={1080} height={1920} fps={60} durationInFrames={WECHSELHAFT_FRAMES} />
       <Composition id="Studio" component={Studio} width={1080} height={1920} fps={60} durationInFrames={STUDIO_FRAMES} />
       <Composition id="Planet" component={Planet} width={1080} height={1920} fps={60} durationInFrames={PLANET_FRAMES} />
       <Composition id="Unter" component={Unter} width={1920} height={1080} fps={60} durationInFrames={UNTER_FRAMES} />
