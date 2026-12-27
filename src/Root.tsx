@@ -1,5 +1,6 @@
 import { AnimatedObjectDemo, DEMO_FRAMES } from "./atemweg/AnimatedObject";
 import { Maybach, MAYBACH_FRAMES } from "./maybach/Maybach";
+import { Anruf, ANRUF_FRAMES } from "./anruf/Anruf";
 import { Suedstern, SUEDSTERN_FRAMES } from "./suedstern/Suedstern";
 import { Nachtblau, NACHTBLAU_FRAMES } from "./nachtblau/Nachtblau";
 import { Vektor, VEKTOR_FRAMES } from "./vektor/Vektor";
@@ -54,7 +55,9 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="MussoQuer" component={Musso} defaultProps={{ quer: true }} width={1920} height={1080} fps={60} durationInFrames={MUSSO_FRAMES} />
       <Composition id="Blau" component={Blau} width={1920} height={1080} fps={60} durationInFrames={BLAU_FRAMES} />
       <Composition id="Maybach" component={Maybach} width={1080} height={1920} fps={60} durationInFrames={MAYBACH_FRAMES} />
+      <Composition id="Anruf" component={Anruf} width={1080} height={1920} fps={60} durationInFrames={ANRUF_FRAMES} />
       <Composition id="Suedstern" component={Suedstern} width={1920} height={1080} fps={60} durationInFrames={SUEDSTERN_FRAMES} />
+      <Composition id="Suedstern4K" component={Suedstern} defaultProps={{ mass: 2 }} width={3840} height={2160} fps={60} durationInFrames={SUEDSTERN_FRAMES} />
       <Composition id="Nachtblau" component={Nachtblau} width={1920} height={1080} fps={60} durationInFrames={NACHTBLAU_FRAMES} />
       <Composition id="Vektor" component={Vektor} width={1440} height={1080} fps={60} durationInFrames={VEKTOR_FRAMES} />
       <Composition id="Italien" component={Italien} width={1920} height={1080} fps={60} durationInFrames={ITALIEN_FRAMES} />

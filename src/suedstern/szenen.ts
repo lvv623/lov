@@ -5,9 +5,16 @@ import { C, falter, feder, raus, TAU, weich01 } from "../vektor/werkzeug";
 export const W = 1920, H = 1080;
 export type Wort = [string, number, number];
 export interface Lage { bild: HTMLImageElement; fig?: HTMLImageElement; ding(n: string, i: number): HTMLImageElement; w: Record<string, Wort>; bass: number; zeige(c: C, b: HTMLImageElement): void }
-const flaeche = (w = W, h = H) => { const a = document.createElement("canvas"); a.width = w; a.height = h; return a.getContext("2d")!; };
+const leinwand = (w: number, h: number) => { const a = document.createElement("canvas"); a.width = w; a.height = h; return a.getContext("2d")!; };
+let mass = 1;
+/** Zeichenfläche in 1920er-Koordinaten; bei mass 2 (4K) werden Lage, Unschärfe und Schein mitvergrößert */
+export function flaeche() {
+  const c = leinwand(W * mass, H * mass), m = mass; if (m === 1) return c;
+  const lage = c.setTransform.bind(c) as (...a: number[]) => void, bild = c.drawImage.bind(c) as (...a: unknown[]) => void, zug = (n: "filter" | "shadowBlur" | "shadowOffsetX" | "shadowOffsetY", f: (v: never) => unknown) => { const d = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, n)!; Object.defineProperty(c, n, { get: () => d.get!.call(c), set: (v: never) => d.set!.call(c, f(v)) }); };
+  c.setTransform = ((...a: number[]) => lage(...a.map((v) => v * m))) as typeof c.setTransform; c.drawImage = ((b: CanvasImageSource, ...a: number[]) => (a.length === 2 && b instanceof HTMLCanvasElement ? bild(b, ...a, b.width / m, b.height / m) : bild(b, ...a))) as typeof c.drawImage; zug("filter", (v: string) => v.replace(/blur\(([\d.]+)px\)/g, (_, q) => `blur(${+q * m}px)`)); for (const n of ["shadowBlur", "shadowOffsetX", "shadowOffsetY"] as const) zug(n, (v: number) => v * m); c.imageSmoothingQuality = "high"; c.setTransform(1, 0, 0, 1, 0, 0); return c;
+}
 let L: C, G: C, K: C;
-export const bereit = () => { L = flaeche(); G = flaeche(W / 4, H / 4); K = flaeche(); };
+export const bereit = (m: number) => { mass = m; L = flaeche(); G = leinwand(W / 4, H / 4); K = flaeche(); };
 interface Art { s?: "script"; dunkel?: number; weiss?: number; rand?: number; strecke?: number; hoch?: number; seed?: number; rein?: "breit" | "hoch" | "weich"; aus?: "breit" | "hoch" }
 const huelle = (t: number, [, a, b]: Wort) => ({ e: klemm((t - a + 0.03) / 0.17), z: klemm((b - t) / 0.09) });
 /** Füllung wie Chrom: weiß, in Teilen sieht man das Bild dahinter umgekehrt und bunt */

@@ -6,15 +6,14 @@ import { AbsoluteFill, Audio, cancelRender, continueRender, delayRender, staticF
 import { klemm, zuf } from "../atemweg/physik";
 import { C, weich01 } from "../vektor/werkzeug";
 import PLAN from "./plan.json";
-import { bereit, H, Lage, Szene, SZENEN, W, Wort } from "./szenen";
+import { bereit, flaeche, H, Lage, Szene, SZENEN, W, Wort } from "./szenen";
 
 export const SUEDSTERN_FRAMES = PLAN.bilder;
 const BASS = [0.19, 1.72, 3.71, 4.63, 6.62, 7.08, 9.07, 9.99, 11.46], DINGE: Record<string, [number, string[]]> = { box: [36, ["jacke", "rad"]], pferd: [16, ["auto"]], auto: [24, ["schild"]], brille: [36, ["rad"]], uhr: [36, ["rad"]], schuh: [36, ["rad"]], flasche: [36, ["rad"]] }, TR = 12;
-const flaeche = () => { const a = document.createElement("canvas"); a.width = W; a.height = H; return a.getContext("2d")!; };
 const lade = async (p: string) => { const b = new Image(); b.src = staticFile(`suedstern/${p}`); await b.decode(); return b; };
 class Buehne {
-  private a = flaeche(); private b = flaeche(); private z = flaeche(); private korn = flaeche(); private w!: Record<string, Wort>; private dinge = new Map<string, HTMLImageElement>();
-  async lade() { bereit(); this.w = await (await fetch(staticFile("suedstern/worte.json"))).json(); const d = this.korn.createImageData(W, H); let s = 7; for (let i = 0; i < d.data.length; i += 4) { s = (s * 1103515245 + 12345) & 0x7fffffff; d.data[i] = d.data[i + 1] = d.data[i + 2] = (s >> 12) & 255; d.data[i + 3] = 15; } this.korn.putImageData(d, 0, 0); }
+  private a!: C; private b!: C; private z!: C; private korn!: C; private w!: Record<string, Wort>; private dinge = new Map<string, HTMLImageElement>();
+  async lade(m: number) { this.korn = document.createElement("canvas").getContext("2d")!; this.korn.canvas.width = W; this.korn.canvas.height = H; bereit(m); this.a = flaeche(); this.b = flaeche(); this.z = flaeche(); this.w = await (await fetch(staticFile("suedstern/worte.json"))).json(); const d = this.korn.createImageData(W, H); let s = 7; for (let i = 0; i < d.data.length; i += 4) { s = (s * 1103515245 + 12345) & 0x7fffffff; d.data[i] = d.data[i + 1] = d.data[i + 2] = (s >> 12) & 255; d.data[i + 3] = 15; } this.korn.putImageData(d, 0, 0); }
   private async szene(c: C, i: number, n: number) {
     const p = PLAN.spuren[i], s: Szene = SZENEN[i], g = n - p.von, t = n / 60, x = g / 60, k = `${p.id}_${String(g).padStart(4, "0")}`, [bild, fig] = await Promise.all([lade(`b/${k}.jpg`), p.maske && p.id !== "jungs" ? lade(`m/${k}.webp`) : undefined]);
     await Promise.all(Object.entries(DINGE).filter(([, [, w]]) => w.includes(p.id)).flatMap(([d, [z]]) => Array.from({ length: z }, async (_, j) => { const q = `${d}_${String(j).padStart(2, "0")}`; if (!this.dinge.has(q)) this.dinge.set(q, await lade(`o/${q}.png`)); })));
@@ -32,9 +31,10 @@ class Buehne {
     c.globalCompositeOperation = "overlay"; const ox = Math.floor(zuf(n) * 400), oy = Math.floor(zuf(n + 5) * 300); c.drawImage(this.korn.canvas, -ox, -oy, W * 1.4, H * 1.4); c.globalCompositeOperation = "source-over"; const d = 1 - klemm(n / 10) + weich01((n - (SUEDSTERN_FRAMES - 16)) / 15); if (d > 0) { c.fillStyle = `rgba(0,0,0,${Math.min(1, d)})`; c.fillRect(0, 0, W, H); } z.drawImage(c.canvas, 0, 0);
   }
 }
-export const Suedstern: React.FC = () => {
+/** mass 2 = 3840×2160 */
+export const Suedstern: React.FC<{ mass?: number }> = ({ mass = 1 }) => {
   const n = useCurrentFrame(), ref = useRef<HTMLCanvasElement>(null), [b] = useState(() => new Buehne()), [da, setDa] = useState(false), [warte] = useState(() => delayRender("Schrift laden"));
-  useEffect(() => { Promise.all([document.fonts.load("800 90px 'Inter'", "Aäçş"), document.fonts.load("400 90px 'Pinyon Script'", "Aäü"), b.lade()]).then(() => { setDa(true); continueRender(warte); }).catch(cancelRender); }, [b, warte]);
+  useEffect(() => { Promise.all([document.fonts.load("800 90px 'Inter'", "Aäçş"), document.fonts.load("400 90px 'Pinyon Script'", "Aäü"), b.lade(mass)]).then(() => { setDa(true); continueRender(warte); }).catch(cancelRender); }, [b, warte, mass]);
   useEffect(() => { if (!da) return; const h = delayRender(`Bild ${n}`); let weg = false; b.male(ref.current!.getContext("2d")!, n).then(() => { if (!weg) continueRender(h); }).catch(cancelRender); return () => { weg = true; continueRender(h); }; }, [da, b, n]);
-  return <AbsoluteFill style={{ background: "#000" }}><canvas ref={ref} width={W} height={H} /><Audio src={staticFile("suedstern/mix.mp3")} /></AbsoluteFill>;
+  return <AbsoluteFill style={{ background: "#000" }}><canvas ref={ref} width={W * mass} height={H * mass} /><Audio src={staticFile("suedstern/mix.mp3")} /></AbsoluteFill>;
 };

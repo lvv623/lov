@@ -288,3 +288,16 @@ Clips und Lied liegen in `public/nachtblau/` und sind nicht im Repository.
 Modelle: Schuh (Shopify, CC BY 4.0), Uhr (nach „Chronograph Watch Mudmaster“ von graphiccompressor, CC BY 4.0), Brille, Flasche und Radio (Khronos glTF Sample Assets), Pferd und Auto (Beispiele von three.js).
 
 Clips, Lied und Liedtext liegen in `public/suedstern/` und sind nicht im Repository.
+
+`Suedstern4K` ist dieselbe Komposition in 3840×2160: Schrift, Figuren und Gegenstände werden in voller Auflösung gezeichnet, die Clips vorher vergrößert (`modelle.mjs … - 2` liefert die Gegenstände in doppelter Dichte).
+
+## Anruf (Lyrics-Edit auf einem 3D-Telefon, Hochformat)
+
+`src/anruf/`, Komposition `Anruf`, 1080×1920, 60 fps, 49,8 s. Jede Textstelle läuft als eigene App auf einem schwebenden Telefon; alles wird im Code gezeichnet.
+
+- `handy.ts` – 3D-Modell des Telefons (three.js)
+- `figuren.ts` – Kritzelfiguren mit Posen und Gesichtsausdrücken
+- `schirm.ts`, `apps.ts` – Bausteine und die 17 App-Bildschirme
+- `regie.ts` – Haltung, Farben und Wechselart je App, Bassschläge
+
+Rendern mit `--gl=swangle`. Lied und Liedtext (`worte.json`) liegen in `public/anruf/` und sind nicht im Repository.

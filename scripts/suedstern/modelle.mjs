@@ -1,4 +1,4 @@
-// 3D-Modelle als freigestellte Bildfolgen rendern:  node modelle.mjs <Ordner mit glb> <Ziel>
+// 3D-Modelle als freigestellte Bildfolgen rendern:  node modelle.mjs <Ordner mit glb> <Ziel> [Namen|-] [Dichte, 2 für 4K]
 import { createServer } from "http"; import { readFileSync, writeFileSync, mkdirSync } from "fs"; import { createRequire } from "module";
 const { chromium } = createRequire(import.meta.url)("playwright"), [, , M, Z] = process.argv, N = "/home/user/reels/node_modules/three/";
 const typ = (p) => (p.endsWith(".js") ? "text/javascript" : p.endsWith(".wasm") ? "application/wasm" : "application/octet-stream");
@@ -6,16 +6,16 @@ const s = createServer((q, a) => { const p = q.url.split("?")[0]; try { if (p ==
 const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] }), g = await b.newPage(); g.on("console", (m) => m.type() === "error" && console.log(m.text())); await g.goto(`http://localhost:${s.address().port}/`);
 // Name: Bilder, Blick (Drehung y von, bis; Neigung), Breite, Höhe
 const L = { pferd: [16, Math.PI / 2, Math.PI / 2, 0.06, 900, 700], auto: [24, -1.25, -1.75, 0.12, 1000, 480], schuh: [36, -0.6, 1.0, 0.25, 620, 460], flasche: [36, 0, 3.2, 0.15, 360, 620], brille: [36, -0.7, 0.7, 0.2, 620, 320], uhr: [36, -0.7, 0.7, 0.1, 480, 620], box: [36, 2.5, 3.7, 0.15, 640, 480] };
-for (const [n, [z, y0, y1, nx, w, h]] of Object.entries(L).filter(([n]) => !process.argv[4] || process.argv[4].split(",").includes(n))) {
-  const r = await g.evaluate(async ([n, z, y0, y1, nx, w, h]) => {
+for (const [n, [z, y0, y1, nx, w, h]] of Object.entries(L).filter(([n]) => !process.argv[4] || process.argv[4] === "-" || process.argv[4].split(",").includes(n))) {
+  const r = await g.evaluate(async ([n, z, y0, y1, nx, w, h, dichte]) => {
     const T = await import("three"), { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js"), { DRACOLoader } = await import("three/addons/loaders/DRACOLoader.js"), { RoomEnvironment } = await import("three/addons/environments/RoomEnvironment.js");
-    const k = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); k.setSize(w, h); k.toneMapping = T.ACESFilmicToneMapping; k.toneMappingExposure = n === "pferd" ? 0.55 : 1.25; const S = new T.Scene(); S.environment = new T.PMREMGenerator(k).fromScene(new RoomEnvironment(), 0.03).texture; const li = new T.DirectionalLight("#fff", 2.5); li.position.set(2, 4, 3); S.add(li);
+    const k = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); k.setPixelRatio(dichte); k.setSize(w, h); k.toneMapping = T.ACESFilmicToneMapping; k.toneMappingExposure = n === "pferd" ? 0.55 : 1.25; const S = new T.Scene(); S.environment = new T.PMREMGenerator(k).fromScene(new RoomEnvironment(), 0.03).texture; const li = new T.DirectionalLight("#fff", 2.5); li.position.set(2, 4, 3); S.add(li);
     const l = new GLTFLoader(); l.setDRACOLoader(new DRACOLoader().setDecoderPath("/three/examples/jsm/libs/draco/gltf/")); const G = await l.loadAsync(`/${n}.glb`), o = G.scene, B = new T.Box3().setFromObject(o), c = B.getCenter(new T.Vector3()), R = B.getSize(new T.Vector3()); o.position.sub(c); const d = new T.Group(), e = new T.Group(); d.add(o); e.add(d); S.add(e); let mx = null;
     if (n === "pferd") { o.traverse((m) => { if (m.isMesh) m.material = new T.MeshStandardMaterial({ color: "#e8eef6", metalness: 1, roughness: 0.22, flatShading: false }); }); mx = new T.AnimationMixer(o.children[0]); mx.clipAction(G.animations[0]).setDuration(1).play(); }
     if (n === "auto") o.traverse((m) => { if (m.isMesh && m.name === "body") m.material = new T.MeshPhysicalMaterial({ color: "#ff6fa8", metalness: 0.5, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.05 }); if (m.isMesh && m.name === "glass") m.material = new T.MeshPhysicalMaterial({ color: "#101820", metalness: 0.6, roughness: 0.05, transparent: true, opacity: 0.85 }); });
     if (mx) { mx.setTime(0); R.multiplyScalar(0.44); }
     const q = Math.max(R.x, R.z, R.y) * 0.54, qy = n === "pferd" ? 0.62 : 0.56, asp = w / h, H = Math.max(R.y * qy, (Math.max(R.x, R.z) * 0.55) / asp, n === "uhr" || n === "brille" ? q * (n === "brille" ? 0.62 : 1) : 0), K = new T.PerspectiveCamera(20, asp, 0.001, 1e6); K.position.set(0, 0, (H / Math.tan(Math.PI / 18)) + Math.max(R.x, R.z) * 0.4); K.near = K.position.z / 50; K.far = K.position.z * 5; K.updateProjectionMatrix(); const a = [];
     for (let i = 0; i < z; i++) { d.rotation.y = y0 + ((y1 - y0) * i) / (z - 1); e.rotation.x = nx; if (mx) mx.setTime(i / z); k.render(S, K); a.push(k.domElement.toDataURL("image/png")); } k.dispose(); k.forceContextLoss(); return a;
-  }, [n, z, y0, y1, nx, w, h]); mkdirSync(Z, { recursive: true }); r.forEach((x, i) => writeFileSync(`${Z}/${n}_${String(i).padStart(2, "0")}.png`, Buffer.from(x.split(",")[1], "base64"))); console.log(n, r.length);
+  }, [n, z, y0, y1, nx, w, h, +(process.argv[5] || 1)]); mkdirSync(Z, { recursive: true }); r.forEach((x, i) => writeFileSync(`${Z}/${n}_${String(i).padStart(2, "0")}.png`, Buffer.from(x.split(",")[1], "base64"))); console.log(n, r.length);
 }
 await b.close(); s.close();
