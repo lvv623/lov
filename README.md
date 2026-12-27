@@ -275,3 +275,16 @@ Figuren, Ausschnitte, Lied und Liedtext (`worte.json`) liegen in `public/vektor/
 3. `scripts/nachtblau/film.py` – Zwischenbilder auf 60 fps
 
 Clips und Lied liegen in `public/nachtblau/` und sind nicht im Repository.
+
+## Südstern (Lyrics-Collage, Querformat)
+
+`src/suedstern/`, Komposition `Suedstern`, 1920×1080, 60 fps, 12,5 s. Eine ruhige Szene je Textstelle (`szenen.ts`); Wörter stehen teils hinter den Personen, Gegenstände kommen aus 3D-Modellen.
+
+1. `scripts/suedstern/plan.py` – Szenenliste (`src/suedstern/plan.json`)
+2. `scripts/suedstern/aufbereiten.py auszug|maske|hoch` – Clips ausschneiden, Personen oder Horizont trennen, hochrechnen
+3. `scripts/suedstern/film.py` – Zwischenbilder auf 60 fps und freigestellte Figuren
+4. `scripts/suedstern/modelle.mjs` – 3D-Modelle als Bildfolgen
+
+Modelle: Schuh (Shopify, CC BY 4.0), Uhr (nach „Chronograph Watch Mudmaster“ von graphiccompressor, CC BY 4.0), Brille, Flasche und Radio (Khronos glTF Sample Assets), Pferd und Auto (Beispiele von three.js).
+
+Clips, Lied und Liedtext liegen in `public/suedstern/` und sind nicht im Repository.
