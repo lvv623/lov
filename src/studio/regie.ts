@@ -51,7 +51,7 @@ vec3 bild(vec2 u){
   // Leuchtröhren: aus dem Bild geholt, einzeln zündend, mit Schein in den Raum
   { float o=smoothstep(.52,.64,u.y),r=smoothstep(.55,.9,L)*o; vec3 h4=textureLod(b,sp(u),4.5).rgb,h6=textureLod(b,sp(u),6.5).rgb; float k4=pow(smoothstep(.12,.7,dot(h4,vec3(.33))),1.3),k6=smoothstep(.05,.45,dot(h6,vec3(.33)));
     float lauf=mix(1.,step(u.x,zund*1.25)*(.55+.45*step(.4,hsh(vec2(floor(zeit*26.),floor(u.x*5.))))),step(zund,.999));
-    vec3 f=lampF*lampe*lauf*(1.-dunkel*.85); g*=mix(.55,1.,min(1.,lampe)); g+=f*(r*1.5+(k4*.75+k6*.16)*smoothstep(.40,.62,u.y)); g+=f*.05*smoothstep(1.1,.2,u.y)*L*3.; }
+    float mild=mix(1.,smoothstep(-.35,.1,zund*1.25-u.x),step(zund,.999)); vec3 fl=lampF*lampe*lauf*(1.-dunkel*.85),f=lampF*lampe*mild*(1.-dunkel*.85); g*=mix(.55,1.,min(1.,lampe)); g+=(fl*r*1.5+f*(k4*.75+k6*.16)*smoothstep(.40,.62,u.y)); g+=f*.05*smoothstep(1.1,.2,u.y)*L*3.; }
   // Tempo: Lichtstreifen ziehen vorbei
   if(tempo>.001){ float z=floor(u.y*70.),q=hsh(vec2(z,3.)); float p=fract(u.x*.35+zeit*(2.2+3.*q)+q*7.); g+=mix(vec3(1.,.12,.08),vec3(.75,.86,1.),step(.45,hsh(vec2(z,9.))))*step(.72,q)*smoothstep(.0,.6,p)*smoothstep(1.,.92,p)*exp(-pow((fract(u.y*70.)-.5)*3.2,2.))*tempo*1.1; }
   g=mix(g,(tint*(.05+L*.95)+g*.25)*an,tintK); g*=1.+foto*1.5; g+=vec3(1.,.04,.06)*polL*(.05+.4*L)*smoothstep(1.,0.,u.x)*.6+vec3(.05,.16,1.)*polR*(.05+.4*L)*smoothstep(0.,1.,u.x)*.7;
@@ -138,7 +138,7 @@ export class Regie {
       c.restore();
     }
     for (const z of this.worte.klein) {
-      const ab = t - z.b; if (t < z.w[0][1] || ab > 0.14) continue; const c = cv, q = klemm(ab / 0.14), weit = 5; c.save(); c.textAlign = "left"; const fo = (i: number) => `${i === z.w.length - 1 ? 700 : 500} 68px Jost`, br = z.w.map(([w], i) => { c.font = fo(i); return [...w].reduce((a, y) => a + c.measureText(y).width + weit, -weit); }); let p = this.CX - (br.reduce((a, y) => a + y, 0) + 24 * (br.length - 1)) / 2;
+      const ab = t - z.b; if (t < z.w[0][1] || ab > 0.14) continue; const c = cv, q = klemm(ab / 0.14), weit = 5; c.save(); c.textAlign = "left"; const fo = (i: number) => `${i === z.w.length - 1 ? 700 : 500} 68px Jost`, br = z.w.map(([w], i) => { c.font = fo(i); return [...w].reduce((a, y) => a + c.measureText(y).width + weit, -weit); }); let p = this.CX - (br.reduce((a, y) => a + y, 0) + 24 * (br.length - 1)) / 2; { const ganz = 2 * (this.CX - p), m = Math.min(1, 930 / ganz); c.translate(this.CX * (1 - m), z.y * (1 - m)); c.scale(m, m); }
       z.w.forEach(([w, a], i) => { c.font = fo(i); [...w].forEach((y, j) => { const e = raus((t - a - j * 0.018) / 0.24); if (e > 0.01) { c.save(); c.globalAlpha = e * (1 - q); const bl = (1 - e) * 12 + q * 12; if (bl > 0.6) c.filter = `blur(${bl.toFixed(1)}px)`; c.shadowColor = "rgba(0,0,0,.8)"; c.shadowBlur = 16; c.fillStyle = "#fff"; c.fillText(y, p, z.y + (1 - e) * 18); c.shadowBlur = 0; c.restore(); } p += c.measureText(y).width + weit; }); p += 24 - weit; }); c.restore();
     }
   }

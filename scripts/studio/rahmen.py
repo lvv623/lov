@@ -59,7 +59,7 @@ if modus == "trennen":
         kopf = np.clip((1.45 - np.hypot((X - x_) / r, (Y - y_) / (1.2 * r))) / 0.2, 0, 1)
         leib = (Y > y_ - 1.4 * r) * np.clip((y_ + 8 * r - Y) / (2.5 * r), 0, 1) * (X < x_ + 3.4 * r)
         nah = cv2.GaussianBlur(cv2.dilate(s, np.ones((9, 9))), (0, 0), 2)
-        hell = np.clip((L - 0.24) / 0.08, 0, 1)
+        hell = np.clip((L - 0.17) / 0.06, 0, 1)
         heller = np.clip((L - 0.5) / 0.1, 0, 1) * np.clip((haut - 0.08) / 0.05, 0, 1)
         weg = np.maximum(weg, leib * (1 - nah) * (1 - np.where(kopf > 0.5, heller, hell)))
         weg *= 1 - np.clip((1.12 - np.hypot((X - hx) / (0.8 * hr), (Y - hy) / (1.25 * hr))) / 0.15, 0, 1)
@@ -68,11 +68,11 @@ if modus == "trennen":
         c, Z, st, _ = cv2.connectedComponentsWithStats((q > 0.25).astype(np.uint8))
         gut = np.zeros(c)
         for k in range(1, c):
-            gut[k] = st[k, 4] > 150 and (s[Z == k] > 0.5).any() or (st[k, 4] > 5 * r * r / 6 and heller[Z == k].mean() > 0.4 and st[k, 1] > hy - 1.8 * hr)
+            gut[k] = st[k, 4] > 150 and (s[Z == k] > 0.5).any() or (st[k, 4] > 0.75 * r * r and haut[Z == k].mean() > 0.07 and L[Z == k].mean() > 0.3 and st[k, 1] > hy - 1.8 * hr)
         q *= cv2.GaussianBlur(gut[Z].astype(np.float32), (0, 0), 1)
         # kleine Löcher schließen
         q = np.maximum(q, m * cv2.morphologyEx(q.astype(np.float32), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))))
-        cv2.imwrite(f"{A}/p/{i:04d}.png", (q * 255).clip(0, 255).astype(np.uint8))
+        cv2.imwrite(f"{A}/{os.environ.get('ZIEL', 'p')}/{i:04d}.png", (q * 255).clip(0, 255).astype(np.uint8))
         for k in [k for k in grau if k < a]:
             del grau[k]
 elif modus == "weg":
