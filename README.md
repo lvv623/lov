@@ -352,6 +352,6 @@ Rendern mit `--gl=swangle`. Aufnahme, Lied und Liedtext (`worte.json`) liegen in
 
 Vorbereitung in `scripts/doppel/`: `aufbereiten.py sauber|maske` (Logo entfernen, Personen freistellen), `kacheln.py` (Nachtlichter, Champagnerperlen, Tarnstoff), `mischen.py` (dunkle Ärmel in Clip 2), `zwischen.py` (60 echte Bilder/s nach `plan.json`), `kopfsauber.py` (Reste vom Hintergrund am Kopf), `kopf.py` (Lage des Kopfes), `ton.sh`.
 
-Gegenstände für `DoppelVier`: `sachen.py` rechnet Chromstern, Blaulicht, Sanduhr, Spielzeugsoldat, Richterhammer und Grabstein mit Kerze per Pfadverfolgung (Mitsuba 3, entrauscht mit OIDN) als freigestellte WebP-Folgen; `figur.py` bringt die Soldatenfigur (`Soldier.glb` aus den three.js-Beispielen) in Haltung bis zum Gruß. Lage, Zeitpunkt und Größe stehen als `ding` in `szenen.ts`.
+Gegenstände für `DoppelVier`: `sachen.py` rechnet Chromstern, Blaulicht, Sanduhr, Soldat, Richterhammer und Grabstein mit Kerze per Pfadverfolgung (Mitsuba 3, entrauscht mit OIDN) als freigestellte WebP-Folgen; `figur.py` bringt die Soldatenfigur (`Soldier.glb` aus den three.js-Beispielen) in Haltung bis zum Gruß und liefert ihre Texturen (in Oliv umgefärbt). Die Lichter je Gegenstand (`STIMMUNG`) passen zum Bild dahinter. Lage, Zeitpunkt und Größe stehen als `ding` in `szenen.ts`.
 
 Aufnahmen, Lieder und Texte (`worte.json`) liegen in `public/doppel/` und sind nicht im Repository.

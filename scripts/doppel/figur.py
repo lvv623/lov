@@ -52,6 +52,13 @@ class Figur:
             return np.frombuffer(self.d, t, a["count"] * z, o).reshape(-1, z)
         return np.stack([np.frombuffer(self.d, t, z, o + st * k) for k in range(a["count"])])
 
+    def textur(self, k):
+        """Farbtextur (1) oder Normalenkarte (0) als BGR-Bild"""
+        import cv2
+
+        v = self.j["bufferViews"][self.j["images"][self.j["textures"][k].get("source", k)]["bufferView"]]
+        return cv2.imdecode(np.frombuffer(self.d, np.uint8, v["byteLength"], v.get("byteOffset", 0)), 1)
+
     def welt(self):
         W = {}
 
@@ -72,7 +79,7 @@ class Figur:
         return [i] + [k for c in self.N[i].get("children", []) for k in self.unter(c)]
 
     def pose(self, k):
-        """Netze [(Punkte, Normalen, Dreiecke)] in Metern, Füße auf y = 0"""
+        """Netze [(Punkte, Normalen, Dreiecke, Texturkoordinaten)] in Metern, Füße auf y = 0"""
         W, n = self.welt(), self.name
         p = lambda q: W[n[q]][:3, 3]
 
@@ -141,7 +148,7 @@ class Figur:
                 M = np.einsum("vk,vkab->vab", g, J[self.acc(A["JOINTS_0"]).astype(int)])
                 P = np.einsum("vab,vb->va", M[:, :3, :3], P) + M[:, :3, 3]
                 N = np.einsum("vab,vb->va", M[:, :3, :3], N)
-                aus.append([P, N / np.linalg.norm(N, axis=1, keepdims=True), self.acc(q["indices"]).reshape(-1, 3).astype(np.uint32)])
+                aus.append([P, N / np.linalg.norm(N, axis=1, keepdims=True), self.acc(q["indices"]).reshape(-1, 3).astype(np.uint32), self.acc(A["TEXCOORD_0"]).astype(float)])
         u = min(a[0][:, 1].min() for a in aus)
         o = max(a[0][:, 1].max() for a in aus) if k == 0 else None
         for a in aus:

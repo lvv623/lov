@@ -2,6 +2,7 @@
 
 python3 sachen.py <Soldier.glb> <Ziel> <Name> i n [Proben] [Bilder…]     -> <Ziel>/<Name>/NNN.webp
 """
+import functools
 import os
 import sys
 import tempfile
@@ -22,7 +23,7 @@ PLAN = {
     "stern": (72, (640, 720), (0.70, 5.6, 1.0, 17)),
     "blaulicht": (126, (720, 640), (0.5, 5.2, 1.15, 16)),
     "sanduhr": (108, (560, 760), (0.86, 6.0, 1.35, 20)),
-    "soldat": (216, (620, 900), (0.95, 6.6, 1.35, 18.8)),
+    "soldat": (216, (660, 900), (1.23, 6.6, 1.42, 12.2)),
     "grab": (90, (700, 760), (0.72, 6.0, 1.15, 17.5)),
     "hammer": (108, (900, 760), (0.66, 5.6, 1.5, 21)),
 }
@@ -59,7 +60,7 @@ def netz(P, F, N=None, uv=None, mat=None, licht=None):
     return mi.load_dict(m)
 
 
-def dreher(prof, n=128, R=None, um=None, glatt=30, **k):
+def dreher(prof, n=128, R=None, um=None, glatt=30, rille=None, **k):
     """Drehkörper aus [(Radius, Höhe), …]; Kanten über `glatt` Grad bleiben scharf"""
     prof = np.array(prof, float)
     a = np.linspace(0, 2 * np.pi, n + 1)
@@ -79,6 +80,13 @@ def dreher(prof, n=128, R=None, um=None, glatt=30, **k):
         j = np.arange(n)
         F += [np.stack([o + j, o + n + 1 + j, o + j + 1], 1), np.stack([o + j + 1, o + n + 1 + j, o + n + 2 + j], 1)]
     P, NN = np.concatenate(P), np.concatenate(NN)
+    if rille:  # senkrechte Rillen: Zahl, Tiefe
+        w = np.arctan2(P[:, 2], P[:, 0])
+        oben = np.clip(np.hypot(P[:, 0], P[:, 2]) / rille[2], 0, 1) ** 2
+        P[:, [0, 2]] *= (1 + rille[1] * oben * np.cos(rille[0] * w))[:, None]
+        k0 = (rille[0] * rille[1] * oben * np.sin(rille[0] * w))[:, None]
+        NN = NN + k0 * np.stack([-np.sin(w), 0 * w, np.cos(w)], 1)
+        NN /= np.linalg.norm(NN, axis=1, keepdims=True)
     if R is not None:
         P, NN = P @ R.T, NN @ R.T
     if um is not None:
@@ -104,11 +112,13 @@ def rau(h, b, st, saat=1):
     return o
 
 
+@functools.lru_cache
 def holz(dunkel=1.0):
     u = np.linspace(0, 1, 512)[:, None]
     ring = rau(512, 512, [(90, 3, 0.35), (200, 9, 0.4), (30, 0.9, 0.18)], 3)
     k = np.clip(0.5 + 0.3 * np.sin(u * 60 + ring * 5) + 0.35 * ring, 0, 1)[..., None]
-    return (np.array([0.075, 0.022, 0.008]) * (1 - k) + np.array([0.30, 0.105, 0.036]) * k) * dunkel
+    poren = np.clip(rau(512, 512, [(16, 0.7, 1.0)], 6) - 0.75, 0, 1)[..., None]
+    return (np.array([0.030, 0.009, 0.004]) * (1 - k) + np.array([0.175, 0.056, 0.019]) * k) * dunkel * (1 - 0.65 * poren)
 
 
 def lack(farbe, r=0.25, klar=0.6):
@@ -119,26 +129,42 @@ rgb = lambda *c: {"type": "rgb", "value": list(c)}
 metall = lambda c, r=0.12: {"type": "principled", "base_color": rgb(*c), "metallic": 1.0, "roughness": r}
 
 
-def studio(kalt=1.0):
-    """Umgebung: dunkler Raum mit weichen Lichtflächen, damit Chrom, Glas und Lack etwas zu spiegeln haben"""
-    h, b = 256, 512
+# Farbe der Kantenlichter links/rechts, passend zum Bild dahinter, und Stärke des Hauptlichts
+STIMMUNG = {
+    "stern": ((1.0, 0.62, 0.30), (0.32, 0.55, 1.0), 1.0),
+    "blaulicht": ((1.0, 0.52, 0.48), (1.0, 0.86, 0.74), 0.7),
+    "sanduhr": ((1.0, 0.66, 0.30), (0.35, 0.50, 1.0), 0.9),
+    "soldat": ((0.80, 0.92, 0.70), (0.55, 0.72, 1.0), 0.75),
+    "grab": ((0.50, 0.64, 1.0), (0.95, 0.74, 0.62), 0.6),
+    "hammer": ((1.0, 0.66, 0.32), (0.35, 0.52, 1.0), 0.9),
+}
+
+
+def studio():
+    """Umgebung: dunkler Boden, Horizont, weiches Hauptlicht, farbige Kantenlichter und viele kleine Lichter der Stadt zum Spiegeln"""
+    h, b = 512, 1024
     y, x = np.mgrid[:h, :b]
     az, el = (x + 0.5) / b * 360 - 180, 90 - (y + 0.5) / h * 180
-    E = np.ones((h, b, 3)) * 0.05 * (1 + 0.8 * np.clip(el / 90, -0.6, 1))[..., None]
+    li, re, st = STIMMUNG[NAME]
+    E = (0.012 + 0.07 * np.clip((el + 8) / 98, 0, 1) + 0.16 * np.exp(-(((el - 3) / 7) ** 2)))[..., None] * np.array([0.8, 0.9, 1.15])
 
-    def feld(a, e, ba, be, s, f, k=3.0):
+    def feld(a, e, ba, be, s, f, k=4.0):
         d = np.abs((az - a + 180) % 360 - 180)
         m = np.clip((ba - d) / k, 0, 1) * np.clip((be - np.abs(el - e)) / k, 0, 1)
         E[:] = E + (m * s)[..., None] * np.array(f)
 
-    feld(60, 38, 26, 22, 9, (1, 0.96, 0.9))
-    feld(-62, 24, 9, 34, 7, (0.86, 0.93, 1.0))
-    feld(0, 82, 180, 9, 3.2, (1, 1, 1))
-    feld(150, 30, 14, 34, 8, (1, 0.9, 0.8))
-    feld(-150, 30, 14, 34, 8, (0.8, 0.9, 1))
-    feld(8, 5, 5, 46, 1.4, (1, 1, 1))
-    E[:] = E + (0.75 * np.exp(-((az / 75) ** 2)) * np.clip((el + 35) / 80, 0, 1))[..., None] * np.array([0.95, 0.97, 1.0])
-    return {"type": "envmap", "bitmap": mi.Bitmap((E * kalt).astype(np.float32)), "to_world": T().rotate([0, 1, 0], 180), "scale": 1.0, "visibility": "secondary"}
+    feld(48, 42, 24, 17, 9.5 * st, (1, 0.96, 0.9))
+    feld(-38, 18, 5, 40, 2.6 * st, (0.92, 0.96, 1.0))
+    feld(0, 80, 180, 8, 1.6 * st, (1, 1, 1))
+    feld(-112, 18, 20, 44, 11, li)
+    feld(118, 18, 20, 44, 11, re)
+    q = np.random.default_rng(12)
+    for _ in range(150):
+        a, e, d = q.uniform(-180, 180), q.normal(6, 9), q.uniform(0.5, 1.9)
+        f = np.array([(1, 0.72, 0.42), (1, 0.9, 0.78), (0.55, 0.72, 1), li, re][q.integers(5)])
+        dd = np.hypot(((az - a + 180) % 360 - 180) * np.cos(np.radians(el)), el - e)
+        E[:] = E + (np.clip((d - dd) / 0.3, 0, 1) * q.uniform(1.5, 9))[..., None] * f
+    return {"type": "envmap", "bitmap": mi.Bitmap(E.astype(np.float32)), "to_world": T().rotate([0, 1, 0], 180), "scale": 1.0, "visibility": "secondary"}
 
 
 def stern(z, D):
@@ -153,9 +179,15 @@ def stern(z, D):
             q = q if s < 0 else [q[0], q[2], q[1]]
             F.append([len(P), len(P) + 1, len(P) + 2])
             P += q
-    P = np.array(P) @ D.T
-    c = metall((0.93, 0.94, 0.96), 0.055)
-    return [netz(P, np.array(F), mat=c), dreher([(1e-4, 0.0), (0.285, 0.0), (0.295, 0.012), (0.295, 0.04)] + [(0.295 - 0.265 * np.sin(x) ** 0.8, 0.04 + 0.30 * (1 - np.cos(x)) ** 1.5) for x in np.linspace(0.12, np.pi / 2, 30)] + [(0.028, 0.42), (0.03, 0.80)], R=D, glatt=40, mat=c)]
+    P = np.array(P)
+    Q = P.reshape(-1, 3, 3)
+    nn = np.cross(Q[:, 1] - Q[:, 0], Q[:, 2] - Q[:, 0])
+    nn /= np.linalg.norm(nn, axis=1, keepdims=True)
+    NN = (nn[:, None] + 0.75 * (Q - Q.mean(1, keepdims=True))).reshape(-1, 3)
+    NN /= np.linalg.norm(NN, axis=1, keepdims=True)
+    P, NN = P @ D.T, NN @ D.T
+    c = {"type": "roughconductor", "material": "Cr", "alpha": 0.035, "distribution": "ggx"}
+    return [netz(P, np.array(F), NN, mat=c), dreher([(1e-4, 0.0), (0.285, 0.0), (0.295, 0.012), (0.295, 0.04)] + [(0.295 - 0.265 * np.sin(x) ** 0.8, 0.04 + 0.30 * (1 - np.cos(x)) ** 1.5) for x in np.linspace(0.12, np.pi / 2, 30)] + [(0.028, 0.42), (0.03, 0.80)], R=D, glatt=40, mat=c)]
 
 
 def blaulicht(z, D):
@@ -165,12 +197,12 @@ def blaulicht(z, D):
     v = np.linspace(0, 1, 128)[:, None]
     ph = (z * 2.05 + 0.25) % 1
     d = np.abs((u - ph + 0.5) % 1 - 0.5)
-    k = np.exp(-((d / 0.075) ** 2)) * 5 + np.exp(-((d / 0.2) ** 2)) * 0.8 + 0.05
-    k = k * (0.68 + 0.32 * np.cos(u * 2 * np.pi * 48)) * np.exp(-(((v - 0.42) / 0.33) ** 2))
+    k = np.exp(-((d / 0.075) ** 2)) * 8 + np.exp(-((d / 0.19) ** 2)) * 1.1 + 0.03
+    k = k * (0.75 + 0.25 * np.cos(u * 2 * np.pi * 56)) * np.exp(-(((v - 0.42) / 0.33) ** 2))
     L = np.stack([0.015 * k + 0.18 * np.maximum(0, k - 1.8), 0.13 * k + 0.35 * np.maximum(0, k - 1.8), 1.0 * k], -1)
     s = lack(rgb(0.012, 0.012, 0.014), 0.3)
     return [
-        dreher(dom, mat={"type": "principled", "base_color": rgb(0.004, 0.02, 0.22), "roughness": 0.12, "specular": 0.6, "clearcoat": 1.0, "clearcoat_gloss": 0.97}, licht={"type": "area", "radiance": bild(L[::-1], True)}),
+        dreher(dom, n=896, rille=(56, 0.0045, 0.40), mat={"type": "principled", "base_color": rgb(0.002, 0.008, 0.085), "roughness": 0.12, "specular": 0.6, "clearcoat": 1.0, "clearcoat_gloss": 0.97}, licht={"type": "area", "radiance": bild(L[::-1], True)}),
         dreher(rund(0.52, 0.17, 0.04), R=D, mat=s),
         dreher(rund(0.455, 0.09, 0.02, 0.165), R=D, mat=metall((0.9, 0.91, 0.93), 0.1)),
     ]
@@ -178,8 +210,8 @@ def blaulicht(z, D):
 
 def sanduhr(z, D):
     k = 0.30 + 0.45 * z  # Anteil, der schon durch ist
-    a = np.linspace(-1, 1, 60)
-    r = 0.035 + 0.36 * np.clip(np.abs(a) * 1.35, 0, 1) ** 1.25 * np.sqrt(np.clip(1 - np.clip((np.abs(a) - 0.62) / 0.4, 0, 1) ** 2.2 * 0.75, 0, 1))
+    a = np.linspace(-1, 1, 110)
+    r = 0.032 + 0.35 * np.sin(np.pi * 0.80 * np.abs(a) ** 0.92) ** 1.35
     y = 0.86 + a * 0.62
     glas = np.stack([r, y], 1)
     innen = lambda h: np.interp(h, y, r) - 0.012
@@ -210,33 +242,67 @@ def sanduhr(z, D):
 fig = Figur(GLB) if NAME == "soldat" else None
 
 
+def kleidung():
+    """Farbtextur der Figur in Oliv umfärben (helle Lackflächen und rote Streifen), Abrieb, Gurte und Stoff bleiben; dazu Rauheit und Normalenkarte"""
+    c = (fig.textur(1)[..., ::-1] / 255.0) ** 2.2
+    hsv = cv2.cvtColor(fig.textur(1), cv2.COLOR_BGR2HSV).astype(float)
+    hell = c.max(-1)
+    lack_ = np.clip((hell - 0.16) / 0.18, 0, 1) * (np.abs(hsv[..., 0] - 14) < 14)
+    rot = ((hsv[..., 0] < 6) | (hsv[..., 0] > 172)) & (hsv[..., 1] > 150) & (hsv[..., 2] > 60)
+    m = cv2.GaussianBlur(np.maximum(lack_, rot * 1.0).astype(np.float32), (0, 0), 0.8)[..., None]
+    lum = np.where(rot, 0.42, np.clip(c @ [0.3, 0.55, 0.15], 0, 1))[..., None]
+    dreck = np.clip(rau(1024, 1024, [(2, 2, 0.5), (14, 14, 0.7), (60, 60, 0.8)], 31), -2, 2)[..., None]
+    oliv = np.array([0.058, 0.056, 0.027]) * (0.25 + 1.6 * lum) * (1 + 0.16 * dreck)
+    aus = np.clip(c * 0.55 * (1 - m) + oliv * m, 0.004, 1)
+    rh = np.clip(0.78 - 0.30 * m + 0.05 * dreck, 0.3, 0.95)
+    n = fig.textur(0)[..., ::-1] / 255.0
+    return aus, np.repeat(rh, 3, 2), n
+
+
+if fig:
+    FARBE, RAUH, NORM = kleidung()
+    STOFF = mi.load_dict({"type": "twosided", "a": {"type": "normalmap", "normalmap": bild(NORM, True), "b": {"type": "principled", "base_color": bild(FARBE), "roughness": bild(RAUH, True), "specular": 0.45}}})
+    r0 = rau(1024, 1024, [(1.0, 1.0, 0.35), (5, 5, 0.4), (40, 26, 0.6)], 41)
+    kr = np.clip((rau(1024, 1024, [(7, 0.7, 0.6), (0.8, 5, 0.4), (3, 3, 0.7)], 42) - 2.1) / 0.15, 0, 1)[..., None]
+    HELM = mi.load_dict({"type": "twosided", "a": {"type": "bumpmap", "t": bild(np.repeat(rau(1024, 1024, [(0.9, 0.9, 1.0)], 43)[..., None], 3, 2) * 0.5 + 0.5, True), "scale": 0.0016, "b": {"type": "principled", "base_color": bild(np.clip(np.array([0.040, 0.041, 0.020]) * (1 + 0.16 * r0[..., None]) * (1 - kr) + np.array([0.13, 0.12, 0.10]) * kr, 0.005, 1)), "roughness": bild(np.repeat(np.clip(0.55 + 0.08 * r0[..., None] - 0.2 * kr, 0.25, 0.9), 3, 2), True), "specular": 0.5}}})
+
+
 def soldat(z, D):
     g = w((z - 1.95) / 0.42) + 0.05 * np.sin(np.clip((z - 2.37) * 9, 0, np.pi)) * (z > 2.37)
     netze, vor, _ = fig.pose(g)
     dreh = achse(np.array([0, 1.0, 0]), -np.arctan2(vor[0], vor[2]))
-    pl = {"type": "principled", "base_color": rgb(0.06, 0.125, 0.032), "roughness": 0.36, "specular": 0.5, "clearcoat": 0.25, "clearcoat_gloss": 0.8}
-    o = []
-    for P, Q, F in netze:
-        M = D @ dreh
-        o.append(netz((P + [0, 0.075, 0]) @ M.T, F, Q @ M.T, mat=pl))
+    # atmet ganz leicht
+    M = D @ dreh
+    o = [netz((P + [0, 0.0015 * np.sin(z * 2.4) * 4 * w((np.mean(P[:, 1]) - 0.2)), 0]) @ M.T, F, Q @ M.T, uv, mat=STOFF) for P, Q, F, uv in netze]
     # klassischer Stahlhelm: Kuppel mit leicht ausgestelltem Rand
     m, l = fig.kopf
-    M = D @ dreh
-    e = np.linspace(0, np.pi / 2, 22)
+    e = np.linspace(0, np.pi / 2, 30)
     hx, hy = 0.70 * l, 0.62 * l
     aussen = [(hx * 1.17, 0.0), (hx * 1.18, 0.006), (hx * 1.07, 0.030)] + [(hx * np.cos(x) if x < 1.57 else 1e-4, 0.04 + hy * np.sin(x)) for x in e]
     innen = [(1e-4, hy * 0.9), (hx * 0.8, hy * 0.4), (hx * 0.98, 0.01), (hx * 1.17, 0.0)]
     nick = achse(np.array([1.0, 0, 0]), 0.10)
     vz = np.array([vor[0], 0, vor[2]]) / np.hypot(vor[0], vor[2])
-    streck = np.diag([1.0, 1.0, 1.14])
-    um = M @ (m + [0, 0.075 + 0.62 * l, 0] + vz * 0.10 * l)
-    o.append(dreher(innen + aussen[1:], R=D @ nick @ streck, um=um, glatt=35, mat={"type": "twosided", "b": pl}))
-    a = np.linspace(0, 2 * np.pi, 97)  # ovaler Sockel aus demselben Guss
-    prof = np.array(rund(0.47, 0.085, 0.03))
-    P = np.concatenate([np.stack([r * np.cos(a) * 1.12, np.full_like(a, y), r * np.sin(a) * 0.86], 1) for r, y in prof])
-    F = np.concatenate([np.concatenate([np.stack([i * 97 + np.arange(96), (i + 1) * 97 + np.arange(96), i * 97 + np.arange(96) + 1], 1), np.stack([i * 97 + np.arange(96) + 1, (i + 1) * 97 + np.arange(96), (i + 1) * 97 + np.arange(96) + 1], 1)]) for i in range(len(prof) - 1)])
-    o.append(netz(P @ D.T, F, mat={"type": "twosided", "b": pl}))
+    um = M @ (m + [0, 0.55 * l, 0] + vz * 0.10 * l)
+    o.append(dreher(innen + aussen[1:], R=D @ nick @ np.diag([1.0, 1.0, 1.14]), um=um, glatt=35, mat=HELM))
     return o
+
+
+@functools.lru_cache
+def granit():
+    """grauer Granit: helle und dunkle Kristalle, Regenspuren von oben, Moos und Erde am Fuß"""
+    q = np.random.default_rng(8)
+    korn = lambda s, k: np.clip((rau(1024, 1024, [(s, s, 1.0)], k) - 0.9) / 0.25, 0, 1)
+    v = np.linspace(0, 1, 1024)[:, None]
+    st = 0.115 + 0.016 * rau(1024, 1024, [(0.8, 0.8, 0.6), (30, 30, 0.6), (90, 90, 0.7)], 8)
+    st = st * (1 - 0.72 * korn(1.6, 51)) + 0.17 * korn(1.5, 52) + 0.10 * korn(0.8, 53)
+    regen = np.clip(rau(1024, 1024, [(7, 160, 0.6), (22, 260, 0.6)], 54), 0, 2) * np.clip(1.25 - v, 0, 1)
+    st = np.clip(st * (1 - 0.30 * regen), 0.012, 0.5)[..., None] * np.array([1.0, 0.985, 0.95])
+    fleck = rau(1024, 1024, [(3, 3, 0.5), (12, 10, 0.7), (40, 30, 0.7)], 55)
+    moos = np.clip((fleck + (v - 0.86) * 9) / 0.7, 0, 1)[..., None] * 0.85
+    st = st * (1 - moos) + np.array([0.040, 0.052, 0.018]) * (1 + 0.5 * q.standard_normal((1024, 1024, 1))).clip(0.2, 2) * moos
+    hoch = np.repeat((rau(1024, 1024, [(0.9, 0.9, 0.5), (3, 3, 0.4)], 9)[..., None] * 0.5 + 1.6 * moos * (1 + 0.4 * q.standard_normal((1024, 1024, 1)))), 3, 2)
+    rh = np.repeat(np.clip(0.42 + 0.45 * moos + 0.10 * regen[..., None], 0.2, 1), 3, 2)
+    return {"type": "bumpmap", "a": bild(hoch, True), "b": {"type": "principled", "base_color": bild(st), "roughness": bild(rh, True), "specular": 0.5}, "scale": 0.0035}
 
 
 def grab(z, D):
@@ -251,7 +317,7 @@ def grab(z, D):
     def teil(X, f):
         o = sum(len(p) for p in P)
         P.append(X)
-        UV.append(np.stack([(X[:, 0] + X[:, 2]) * 0.75, X[:, 1] * 0.75], 1))
+        UV.append(np.stack([(X[:, 0] + X[:, 2]) * 0.6 + 0.5, 0.96 - X[:, 1] * 0.66], 1))
         F.append(np.array(f) + o)
 
     R = [np.c_[(um - m) * s + m, np.full(n, q)] for s, q in ringe]
@@ -262,25 +328,24 @@ def grab(z, D):
     for A, v in ((R[0], 1), (R[-1], -1)):
         X = np.concatenate([A, [[*m, A[0, 2]]]])
         teil(X, np.stack([i, e, np.full(n, n)], 1) if v > 0 else np.stack([e, i, np.full(n, n)], 1))
-    st = np.clip(0.23 + 0.055 * rau(1024, 1024, [(1, 1, 0.5), (3, 3, 0.35), (22, 22, 0.5), (70, 70, 0.6)], 8), 0.05, 0.6)[..., None] * np.array([1.0, 0.98, 0.95])
-    stein = {"type": "bumpmap", "a": bild(np.repeat(rau(1024, 1024, [(1.2, 1.2, 0.5), (4, 4, 0.5)], 9)[..., None], 3, 2) * 0.5 + 0.5, True), "b": {"type": "principled", "base_color": bild(st), "roughness": 0.62, "specular": 0.4}, "scale": 0.012}
+    stein = granit()
     zwei = lambda x: {"type": "twosided", "x": x}
     o = [netz(np.concatenate(P) @ D.T, np.concatenate(F), uv=np.concatenate(UV), mat=zwei(stein))]
-    dunkel = zwei({"type": "principled", "base_color": rgb(0.62, 0.42, 0.16), "metallic": 1.0, "roughness": 0.3})
+    dunkel = zwei({"type": "principled", "base_color": rgb(0.50, 0.33, 0.13), "metallic": 1.0, "roughness": 0.34})
 
     def quader(x0, x1, y0, y1, z0, z1, mat):
         X = np.array([[x, y, q] for x in (x0, x1) for y in (y0, y1) for q in (z0, z1)])
         f = np.array([[0, 1, 3], [0, 3, 2], [4, 7, 5], [4, 6, 7], [0, 5, 1], [0, 4, 5], [2, 3, 7], [2, 7, 6], [0, 2, 6], [0, 6, 4], [1, 5, 7], [1, 7, 3]])
         X2 = np.concatenate([X[q] for q in f])
-        return netz(X2 @ D.T, np.arange(36).reshape(-1, 3), uv=np.stack([(X2[:, 0] + X2[:, 2]) * 0.75, X2[:, 1] * 0.75 + X2[:, 2] * 0.5], 1), mat=mat)
+        return netz(X2 @ D.T, np.arange(36).reshape(-1, 3), uv=np.stack([(X2[:, 0] + X2[:, 2]) * 0.6 + 0.5, 0.96 - X2[:, 1] * 0.66 - X2[:, 2] * 0.3], 1), mat=mat)
 
     o += [quader(-0.03, 0.03, 0.62, 1.12, t - 0.01, t + 0.028, dunkel), quader(-0.15, 0.15, 0.90, 0.96, t - 0.01, t + 0.028, dunkel)]
     o += [quader(-0.62, 0.62, 0.0, 0.11, -0.24, 0.36, zwei(stein))]
     c = D @ np.array([0.40, 0, 0.255])
     fl = 1 + 0.16 * np.sin(z * 23) + 0.1 * np.sin(z * 41 + 1)
     v = np.linspace(0, 1, 64)[:, None] * np.ones((1, 8))
-    L = np.stack([2.6 * np.exp(-(((v - 0.62) / 0.30) ** 2)) + 0.25, 0.20 * np.exp(-(((v - 0.66) / 0.17) ** 2)), 0.03 * np.exp(-(((v - 0.66) / 0.14) ** 2))], -1) * fl
-    o += [dreher([(0.10, 0.115), (0.118, 0.16), (0.118, 0.40), (0.098, 0.44)], um=c, mat={"type": "diffuse", "reflectance": rgb(0.5, 0.01, 0.01)}, licht={"type": "area", "radiance": bild(L, True)})]
+    L = np.stack([0.95 * np.exp(-(((v - 0.60) / 0.26) ** 2)) + 0.05, 0.16 * np.exp(-(((v - 0.66) / 0.13) ** 2)), 0.02 * np.exp(-(((v - 0.66) / 0.1) ** 2))], -1) * fl
+    o += [dreher([(0.10, 0.115), (0.118, 0.16), (0.118, 0.40), (0.098, 0.44)], um=c, mat={"type": "diffuse", "reflectance": rgb(0.16, 0.003, 0.003)}, licht={"type": "area", "radiance": bild(L, True)})]
     o += [dreher([(0.106, 0.112), (0.126, 0.16), (0.126, 0.41), (0.106, 0.45)], um=c, mat={"type": "thindielectric", "int_ior": 1.5})]
     o += [dreher([(0.112, 0.435), (0.118, 0.45), (0.112, 0.475), (0.075, 0.51), (0.045, 0.525), (0.02, 0.55), (1e-4, 0.555)], um=c, mat=metall((0.9, 0.66, 0.3), 0.22))]
     return o
@@ -316,9 +381,14 @@ def hammer(z, D):
     ]
 
 
-GRAD = {"stern": (-42, 46), "blaulicht": (0, 0), "sanduhr": (-14, 16), "soldat": (24, -18), "grab": (24, 6), "hammer": (-34, -20)}[NAME]
+GRAD = {"stern": (-42, 46), "blaulicht": (0, 0), "sanduhr": (-14, 16), "soldat": (30, -14), "grab": (24, 6), "hammer": (-34, -20)}[NAME]
 dev = oidn.NewDevice()
 oidn.CommitDevice(dev)
+
+
+def film(x):
+    """Filmkurve (ACES-Näherung): satte Schatten, weiche Lichter"""
+    return np.clip(x * (2.51 * x + 0.03) / (x * (2.43 * x + 0.59) + 0.14), 0, 1)
 
 
 def ruhig(a):
@@ -337,7 +407,7 @@ def ruhig(a):
     return o
 
 
-UMG = mi.load_dict(studio(1.0 if NAME == "blaulicht" else 1.0))
+UMG = mi.load_dict(studio())
 KAM = mi.load_dict({"type": "perspective", "fov": FOV, "fov_axis": "y", "to_world": T().look_at([0, KY, AB], [0, ZY, 0], [0, 1, 0]), "film": {"type": "hdrfilm", "width": B, "height": H, "pixel_format": "rgba", "rfilter": {"type": "box"}}, "sampler": {"type": "independent", "sample_count": SPP}})
 os.makedirs(f"{ZIEL}/{NAME}", exist_ok=True)
 for j in [int(x) for x in sys.argv[7:]] or range(I, min(ANZ, int(os.environ.get("BIS", ANZ))), N):
@@ -353,7 +423,7 @@ for j in [int(x) for x in sys.argv[7:]] or range(I, min(ANZ, int(os.environ.get(
     a = np.clip(x[..., 3], 0, 1)
     c = np.nan_to_num(x[..., :3])
     # erst zusammendrücken, dann entrauschen: helle Glanzstellen bleiben ruhig
-    c = ruhig(np.clip(1 - np.exp(-1.25 * np.maximum(c, 0)), 0, 1))
+    c = ruhig(film(np.maximum(c, 0) * 1.15))
     c = np.where(c <= 0.0031308, 12.92 * c, 1.055 * np.maximum(c, 1e-6) ** (1 / 2.4) - 0.055)
     a = np.maximum(a, np.clip(c.max(-1) * 0.9, 0, 1) * (a > 0.002))
     c = np.clip(c / np.maximum(a, 0.02)[..., None], 0, 1) * (a > 0.004)[..., None]

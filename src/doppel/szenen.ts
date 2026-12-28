@@ -45,7 +45,7 @@ export const SZENEN: Record<"eins" | "zwei" | "drei" | "vier", Szene[]> = {
     { id: "c", ab: 2.55, typ: 0, art: "fett", ein: "hart", f: ROT, zoom: 0.95, gh: 3.6, gp: 5.2, hs: 0.04, ps: 0.058, rand: L, ding: { n: "blaulicht", ab: 2.55, x: 0.5, y: 0.8, h: 0.38, z: 120, b: 720 / 640 } },
     { id: "d", ab: 4.5, typ: 0, art: "grob", ein: "mosaik", spiegel: true, f: GRUEN, zoom: 0.96, gh: 3.6, gp: 5.2, hs: 0.04, ps: 0.058, rand: L },
     { id: "e", ab: 7.42, typ: 1, art: "serif", k: "fassade", ein: "person", f: frei("#ffc51f"), zoom: 0.96, gh: 3.6, gp: 5.2, hs: 0.04, ps: 0.058, links: 0.16, tief: 0.13, farbe: "#ffffff", ding: { n: "sanduhr", ab: 7.85, x: 0.18, y: 0.735, h: 0.5, z: 109, b: 560 / 760 } },
-    { id: "f", ab: 9.62, typ: 1, art: "schreib", k: "tarn", hell: 0.5, ein: "mosaik", f: frei("#d8e23c"), zoom: 0.96, gh: 3.6, gp: 5.2, hs: 0.04, ps: 0.058, links: 0.16, tief: 0.13, farbe: "#ffffff", ding: { n: "soldat", ab: 10.36, x: 0.145, y: 0.57, h: 0.82, z: 208, b: 620 / 900, raum: 0.255 } },
+    { id: "f", ab: 9.62, typ: 1, art: "schreib", k: "tarn", hell: 0.5, ein: "mosaik", f: frei("#d8e23c"), zoom: 0.96, gh: 3.6, gp: 5.2, hs: 0.04, ps: 0.058, links: 0.16, tief: 0.13, farbe: "#ffffff", ding: { n: "soldat", ab: 10.36, x: 0.185, y: 0.635, h: 0.9, z: 208, b: 660 / 900, raum: 0.335 } },
     { id: "g", ab: 13.78, typ: 0, art: "fett", ein: "person", f: ROT, zoom: 0.95, gh: 3.6, gp: 5.2, hs: 0.04, ps: 0.058, rand: L },
     { id: "h", ab: 15.78, typ: 0, art: "grob", ein: "hart", f: ORANGE, zoom: 0.96, gh: 3.6, gp: 5.2, hs: 0.04, ps: 0.058, rand: L },
     { id: "i", ab: 18.25, typ: 0, art: "grob", ein: "mosaik", spiegel: true, f: GRUEN, zoom: 0.96, gh: 3.6, gp: 5.2, hs: 0.04, ps: 0.058, rand: L },
