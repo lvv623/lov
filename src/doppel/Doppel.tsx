@@ -18,7 +18,7 @@ const B = 1920, H = 1280, AS = B / H, VERSCHLUSS = 1.1 / 60;
 type Wort = { w: string; t: number; b?: number; g?: number; n?: number; k?: number };
 type Daten = { worte: Record<string, Wort[]>; kopf: [number, number][]; bass: number[]; hats: number[] };
 const FRAG = KOPF + `
-uniform float typ,mos,mosP,rau,hell,zack,versatz,roll,rot,blitz,fa,gh,gp,hs,ps,anteil,aT;uniform sampler2D O;uniform vec4 l,r,kw,xT,oL;uniform vec4 wq;uniform vec2 wj,hw;uniform vec3 kan,pa,pb,pc;uniform float gl;uniform vec4 mk;uniform sampler2D V,P2,Q2;uniform float rd;uniform vec3 oW;uniform vec2 ht,vT;
+uniform float typ,mos,mosP,rau,hell,zack,versatz,roll,rot,blitz,fa,gh,gp,hs,ps,anteil,aT;uniform sampler2D O;uniform vec4 l,r,kw,xT,oL;uniform vec4 wq;uniform vec2 wj,hw;uniform vec3 kan,pa,pb,pc;uniform float gl;uniform vec4 mk;uniform sampler2D V,P2,Q2;uniform float rd;uniform vec3 oW;uniform vec2 ht,vT,pol;
 uniform vec3 h0,h1c,h2,p0,p1,p2,w0,w1,w2;
 vec2 roh(){return uv;}
 vec2 U;
@@ -59,6 +59,9 @@ void main(){
     float gz=smoothstep(.0,.55,mos);
     ch=mix(ch,vec3(smoothstep(.16,.75,lh)),gz);
     vec3 cp=ramp(p0,p1,p2,lpn);if(mosP<.5)cp=mix(cp,vec3(smoothstep(.16,.75,lpn)),gz);
+    // Polizeilicht: streift hinter der Person über den Hintergrund, an ihrem Rand bleibt ein feiner blauer Saum
+    float po=s<.5?pol.x:pol.y;if(po>.002){vec2 d=(uv-vec2(s<.5?.02+.3*pol.x:.98-.3*pol.y,.3))*vec2(1.5,1.);float w=exp(-dot(d,d)*4.5);
+      ch=ch*(1.-.8*po*w)+vec3(.02,.2,1.)*po*w*(.3+1.05*lh);cp+=vec3(.03,.16,.8)*po*.75*(1.-smoothstep(.35,.95,textureLod(M,clamp(fs,.002,.998),4.6).r));}
     c=mix(ch,cp,m);L=mix(lh,lpn,m);
     float pt=punkt(px,mix(smoothstep(.12,.8,lh),lpn*.85,m)*1.05,11.);
     c=mix(c,c*(.25+1.1*pt),smoothstep(0.,.45,h));c=mix(c,vec3(pt)*vec3(1.,.99,.97),smoothstep(.45,1.,h));L=mix(L,pt,h*.75);
@@ -146,10 +149,11 @@ export const Doppel: React.FC<{ name: Name }> = ({ name }) => {
       // Gegenstand springt mit einem kleinen Nachfedern auf, wächst danach ganz langsam und zuckt im Takt leicht mit
       const o = s.ding, zo = o ? z - o.ab + 0.03 : -1, federn = zo > 0 ? 1 - Math.exp(-zo * 15) * Math.cos(zo * 17) : 0, sp = o?.gang ? klemm(zo / o.gang) : 1, og = o ? o.h * (o.gang ? 1 : 0.55 + 0.45 * federn) * (1 + (o.gang ? 0.012 : 0.022) * zo) * (1 - 0.12 * klemm(1 - rest / 0.13)) : 0;
       return {
-        oL: o ? [o.x - 0.44 * (o.gang ? (1 - sp) ** 1.55 : 0), o.y + (o.gang ? 0 : 0.05 * (1 - federn)), (og * o.b) / AS, og] : [0.5, 0.5, 1, 1], oW: [o ? klemm(zo / 0.07) * klemm(rest / 0.09) : 0, (o && !o.gang ? -0.05 * Math.exp(-zo * 7) * Math.cos(zo * 14) : 0) + 0.004 * Math.sin(z * 2.3) + 0.003 * pr, o?.n === "blaulicht" ? 0.4 * Math.max(0, Math.cos((zo * 2.05 - 0.0) * 2 * Math.PI)) ** 2 * klemm(zo / 0.1) * klemm(rest / 0.1) : 0],
+        oL: o ? [o.x - 0.44 * (o.gang ? (1 - sp) ** 1.55 : 0), o.y + (o.gang ? 0 : 0.05 * (1 - federn)), (og * o.b) / AS, og] : [0.5, 0.5, 1, 1], oW: [o ? klemm(zo / 0.07) * klemm(rest / 0.09) : 0, (o && !o.gang ? -0.05 * Math.exp(-zo * 7) * Math.cos(zo * 14) : 0) + 0.004 * Math.sin(z * 2.3) + 0.003 * pr, 0],
         rgbW, kan: [1, 1, 1], hw: [hx0, hy0], gl: gli, mk: mp < 1 ? [mx, mh[0], Math.min(mh[1] + 0.2, 0.62), 0.74] : [-9, 0, 0, 1], pa: rgb("#07090d"), pb: rgb("#3f4650"), pc: rgb("#ffe9cf"), wq: [wx0 + vx, vy, 1 + vz + 0.06 * Math.abs(wx0), vr], rd: fr ? 11 * raus((fp + 0.01) / 0.14, 3) : 0, gr: [B, H], t: z, typ: fr ? 2 : s.typ, mos: weich(mos), mosP: scharf ? 1 : 0, rau: s.typ === 0 && s.art === "grob" ? 6 : s.typ === 1 ? 3 : 0, zack: s.typ === 1 && W.some((x) => x.g === 3 && z >= x.t - 0.03) ? 0.03 + 0.04 * Math.exp(-seit * 9) : 0,
         hell: (s.hell ?? 1) * (0.95 + 0.17 * Math.exp(-seitT * 6)), versatz: Math.sin(z * 0.8) + fort, roll: s.k === "fassade" ? fort * 0.5 + 0.6 * klemm((ab - 1) / 2) ** 1.6 : s.k === "perlen" ? 0.24 + ab * 0.05 : 0.12 + fort * 0.06, rot: s.k === "fassade" ? 1 : s.k === "cds" ? 0 : -1,
         blitz: s.maske ? 0 : fr ? 0.6 * klemm(1 - fp / 0.09) ** 1.5 : s.ein !== "hart" && ab < 0.06 ? (name === "vier" ? 0.5 : 0.28) * (1 - ab / 0.06) : 0, l: fr ? lf : l, r, ht, kw, fa: hoch, gh: s.gh, gp: s.gp, hs: s.hs ?? 0, ps: s.ps ?? 0.015, aT: hart * (1 - klemm((z - (w.t + 1.4)) / 0.2)), xT: [0, 0, gr, gr], vT: [0, 0],
+        pol: s.polizei ? [0, 0.5].map((v) => s.polizei! * Math.max(0, Math.cos(((z - P.phase) / takt - v) * 2 * Math.PI)) ** 1.6 * klemm(ab / 0.15) * klemm(rest / 0.12)) : [0, 0],
         h0: F[0], h1c: F[1], h2: F[2], p0: F[3], p1: F[4], p2: F[5], w0: F[6], w1: F[7], w2: F[8],
       };
     };

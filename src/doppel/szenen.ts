@@ -5,7 +5,7 @@ export type Szene = {
   /** Bildmitte links/rechts ab einer Zeit, wenn nicht der Person gefolgt wird */ sicht?: [number, number, number][];
   /** nutzbarer Bereich der Aufnahme (ohne Logo) */ rand?: [number, number]; /** Kopf über der Bildmitte, Person neben der Bildmitte */ tief?: number; links?: number;
   /** eingeblendeter Gegenstand: Name, Zeitpunkt, Mitte x/y und Höhe im Bild (0…1), Zahl der Bilder, Seitenverhältnis; raum = so weit links bleibt der Text danach frei */ ding?: { n: string; ab: number; x: number; y: number; h: number; z: number; b: number; raum?: number; /** läuft von links herein statt aufzuspringen */ gang?: number };
-  /** Übergang in diese Szene als Wisch nach rechts/links; eingefrorene, ausgeschnittene Person [von, bis, Zeitpunkt des Bildes]; Vibrieren [ab, Stärke, Art]: rgb = Farbkanäle ziehen auseinander, stotter = Bild hängt ruckartig, hinten = nur der Hintergrund, zoom = Zoomstöße, glitch = Streifen verrutschen, nach = mit Nachbeben */ wisch?: 1 | -1; frost?: [number, number, number]; zitter?: [number, number, ("rgb" | "stotter" | "hinten" | "zoom" | "glitch" | "nach")?][]; /** Person aus der vorigen Szene läuft durchs Bild und deckt diese Szene auf: Bildnummer */ maske?: number;
+  /** Übergang in diese Szene als Wisch nach rechts/links; eingefrorene, ausgeschnittene Person [von, bis, Zeitpunkt des Bildes]; Vibrieren [ab, Stärke, Art]: rgb = Farbkanäle ziehen auseinander, stotter = Bild hängt ruckartig, hinten = nur der Hintergrund, zoom = Zoomstöße, glitch = Streifen verrutschen, nach = mit Nachbeben */ wisch?: 1 | -1; frost?: [number, number, number]; zitter?: [number, number, ("rgb" | "stotter" | "hinten" | "zoom" | "glitch" | "nach")?][]; /** Person aus der vorigen Szene läuft durchs Bild und deckt diese Szene auf: Bildnummer */ maske?: number; /** Stärke des Polizeilichts, das im Takt links und rechts über den Hintergrund streift */ polizei?: number;
 };
 const S = "#000000";
 const ORANGE = ["#2b1206", "#d9791f", "#ffe0ad", "#0d0f14", "#6f665f", "#fff1e2", "#03105e", "#0a46e6", "#2f8dff"];
@@ -43,15 +43,15 @@ export const SZENEN: Record<"eins" | "zwei" | "drei" | "vier", Szene[]> = {
   vier: [
     { id: "a", ab: -1, typ: 0, art: "grob", ein: "hart", zitter: [[0.64, 1, "rgb"]], f: ORANGE, zoom: 0.97, gh: 3.6, gp: 5.2, hs: 0.04, ps: 0.058, rand: L },
     { id: "b", ab: 1.1, typ: 1, art: "schreib", k: "lichter", ein: "person", f: frei("#1f9bff"), zoom: 0.96, gh: 3.6, gp: 5.2, hs: 0.04, ps: 0.058, links: 0.16, tief: 0.13, ding: { n: "stern", ab: 1.52, x: 0.2, y: 0.735, h: 0.52, z: 65, b: 640 / 720 } },
-    { id: "c", ab: 2.55, typ: 0, art: "fett", ein: "hart", wisch: -1, zitter: [[4.02, 0.8, "stotter"]], f: ROT, zoom: 0.95, gh: 3.6, gp: 5.2, hs: 0.04, ps: 0.058, rand: L, ding: { n: "blaulicht", ab: 2.55, x: 0.5, y: 0.8, h: 0.38, z: 120, b: 720 / 640 } },
-    { id: "d", ab: 4.5, frost: [5.72, 6.36, 5.8], typ: 0, art: "grob", ein: "mosaik", spiegel: true, f: GRUEN, zoom: 0.96, gh: 3.6, gp: 5.2, hs: 0.04, ps: 0.058, rand: L },
+    { id: "c", ab: 2.55, polizei: 0.8, typ: 0, art: "fett", ein: "hart", wisch: -1, zitter: [[4.02, 0.8, "stotter"]], f: ROT, zoom: 0.95, gh: 3.6, gp: 5.2, hs: 0.04, ps: 0.058, rand: L },
+    { id: "d", ab: 4.5, typ: 0, art: "grob", ein: "mosaik", spiegel: true, f: GRUEN, zoom: 0.96, gh: 3.6, gp: 5.2, hs: 0.04, ps: 0.058, rand: L },
     { id: "e", ab: 7.42, maske: 418, typ: 1, art: "serif", k: "fassade", ein: "hart", f: frei("#ffc51f"), zoom: 0.96, gh: 3.6, gp: 5.2, hs: 0.04, ps: 0.058, links: 0.16, tief: 0.13, farbe: "#ffffff", ding: { n: "sanduhr", ab: 7.85, x: 0.18, y: 0.735, h: 0.5, z: 108, b: 1 } },
     { id: "f", ab: 9.62, zitter: [[11.74, 1, "hinten"]], typ: 1, art: "schreib", k: "tarn", hell: 0.5, ein: "mosaik", f: frei("#d8e23c"), zoom: 0.96, gh: 3.6, gp: 5.2, hs: 0.04, ps: 0.058, links: 0.16, tief: 0.13, farbe: "#ffffff", ding: { n: "soldat", ab: 9.9, gang: 1.15, x: 0.185, y: 0.635, h: 0.9, z: 236, b: 660 / 900, raum: 0.335 } },
     { id: "g", ab: 13.78, typ: 0, art: "fett", ein: "person", f: ROT, zoom: 0.95, gh: 3.6, gp: 5.2, hs: 0.04, ps: 0.058, rand: L },
     { id: "h", ab: 15.78, wisch: 1, zitter: [[17.08, 0.8, "zoom"]], typ: 0, art: "grob", ein: "hart", f: ORANGE, zoom: 0.96, gh: 3.6, gp: 5.2, hs: 0.04, ps: 0.058, rand: L },
     { id: "i", ab: 18.25, typ: 0, art: "grob", ein: "hart", wisch: 1, zitter: [[19.18, 0.9, "glitch"]], spiegel: true, f: GRUEN, zoom: 0.96, gh: 3.6, gp: 5.2, hs: 0.04, ps: 0.058, rand: L },
     { id: "j", ab: 20.74, zitter: [[22.45, 0.7]], typ: 1, art: "schreib", k: "lichter", ein: "person", f: frei("#ff3b30"), zoom: 0.96, gh: 3.6, gp: 5.2, hs: 0.04, ps: 0.058, links: 0.16, tief: 0.13, farbe: "#ffffff", ding: { n: "grab", ab: 21.84, x: 0.2, y: 0.735, h: 0.52, z: 75, b: 700 / 760 } },
-    { id: "k", ab: 23.04, frost: [24.16, 25.2, 24.12], typ: 0, art: "grob", ein: "mosaik", f: ORANGE, zoom: 0.97, gh: 3.6, gp: 5.2, hs: 0.04, ps: 0.058, rand: L },
+    { id: "k", ab: 23.04, typ: 0, art: "grob", ein: "mosaik", f: ORANGE, zoom: 0.97, gh: 3.6, gp: 5.2, hs: 0.04, ps: 0.058, rand: L },
     { id: "l", ab: 25.68, typ: 1, art: "serif", k: "fassade", ein: "hart", wisch: -1, zitter: [[27.38, 1.3, "nach"]], f: frei("#1f9bff"), zoom: 0.96, gh: 3.6, gp: 5.2, hs: 0.04, ps: 0.058, links: 0.16, tief: 0.13, farbe: "#ffffff", ding: { n: "hammer", ab: 26.76, x: 0.22, y: 0.735, h: 0.54, z: 85, b: 900 / 760 } },
   ],
 };
