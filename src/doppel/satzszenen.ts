@@ -37,7 +37,7 @@ export const BILDER: Record<"fuenf" | "sechs", Bild[]> = {
     { typ: 0, art: "fett", f: GRUEN, ein: "blitz", sicht: [[0, 0.98, [0.45, 0.75, 0.5]], [5.3, 0.96, [0.27, 0.68, 0.5]], [6.68, 0.96, [0.45, 0.62, 0.5]]] },
     { typ: 0, art: "fett", f: GRUEN, ein: "mosaik", spiegel: true, sicht: [[0, 0.96, [0.45, 0.62, 0.5]]] },
     { typ: 0, art: "fett", f: ORANGE, ein: "wischl", sicht: [[0, 0.96, [0.3, 0.7, 0.5]], [9.19, 0.96, [0.27, 0.76, 0.5]]] },
-    { typ: 1, art: "schreib", f: frei("#ff3d4f"), k: "lichter", ein: "blitz", farbe: "#ffd36b", sicht: [[0, 1.0]] },
+    { typ: 1, art: "schreib", f: frei("#ff3d4f"), k: "lichter", ein: "blitz", farbe: "#ffd36b", sicht: [[0, 1, [0.47, 0.5, 0.5]], [11.6, 1, [0.5, 0.5, 0.5]]] },
     { typ: 0, art: "fett", f: ROT, ein: "mosaik", sicht: [[0, 0.95], [13.94, 0.95, [0.5, 0.66, 0.5]], [14.53, 0.96, [0.4, 0.7, 0.55]], [14.94, 0.96, [0.28, 0.6, 0.5]]] },
     { typ: 0, art: "fett", f: ORANGE, ein: "wisch", sicht: [[0, 0.95, [0.35, 0.56, 0.5]], [16.4, 0.98, [0.46, 0.52, 0.5]]] },
     { typ: 0, art: "fett", f: LILA, ein: "blitz", sicht: [[0, 0.96, [0.34, 0.72, 0.52]]] },
