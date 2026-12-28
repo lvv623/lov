@@ -26,6 +26,10 @@ PLAN = {
     "soldat": (236, (660, 900), (1.23, 6.6, 1.42, 12.2)),
     "grab": (90, (700, 760), (0.72, 6.0, 1.15, 17.5)),
     "hammer": (108, (900, 760), (0.66, 5.6, 1.5, 21)),
+    "mikro": (96, (700, 800), (0.80, 6.0, 1.05, 17.5)),
+    "krone": (76, (800, 640), (0.50, 5.6, 1.75, 17)),
+    "herz": (104, (800, 720), (0.08, 6.0, 0.6, 27)),
+    "wuerfel": (84, (900, 700), (0.62, 6.0, 2.3, 19)),
 }
 ANZ, (B, H), (ZY, AB, KY, FOV) = PLAN[NAME]
 rng = np.random.default_rng(4)
@@ -140,6 +144,10 @@ STIMMUNG = {
     "soldat": ((0.80, 0.92, 0.70), (0.55, 0.72, 1.0), 0.75),
     "grab": ((0.50, 0.64, 1.0), (0.95, 0.74, 0.62), 0.6),
     "hammer": ((1.0, 0.66, 0.32), (0.35, 0.52, 1.0), 0.9),
+    "mikro": ((1.0, 0.72, 0.38), (0.40, 0.55, 1.0), 0.9),
+    "krone": ((1.0, 0.45, 0.42), (1.0, 0.86, 0.66), 0.8),
+    "herz": ((0.45, 1.0, 0.72), (0.72, 0.50, 1.0), 0.75),
+    "wuerfel": ((1.0, 0.72, 0.60), (0.45, 0.55, 1.0), 0.95),
 }
 
 
@@ -401,7 +409,173 @@ def hammer(z, D):
     ]
 
 
-GRAD = {"stern": (-330, 24), "blaulicht": (0, 0), "sanduhr": (-14, 16), "soldat": (30, -14), "grab": (24, 6), "hammer": (-34, -20)}[NAME]
+def mikro(z, D):
+    """Gesangsmikrofon: Drahtkorb über dunklem Schaumstoff, mattschwarzer Griff"""
+    M = achse(np.array([0, 0, 1.0]), -0.50 + 0.035 * np.sin(z * 2.2)) @ D
+    um = np.array([0.10, 0.78, 0]) - M @ np.array([0, 0.95, 0])
+    e = np.linspace(-0.92, np.pi / 2, 60)
+    kugel = lambda r: [(max(r * np.cos(x), 1e-4), 1.36 + r * 0.98 * np.sin(x)) for x in e]
+    u, v = np.meshgrid(np.arange(2048), np.arange(768))
+    # Drahtgeflecht: abwechselnd oben und unten liegende Drähte
+    a, b = u / 2048 * 92, v / 768 * 40
+    da, db = np.abs((a + 0.5) % 1 - 0.5), np.abs((b + 0.5) % 1 - 0.5)
+    draht = np.maximum(np.clip((0.20 - da) / 0.05, 0, 1), np.clip((0.20 - db) / 0.05, 0, 1))
+    hoch = np.maximum(np.clip(1 - (da / 0.21) ** 2, 0, 1) * (0.7 + 0.3 * np.cos(np.pi * (b + np.round(a)))), np.clip(1 - (db / 0.21) ** 2, 0, 1) * (0.7 - 0.3 * np.cos(np.pi * (a + np.round(b)))))
+    netz_ = {"type": "mask", "opacity": bild(draht[..., None], True), "a": {"type": "twosided", "a": {"type": "bumpmap", "t": bild(np.repeat(hoch[..., None], 3, 2), True), "scale": 0.02, "b": metall((0.74, 0.75, 0.78), 0.24)}}}
+    schwarz = {"type": "principled", "base_color": rgb(0.016, 0.016, 0.018), "roughness": 0.42, "specular": 0.5}
+    chrom = metall((0.82, 0.83, 0.86), 0.14)
+    return [
+        dreher(kugel(0.365), R=M, um=um, mat=netz_),
+        dreher(kugel(0.335), R=M, um=um, mat={"type": "diffuse", "reflectance": rgb(0.012, 0.012, 0.013)}),
+        dreher([(0.366, 1.31), (0.388, 1.315), (0.394, 1.33), (0.394, 1.39), (0.388, 1.405), (0.366, 1.41)], R=M, um=um, mat=chrom),
+        dreher([(0.20, 1.02), (0.236, 1.03), (0.244, 1.045), (0.244, 1.075), (0.236, 1.09), (0.20, 1.10)], R=M, um=um, mat=chrom),
+        dreher([(1e-4, -0.32), (0.10, -0.32), (0.118, -0.30), (0.122, -0.26), (0.150, 0.45), (0.176, 0.80), (0.215, 0.98), (0.225, 1.03), (0.10, 1.04)], R=M, um=um, mat=schwarz),
+        dreher([(0.1235, -0.18), (0.1275, -0.175), (0.1275, -0.155), (0.1240, -0.15)], R=M, um=um, mat=chrom),
+    ]
+
+
+def krone(z, D):
+    """goldene Krone mit Zacken, Perlen und Edelsteinen; schwingt nach dem Aufsetzen kurz nach"""
+    q = max(0.0, z - 0.20)
+    M = achse(np.array([0, 0, 1.0]), 0.10 * np.exp(-q * 6) * np.cos(q * 24) * (z > 0.20) + 0.10 * (z <= 0.20)) @ D
+    n, m, zk = 640, 40, 8
+    a = np.linspace(0, 2 * np.pi, n + 1)
+    f = np.abs(((a * zk / (2 * np.pi)) % 1) * 2 - 1)  # 1 in der Mitte der Zacke
+    oben = 0.40 + 0.46 * f**1.7
+    v = np.linspace(0, 1, m)[:, None]
+    P, F, NN = [], [], []
+    for s, d in ((1, 0.0), (-1, 0.022)):
+        y = v * oben
+        rr = 0.62 + 0.13 * y**1.4 - d
+        X = np.stack([rr * np.cos(a), y, rr * np.sin(a)], -1).reshape(-1, 3)
+        N_ = np.stack([np.cos(a) * np.ones_like(y), -0.18 * np.ones_like(y * a), np.sin(a) * np.ones_like(y)], -1).reshape(-1, 3) * s
+        j, i = np.meshgrid(np.arange(m - 1), np.arange(n), indexing="ij")
+        k = (j * (n + 1) + i).ravel() + sum(len(x) for x in P)
+        g = [np.stack([k, k + n + 1, k + 1], 1), np.stack([k + 1, k + n + 1, k + n + 2], 1)]
+        F += g if s > 0 else [x[:, ::-1] for x in g]
+        P.append(X)
+        NN.append(N_ / np.linalg.norm(N_, axis=1, keepdims=True))
+    gold = metall((0.95, 0.66, 0.24), 0.17)
+    uv = np.concatenate([np.stack([np.arctan2(x[:, 2], x[:, 0]) * 3, x[:, 1] * 3], 1) for x in P])
+    getrieben = {"type": "twosided", "a": {"type": "bumpmap", "t": bild(np.repeat(rau(512, 512, [(9, 9, 0.4), (26, 26, 0.6)], 61)[..., None], 3, 2) * 0.5 + 0.5, True), "scale": 0.0028, "b": gold}}
+    o = [netz(np.concatenate(P) @ M.T, np.concatenate(F), np.concatenate(NN) @ M.T, uv, mat=getrieben)]
+    ring = lambda y, r, d: dreher([(r + d * np.cos(x), y + d * np.sin(x)) for x in np.linspace(-np.pi, np.pi, 20)], n=192, R=M, mat=gold)
+    o += [ring(0.02, 0.622, 0.034), ring(0.25, 0.638, 0.024)]
+    kugel = [(max(np.cos(x), 1e-4), np.sin(x)) for x in np.linspace(-np.pi / 2, np.pi / 2, 24)]
+    steine = [(0.55, 0.004, 0.018), (0.010, 0.05, 0.55), (0.55, 0.004, 0.018), (0.004, 0.30, 0.09)]
+    for k in range(zk):
+        w0 = k * 2 * np.pi / zk
+        c = M @ np.array([0.732 * np.cos(w0), 0.885, 0.732 * np.sin(w0)])
+        o.append(dreher([(x * 0.056, y * 0.056) for x, y in kugel], n=48, um=c, mat={"type": "principled", "base_color": rgb(0.80, 0.76, 0.70), "roughness": 0.16, "specular": 0.7, "clearcoat": 1.0, "clearcoat_gloss": 0.95}))
+        aus = np.array([np.cos(w0), 0, np.sin(w0)])
+        B_ = np.stack([np.cross([0, 1.0, 0], aus), aus, np.array([0, 1.0, 0])], 1)  # y-Achse zeigt nach außen
+        lage = M @ (aus * 0.632 + [0, 0.135, 0])
+        o.append(dreher([(x * 0.074, y * 0.045) for x, y in kugel], n=48, R=M @ B_ @ np.diag([1.25, 1, 0.85]), um=lage, mat={"type": "principled", "base_color": rgb(*steine[k % 4]), "roughness": 0.05, "specular": 0.9, "clearcoat": 1.0, "clearcoat_gloss": 0.98}))
+        o.append(dreher([(0.074, -0.01), (0.092, 0.0), (0.094, 0.012), (0.074, 0.022)], n=48, R=M @ B_ @ np.diag([1.25, 1, 0.85]), um=lage, mat=gold))
+    return o
+
+
+def wuerfel(z, D):
+    """zwei rote Würfel mit weißen Augen: fallen, springen einmal nach und bleiben liegen"""
+    n, h, r = 26, 0.40, 0.085
+    u = np.linspace(-1, 1, n)
+    P, F = [], []
+    for a in range(3):
+        for s in (-1, 1):
+            X, Y = np.meshgrid(u, u, indexing="ij")
+            p = np.zeros((n, n, 3))
+            p[..., a], p[..., (a + 1) % 3], p[..., (a + 2) % 3] = s * h, X * h, Y * h
+            j, i = np.meshgrid(np.arange(n - 1), np.arange(n - 1), indexing="ij")
+            k = (j * n + i).ravel() + len(P) * n * n
+            g = [np.stack([k, k + n, k + 1], 1), np.stack([k + 1, k + n, k + n + 1], 1)]
+            F += g if s > 0 else [x[:, ::-1] for x in g]
+            P.append(p.reshape(-1, 3))
+    P = np.concatenate(P)
+    kern = np.clip(P, -(h - r), h - r)
+    N_ = (P - kern) / (np.linalg.norm(P - kern, axis=1, keepdims=True) + 1e-9)
+    P, F = kern + N_ * r, np.concatenate(F)
+    q = 0.21
+    augen = {1: [(0, 0)], 2: [(-q, -q), (q, q)], 3: [(-q, -q), (0, 0), (q, q)], 4: [(-q, -q), (q, q), (-q, q), (q, -q)], 5: [(-q, -q), (q, q), (-q, q), (q, -q), (0, 0)], 6: [(-q, -q), (q, q), (-q, q), (q, -q), (-q, 0), (q, 0)]}
+    seite = {6: (0, 1, 0), 1: (0, -1, 0), 5: (0, 0, 1), 2: (0, 0, -1), 4: (1, 0, 0), 3: (-1, 0, 0)}
+    rot = {"type": "principled", "base_color": rgb(0.50, 0.006, 0.016), "roughness": 0.10, "specular": 0.6, "clearcoat": 1.0, "clearcoat_gloss": 0.97}
+    weiss = {"type": "principled", "base_color": rgb(0.86, 0.83, 0.78), "roughness": 0.22, "specular": 0.5}
+    kugel = [(max(0.072 * np.cos(x), 1e-4), 0.016 * np.sin(x)) for x in np.linspace(-np.pi / 2, np.pi / 2, 14)]
+    o = []
+    for k, (ort, dreh, ax, ab) in enumerate((((-0.50, 0.40, 0.10), 0.66, (0.3, 0.1, 1.0), 0.0), ((0.50, 0.40, -0.12), -0.55, (1.0, 0.2, -0.5), 0.05))):
+        t = max(0.0, z - ab)
+        # Fall, dann zwei kleiner werdende Sprünge
+        hoch, start = 0.72 * max(0.0, 1 - (t / 0.24) ** 2) if t < 0.24 else 0.0, 0.24
+        for d, g in ((0.24, 0.30), (0.14, 0.07)):
+            v = (t - start) / d
+            if 0 <= v < 1:
+                hoch = g * 4 * v * (1 - v)
+            start += d
+        rest = np.clip(1 - t / 0.62, 0, 1)
+        ax = np.array(ax) / np.linalg.norm(ax)
+        kipp_ = 0.08 * np.sin(t * 26) * np.exp(-max(0, t - 0.6) * 9) * (t > 0.6)
+        M = D @ achse(ax, (6.6 if k == 0 else -7.4) * rest**1.5 + kipp_) @ achse(np.array([0, 1.0, 0]), dreh) @ (np.eye(3) if k == 0 else achse(np.array([1.0, 0, 0]), np.pi / 2))
+        um = D @ np.array(ort) + [0.25 * rest**2 * (1 if k else -1), hoch + 0.16 * np.sin(np.pi * np.clip(rest * 1.3, 0, 1)), 0]
+        o.append(netz(P @ M.T + um, F, N_ @ M.T, mat=rot))
+        for zahl_, nn in seite.items():
+            nn = np.array(nn, float)
+            t1 = np.array([1.0, 0, 0]) if abs(nn[0]) < 0.5 else np.array([0, 0, 1.0])
+            B_ = np.stack([t1, nn, np.cross(t1, nn)], 1)
+            for a, b in augen[zahl_]:
+                o.append(dreher(kugel, n=28, R=M @ B_, um=M @ (B_ @ np.array([a, h - 0.004, b])) + um, mat=weiss))
+    return o
+
+
+@functools.lru_cache
+def herzteile():
+    """Herz als implizite Fläche, an einer gezackten Linie geteilt; dazu die goldene Naht"""
+    from skimage.measure import marching_cubes
+
+    g = np.linspace(-1.45, 1.45, 170)
+    x, y, zz = np.meshgrid(g, g, g, indexing="ij")
+    e = x**2 + 2.6 * zz**2 + y**2 - 1
+    f = e - y * np.cbrt(x**2 + 0.11 * zz**2)
+    k = np.interp(y, [-1.1, -0.75, -0.5, -0.2, 0.05, 0.35, 0.6, 1.1], [0.0, -0.06, 0.12, -0.13, 0.11, -0.12, 0.08, 0.0])
+    aus = []
+    for q in (np.maximum(f, x - k), np.maximum(f, k - x), np.maximum(f - 0.03, np.abs(x - k) - 0.016)):
+        P, F, N_, _ = marching_cubes(q, 0.0, spacing=(g[1] - g[0],) * 3)
+        P = P - 1.45
+        aus.append((P, F[:, ::-1]))
+    return aus
+
+
+def herz(z, D):
+    """glänzendes Herz zerspringt in zwei Hälften und wächst mit goldener Naht wieder zusammen"""
+    auf = w((z - 0.30) / 0.16) * (1 + 0.18 * np.exp(-max(0, z - 0.46) * 7) * np.sin(max(0, z - 0.46) * 30)) * (1 - w((z - 1.02) / 0.26))
+    L_, R_, naht = herzteile()
+    rot = lack(rgb(0.50, 0.004, 0.012), 0.16, 1.0)
+    puls = 1 + 0.03 * np.exp(-((z - 1.30) / 0.09) ** 2)
+    o = []
+    for (P, F), s in ((L_, 1), (R_, -1)):
+        A = achse(np.array([0, 0, 1.0]), s * 0.20 * auf)
+        fuss = np.array([0, -1.0, 0])
+        Q = ((P - fuss) @ A.T + fuss + np.array([-s * 0.10 * auf, -0.02 * auf, 0])) * puls
+        o.append(glattnetz(Q @ D.T, F, {"type": "twosided", "a": rot}))
+    if z > 1.12:
+        P, F = naht
+        o.append(netz(P * puls @ D.T, F, mat={"type": "twosided", "a": metall((1.0, 0.70, 0.26), 0.2)}))
+    return o
+
+
+def glattnetz(P, F, mat):
+    """Normalen aus den Flächen mitteln, an der Bruchkante scharf lassen"""
+    a = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]])
+    N_ = np.zeros_like(P)
+    for q in range(3):
+        np.add.at(N_, F[:, q], a)
+    N_ /= np.linalg.norm(N_, axis=1, keepdims=True) + 1e-12
+    fl = a / (np.linalg.norm(a, axis=1, keepdims=True) + 1e-12)
+    E = N_[F]  # je Dreieck eigene Ecken
+    hart = (E * fl[:, None]).sum(-1) < 0.85
+    E = np.where(hart[..., None], fl[:, None], E)
+    return netz(P[F].reshape(-1, 3), np.arange(len(F) * 3).reshape(-1, 3), E.reshape(-1, 3), mat=mat)
+
+
+GRAD = {"stern": (-330, 24), "blaulicht": (0, 0), "sanduhr": (-14, 16), "soldat": (30, -14), "grab": (24, 6), "hammer": (-34, -20), "mikro": (-30, 24), "krone": (-42, 14), "herz": (-16, 10), "wuerfel": (-20, 14)}[NAME]
 dev = oidn.NewDevice()
 oidn.CommitDevice(dev)
 

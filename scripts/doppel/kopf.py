@@ -12,6 +12,9 @@ import numpy as np
 A, Z, NAME = sys.argv[1:4]
 P = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../src/doppel/plan.json")))[NAME]
 b, h = P["breit"], P["hoch"]
+if P.get("zeiten"):
+    TAKT = json.load(open(f"{A}/zeiten.json"))
+    P["schnitte"] = TAKT["schnitte"]
 
 
 def kopf(i):
@@ -30,8 +33,11 @@ def kopf(i):
 L, C = [], {}
 for j in range(round(P["dauer"] * 60) + 2):
     z = j / 60
-    k, (t0, q0, v) = [(k, x) for k, x in enumerate(P["stuecke"]) if x[0] <= z + 1e-6][-1]
-    i = int(q0 + (z - t0) * v)
+    if P.get("zeiten"):
+        k, i = 0, int(np.interp(z, TAKT["zeiten"], np.arange(1, len(TAKT["zeiten"]) + 1)))
+    else:
+        k, (t0, q0, v) = [(k, x) for k, x in enumerate(P["stuecke"]) if x[0] <= z + 1e-6][-1]
+        i = int(q0 + (z - t0) * v)
     if i not in C:
         C[i] = kopf(i)
     L.append((C[i], (k, sum(i >= c for c in P["schnitte"]))))

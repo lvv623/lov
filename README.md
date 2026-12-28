@@ -356,4 +356,16 @@ Gegenstände für `DoppelVier`: `sachen.py` rechnet Chromstern, Blaulicht, Sandu
 
 Effekte in `DoppelVier` (je Szene in `szenen.ts`): `frost` friert die Person ein, schneidet sie aus und legt eine weiße Kontur darum (zurzeit in keiner Szene benutzt); `wisch` sind Wischblenden mit gerichteter Unschärfe; `maske` lässt die Person der vorigen Szene durchs Bild laufen und deckt die neue auf (braucht `vorher.png`, das letzte Bild davor); `zitter` sind einzelne Stöße (RGB, Stottern, Zoom, Glitch, nur Hintergrund, Nachbeben); `polizei` lässt blaues Licht im Takt hinter der Person über den Hintergrund streifen. Bässe und Hi-Hats (`bass.json`, `hats.json`) rütteln das Bild leicht mit.
 
-Aufnahmen, Lieder und Texte (`worte.json`) liegen in `public/doppel/` und sind nicht im Repository.
+### Satz-Edits mit Kamerafahrt (`DoppelFuenf` 40,7 s, `DoppelSechs` 34 s)
+
+`DoppelSatz.tsx` baut im gleichen Doppelbild-Stil ganze Sätze Wort für Wort auf:
+
+- *Camera Text Tracking* – `kamera.ts` setzt jeden Satz als Schriftblock (`setze`) und fährt die Kamera gedämpft von Wort zu Wort (`fahrt`), am Ende zurück auf den ganzen Satz. Das Bild dahinter zieht ein Stück mit.
+- *Word-by-Word Shake* – jedes Wort schlägt zu groß ein und zittert kurz nach (`einschlag`), mit echter Bewegungsunschärfe.
+- *Progressive Text Build* – frühere Wörter bleiben stehen und weichen dem neuen Wort kurz aus (`stoss`).
+- *Punch Zoom* – betonte Wörter (`g: 1`) reißen das ganze Bild kurz heran, auf einem Basstreffer stärker; Stellen ohne Text zoomen auf den Bass.
+- Wirkungen je Wort (3. Wert in `satz.json`): `welle`, `tropf`, `zitter`, `leer`, `foto` (Blitzlicht), `riss` (reißt mit dem Herz auf), `druck` (die Krone drückt das Wort zusammen).
+
+Einstellungen je Satz (Farben, Ausschnitte, Übergang) stehen in `satzszenen.ts`. Zeitstempel einer Bildschirmaufnahme gehen über `zeiten: true` in `plan.json` und `zeiten.json` im Arbeitsordner an `zwischen.py` und `kopf.py`; `sprung` in `plan.json` setzt den Takt nach einem Schnitt in der Musik neu an. Gegenstände dazu in `sachen.py`: `mikro`, `krone`, `herz`, `wuerfel`.
+
+Aufnahmen, Lieder und Texte (`worte.json`, `satz.json`) liegen in `public/doppel/` und sind nicht im Repository.

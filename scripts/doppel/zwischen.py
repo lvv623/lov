@@ -14,6 +14,9 @@ import onnxruntime as ort
 A, Z, NAME, i0, n = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5])
 P = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../src/doppel/plan.json")))[NAME]
 b, h, K = P["breit"], P["hoch"], 1.5
+if P.get("zeiten"):  # Aufnahme mit eigenen Zeitstempeln (Bildschirmaufnahme): <Ordner>/zeiten.json
+    TAKT = json.load(open(f"{A}/zeiten.json"))
+    P["schnitte"] = TAKT["schnitte"]
 B, H = int(b * K), int(h * K)
 cv2.setNumThreads(1)
 m = onnx.load(f"{A}/../rife.onnx")
@@ -54,11 +57,13 @@ def lade(i):
 
 def bild(j):
     z = j / 60
-    t0, q0, v = [x for x in P["stuecke"] if x[0] <= z + 1e-6][-1]
-    f = q0 + (z - t0) * v
-    f = min(f, P["ende"])  # danach kommt nur noch der Abspann
+    if P.get("zeiten"):
+        f = float(np.interp(z, TAKT["zeiten"], np.arange(1, len(TAKT["zeiten"]) + 1)))
+    else:
+        t0, q0, v = [x for x in P["stuecke"] if x[0] <= z + 1e-6][-1]
+        f = min(q0 + (z - t0) * v, P["ende"])  # danach kommt nur noch der Abspann
     i, t = int(f), f - int(f)
-    if t < 0.03 or i + 1 in P["schnitte"]:
+    if t < 0.03 or i + 1 > len(P.get("zeiten") and TAKT["zeiten"] or range(10**6)) or i + 1 in P["schnitte"]:
         return [cv2.resize(x, (B, H), interpolation=cv2.INTER_CUBIC) for x in lade(i)[1:]]
     if t > 0.97:
         return [cv2.resize(x, (B, H), interpolation=cv2.INTER_CUBIC) for x in lade(i + 1)[1:]]

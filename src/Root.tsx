@@ -11,6 +11,7 @@ import { Planet, PLANET_FRAMES } from "./planet/Planet";
 import { Studio, STUDIO_FRAMES } from "./studio/Studio";
 import { FreierFallA, FREIERFALL_A_FRAMES } from "./freierfall/FreierFallA";
 import { Doppel, doppelBilder } from "./doppel/Doppel";
+import { DoppelSatz, satzBilder } from "./doppel/DoppelSatz";
 import { FreierFallB, FREIERFALL_B_FRAMES } from "./freierfall/FreierFallB";
 import { Wechselhaft, WECHSELHAFT_FRAMES } from "./wechselhaft/Wechselhaft";
 import { Unter, UNTER_FRAMES } from "./unter/Unter";
@@ -74,6 +75,8 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="DoppelZwei" component={Doppel} width={1920} height={1280} fps={60} durationInFrames={doppelBilder("zwei")} defaultProps={{ name: "zwei" as const }} />
       <Composition id="DoppelDrei" component={Doppel} width={1920} height={1280} fps={60} durationInFrames={doppelBilder("drei")} defaultProps={{ name: "drei" as const }} />
       <Composition id="DoppelVier" component={Doppel} width={1920} height={1280} fps={60} durationInFrames={doppelBilder("vier")} defaultProps={{ name: "vier" as const }} />
+      <Composition id="DoppelFuenf" component={DoppelSatz} width={1920} height={1280} fps={60} durationInFrames={satzBilder("fuenf")} defaultProps={{ name: "fuenf" as const }} />
+      <Composition id="DoppelSechs" component={DoppelSatz} width={1920} height={1280} fps={60} durationInFrames={satzBilder("sechs")} defaultProps={{ name: "sechs" as const }} />
       <Composition id="Wechselhaft" component={Wechselhaft} width={1080} height={1920} fps={60} durationInFrames={WECHSELHAFT_FRAMES} />
       <Composition id="Studio" component={Studio} width={1080} height={1920} fps={60} durationInFrames={STUDIO_FRAMES} />
       <Composition id="Planet" component={Planet} width={1080} height={1920} fps={60} durationInFrames={PLANET_FRAMES} />

@@ -11,7 +11,7 @@ import { schlag, wackel } from "../freierfall/takt";
 import plan from "./plan.json";
 import { Szene, SZENEN } from "./szenen";
 
-export type Name = keyof typeof plan;
+export type Name = keyof typeof SZENEN;
 export const doppelBilder = (n: Name): number => Math.round((plan[n].dauer + 0.12) * 60);
 const B = 1920, H = 1280, AS = B / H, VERSCHLUSS = 1.1 / 60;
 /** b = Zahl der Buchstabenschritte je Sekunde, g = groß hinter der Person (2 = fällt von oben, 3 = zackig), n = neuer Block, k = wichtiges Wort (Stoß) */
