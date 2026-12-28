@@ -350,4 +350,4 @@ Rendern mit `--gl=swangle`. Aufnahme, Lied und Liedtext (`worte.json`) liegen in
 - `szenen.ts` – Farben, Ausschnitt und Hintergrund je Szene
 - `Doppel.tsx` – der Edit selbst
 
-Vorbereitung in `scripts/doppel/`: `aufbereiten.py sauber|maske` (Logo entfernen, Personen freistellen), `kacheln.py` (Nachtlichter und Champagnerperlen), `zwischen.py` (60 echte Bilder/s nach `plan.json`), `kopf.py` (Lage des Kopfes), `ton.sh`. Aufnahmen, Lieder und Texte (`worte.json`) liegen in `public/doppel/` und sind nicht im Repository.
+Vorbereitung in `scripts/doppel/`: `aufbereiten.py sauber|maske` (Logo entfernen, Personen freistellen), `kacheln.py` (Nachtlichter und Champagnerperlen), `mischen.py` (dunkle Ärmel in Clip 2), `zwischen.py` (60 echte Bilder/s nach `plan.json`), `kopfsauber.py` (Reste vom Hintergrund am Kopf), `kopf.py` (Lage des Kopfes), `ton.sh`. Aufnahmen, Lieder und Texte (`worte.json`) liegen in `public/doppel/` und sind nicht im Repository.

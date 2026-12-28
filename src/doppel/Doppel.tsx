@@ -26,7 +26,7 @@ float pers(vec2 u,float lo){vec2 q=clamp(u,.002,.998);vec2 e=smoothstep(vec2(-.0
 float bild(vec2 u,float lo){return textureLod(F,clamp(u,.002,.998),lo).r;}
 float tH(float v){return 1.-exp(-max(0.,v-hs)*gh);}float tP(float v){return 1.-exp(-max(0.,v-ps)*gp);}
 float punkt(vec2 px,float v,float g){float c=.7071;vec2 q=mat2(c,-c,c,c)*px/g;vec2 f=fract(q)-.5;float d=length(f)*1.42;return smoothstep(-.09,.09,v-d*.98);}
-float schrift(vec2 u,float lo){vec2 q=(u-.5-xT.xy)/xT.zw+.5;if(dot(vT,vT)<1.6e-5)return textureLod(T,q,lo).a;float a=0.;for(int i=0;i<5;i++)a+=textureLod(T,q+vT*(float(i)/5.-.4)/xT.zw,lo+1.).a;return a/5.;}
+float schrift(vec2 u,float lo){vec2 q=(u-.5-xT.xy)/xT.zw+.5;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)return 0.;if(dot(vT,vT)<1.6e-5)return textureLod(T,q,lo).a;float a=0.;for(int i=0;i<5;i++)a+=textureLod(T,q+vT*(float(i)/5.-.4)/xT.zw,lo+1.).a;return a/5.;}
 void main(){
   vec2 px=uv*gr,q=uv;float lod=0.;
   float g=mos>.001?exp2(3.+mos*5.4):1.;
@@ -98,7 +98,7 @@ export const Doppel: React.FC<{ name: Name }> = ({ name }) => {
       const l = s.typ === 0 ? [cl, cy, zoom, 1] : [hx - (s.links ?? 0.1) * zoom * AS * hoch, klemm(hy + zoom * (s.tief ?? 0.3), 0, 1 - zoom / 2), zoom, 1], r = [cr, klemm(cy + 0.01, zoom / 2, 1 - zoom / 2), zoom * 0.965, s.spiegel ? -1 : 1];
       const ruck = 1 - raus(seit / 0.2, 4), gr = s.art === "grob" ? (0.86 + 0.14 * weich(fort * 1.4)) * (1 + 0.16 * ruck) : 1 + 0.2 * ruck, hart = j >= 0 && !w.b ? klemm(seit / 0.03) : j >= 0 ? 1 : 0;
       return {
-        gr: [B, H], t: z, typ: s.typ, mos: weich(mos), mosP: scharf ? 1 : 0, rau: s.typ === 0 && s.art === "grob" ? 6 : s.typ === 1 ? 3 : 0, zack: s.typ === 1 && W.some((x) => x.g === 3 && z >= x.t - 0.03) ? 0.05 + 0.05 * Math.exp(-seit * 9) : 0,
+        gr: [B, H], t: z, typ: s.typ, mos: weich(mos), mosP: scharf ? 1 : 0, rau: s.typ === 0 && s.art === "grob" ? 6 : s.typ === 1 ? 3 : 0, zack: s.typ === 1 && W.some((x) => x.g === 3 && z >= x.t - 0.03) ? 0.03 + 0.04 * Math.exp(-seit * 9) : 0,
         hell: (s.hell ?? 1) * (0.95 + 0.17 * Math.exp(-seitT * 6)), versatz: Math.sin(z * 0.8) + fort, roll: s.k === "fassade" ? fort * 0.5 + 0.6 * klemm((ab - 1) / 2) ** 1.6 : s.k === "perlen" ? 0.24 + ab * 0.05 : 0.12 + fort * 0.06, rot: s.k === "fassade" ? 1 : s.k === "cds" ? 0 : -1,
         blitz: s.ein !== "hart" && ab < 0.06 ? 0.28 * (1 - ab / 0.06) : 0, l, r, ht, kw, fa: hoch, gh: s.gh, gp: s.gp, hs: s.hs ?? 0, ps: s.ps ?? 0.015, aT: hart * (1 - klemm((z - (w.t + 1.4)) / 0.2)), xT: [0, 0, gr, gr], vT: [0, 0],
         h0: F[0], h1c: F[1], h2: F[2], p0: F[3], p1: F[4], p2: F[5], w0: F[6], w1: F[7], w2: F[8],
@@ -129,7 +129,8 @@ export const Doppel: React.FC<{ name: Name }> = ({ name }) => {
         if (q.n) zeile = 0;
         const y = zeile++; if (t < q.t - 0.03 || L.slice(m + 1).some((x) => x.n && t >= x.t - 0.03)) return;
         const p = t - q.t + 0.03, ein = raus(p / 0.2, 4), schr = s.art === "schreib";
-        c.globalAlpha = ein * (1 - 0.6 * klemm((p - 0.7) / 0.9));
+        const gross = W.findLast((x) => x.g && x.t > q.t && t >= x.t - 0.03);
+        c.globalAlpha = ein * (1 - 0.5 * klemm((p - 0.7) / 0.9)) * (gross ? 1 - 0.72 * weich((t - gross.t + 0.03) / 0.16) : 1);
         setz(c, q.w, schr ? SCHREIB : SERIF, B * 0.045 - 60 * (1 - ein), H * (0.17 + y * 0.265), H * (schr ? 0.185 : 0.17), B * 0.62, { links: true, farbe: s.farbe ?? (schr ? "#f3c22e" : "#1c97ff") });
       });
     };

@@ -56,18 +56,20 @@ def bild(j):
     z = j / 60
     t0, q0, v = [x for x in P["stuecke"] if x[0] <= z + 1e-6][-1]
     f = q0 + (z - t0) * v
+    f = min(f, P["ende"])  # danach kommt nur noch der Abspann
     i, t = int(f), f - int(f)
     if t < 0.03 or i + 1 in P["schnitte"]:
         return [cv2.resize(x, (B, H), interpolation=cv2.INTER_CUBIC) for x in lade(i)[1:]]
     if t > 0.97:
         return [cv2.resize(x, (B, H), interpolation=cv2.INTER_CUBIC) for x in lade(i + 1)[1:]]
-    ton = [np.repeat((1 - np.exp(-lade(k)[0] * 4))[None], 3, 0) for k in (i, i + 1)]
-    g, w = s.run(["/Add_6_output_0", "/Sigmoid_output_0"], {"input": np.concatenate([*ton, np.full((1, h, b), t, np.float32)])[None]})
+    # Bewegung in halber Größe schätzen (viermal schneller, gleiche Güte)
+    ton = [np.repeat(cv2.resize(1 - np.exp(-lade(k)[0] * 4), (b // 2, h // 2), interpolation=cv2.INTER_AREA)[None], 3, 0) for k in (i, i + 1)]
+    g, w = s.run(["/Add_6_output_0", "/Sigmoid_output_0"], {"input": np.concatenate([*ton, np.full((1, h // 2, b // 2), t, np.float32)])[None]})
     g = g if g.shape[1] == 2 else g.transpose(0, 3, 1, 2)
-    if g.shape[2] != h:
+    if g.shape[2] != h // 2:
         g = g.transpose(0, 1, 3, 2)
     w = cv2.resize(w[0, 0], (B, H), interpolation=cv2.INTER_LINEAR)
-    G = [[(cv2.resize(g[k, c], (B, H), interpolation=cv2.INTER_CUBIC) + 1) / 2 * (d - 1) for c, d in ((0, b), (1, h))] for k in (0, 1)]
+    G = [[(cv2.resize(g[k, c], (B, H), interpolation=cv2.INTER_CUBIC) + 1) * (d // 2 - 1) + 0.5 for c, d in ((0, b), (1, h))] for k in (0, 1)]
     aus = []
     for q in (1, 2):
         p, r = (cv2.remap(lade(i + k)[q], *G[k], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE) for k in (0, 1))
