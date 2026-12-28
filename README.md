@@ -326,3 +326,15 @@ Rendern mit `--gl=swangle`. Lied und Liedtext (`worte.json`) liegen in `public/a
 - `scripts/wechselhaft/ton.py` – Lied zuschneiden und leise Geräusche
 
 Lied, Liedtext (`worte.json`) und Bildfolgen liegen in `public/wechselhaft/` und sind nicht im Repository.
+
+## Freier Fall (zwei Lyrics-Edits aus einem Clip, Querformat)
+
+`src/freierfall/`, 60 fps. Beide Edits nutzen dieselbe Hochkant-Aufnahme und dasselbe Lied, jedes Bild wird in einem Shader-Durchgang gezeichnet.
+
+- `FreierFallA` (1920×1280, 21,7 s) – Aufnahme als Doppelbild, Wörter als Negativ darin, Halbton-Wellen auf dem Takt, Mosaikwechsel, freigestellte Person vor Fassade und CDs
+- `FreierFallB` (1920×1080, 24,1 s) – rote Wortfläche, breite Aufnahme mit gezogener Schrift, Orange/Schwarz mit Umriss, Spiegelbild, dunkelblauer Schluss
+- `glas.tsx` – WebGL-Fläche, Schriftsatz und gemeinsame Shaderteile
+
+Vorbereitung in `scripts/freierfall/` (Reihenfolge): `aufbereiten.py sauber`, `aufbereiten.py maske`, `flicken.py` (Linien des Gebäudes hinter dem Logo durchziehen), `aufbereiten.py hoch`, `breit.py` (aus dem Kameraschwenk ein breites Gebäudebild ohne Personen zusammensetzen), `bilder.py spur|breit|bilder`, `kacheln.py` (Fassade und CDs).
+
+Rendern mit `--gl=swangle`. Aufnahme, Lied und Liedtext (`worte.json`) liegen in `public/freierfall/` und sind nicht im Repository.

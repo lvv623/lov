@@ -9,6 +9,8 @@ import { Batzen, BATZEN_FRAMES } from "./batzen/Batzen";
 import { Zuhause, ZUHAUSE_FRAMES } from "./zuhause/Zuhause";
 import { Planet, PLANET_FRAMES } from "./planet/Planet";
 import { Studio, STUDIO_FRAMES } from "./studio/Studio";
+import { FreierFallA, FREIERFALL_A_FRAMES } from "./freierfall/FreierFallA";
+import { FreierFallB, FREIERFALL_B_FRAMES } from "./freierfall/FreierFallB";
 import { Wechselhaft, WECHSELHAFT_FRAMES } from "./wechselhaft/Wechselhaft";
 import { Unter, UNTER_FRAMES } from "./unter/Unter";
 import { Blau, BLAU_FRAMES } from "./blau/Blau";
@@ -65,6 +67,8 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="Italien" component={Italien} width={1920} height={1080} fps={60} durationInFrames={ITALIEN_FRAMES} />
       <Composition id="Batzen" component={Batzen} width={1920} height={1080} fps={60} durationInFrames={BATZEN_FRAMES} />
       <Composition id="Zuhause" component={Zuhause} width={1440} height={1080} fps={60} durationInFrames={ZUHAUSE_FRAMES} />
+      <Composition id="FreierFallA" component={FreierFallA} width={1920} height={1280} fps={60} durationInFrames={FREIERFALL_A_FRAMES} />
+      <Composition id="FreierFallB" component={FreierFallB} width={1920} height={1080} fps={60} durationInFrames={FREIERFALL_B_FRAMES} />
       <Composition id="Wechselhaft" component={Wechselhaft} width={1080} height={1920} fps={60} durationInFrames={WECHSELHAFT_FRAMES} />
       <Composition id="Studio" component={Studio} width={1080} height={1920} fps={60} durationInFrames={STUDIO_FRAMES} />
       <Composition id="Planet" component={Planet} width={1080} height={1920} fps={60} durationInFrames={PLANET_FRAMES} />
