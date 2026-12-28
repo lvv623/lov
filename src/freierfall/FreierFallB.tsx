@@ -120,11 +120,11 @@ export const FreierFallB: React.FC = () => {
       }
       if (s.typ === 4 && j >= 0) {
         // Wortgruppen: jedes Wort steigt weich ein, Schlüsselwörter gelb, die Gruppe blendet zusammen aus
-        const G = W.filter((x) => x.z === w.z), l = Math.max(...G.map((x) => W.indexOf(x))), raeum = (W[l + 1]?.t ?? ENDE + 9) - 0.03 - t, sicht = weich(raeum / 0.12), hoch = H * (G.length === 1 && G[0].w.length > 10 ? 0.14 : 0.165);
+        const G = W.filter((x) => x.z === w.z), l = Math.max(...G.map((x) => W.indexOf(x))), raeum = (W[l + 1]?.t ?? ENDE + 9) - 0.03 - t, sicht = weich(raeum / Math.min(0.12, 0.15 * ((W[l + 1]?.t ?? ENDE) - G[0].t))), hoch = H * (G.length === 1 && G[0].w.length > 10 ? 0.14 : 0.165);
         k.font = INTER.replace("$", "400px"); k.letterSpacing = "-8px"; const v = k.measureText("H").actualBoundingBoxAscent, br = G.map((x) => (k.measureText(x.w).width * hoch) / v), ab2 = hoch * 0.42, ges = br.reduce((x, y) => x + y, 0) + ab2 * (G.length - 1);
         const ruhe = G[0].s === 4 ? 1 + 0.22 * weich((t - G[0].t) / 0.6) : 1 + 0.035 * (t - G[0].t); k.setTransform(ruhe, 0, 0, ruhe, (B / 2) * (1 - ruhe), (H / 2) * (1 - ruhe)); let x0 = (B - ges) / 2;
         G.forEach((x, m) => {
-          const q = t - x.t + 0.03, ein = raus(q / 0.2); if (q > 0) { k.globalAlpha = ein * sicht; k.filter = ein < 0.97 ? `blur(${(14 * (1 - ein)).toFixed(1)}px)` : "none"; setz(k, x.w, INTER, x0, H / 2 + 26 * (1 - ein), hoch, 9999, { links: true, farbe: x.k ? GELB : WEISS, sperr: -8 }); } x0 += br[m] + ab2;
+          const q = t - x.t + 0.03, ein = raus(q / (G.length > 1 ? 0.12 : 0.2)); if (q > 0) { k.globalAlpha = ein * sicht; k.filter = ein < 0.97 ? `blur(${(14 * (1 - ein)).toFixed(1)}px)` : "none"; setz(k, x.w, INTER, x0, H / 2 + 26 * (1 - ein), hoch, 9999, { links: true, farbe: x.k ? GELB : WEISS, sperr: -8 }); } x0 += br[m] + ab2;
         });
       }
     };

@@ -335,6 +335,6 @@ Lied, Liedtext (`worte.json`) und Bildfolgen liegen in `public/wechselhaft/` und
 - `FreierFallB` (1920×1080, 24,1 s) – rote Wortfläche, breite Aufnahme mit gezogener Schrift, Orange/Schwarz mit Umriss, Spiegelbild, dunkelblauer Schluss
 - `glas.tsx` – WebGL-Fläche, Schriftsatz und gemeinsame Shaderteile
 
-Vorbereitung in `scripts/freierfall/` (Reihenfolge): `aufbereiten.py sauber`, `aufbereiten.py maske`, `flicken.py` (Linien des Gebäudes hinter dem Logo durchziehen), `aufbereiten.py hoch`, `breit.py` (aus dem Kameraschwenk ein breites Gebäudebild ohne Personen zusammensetzen), `bilder.py spur|breit|bilder`, `kacheln.py` (Fassade und CDs).
+Vorbereitung in `scripts/freierfall/` (Reihenfolge): `aufbereiten.py sauber`, `aufbereiten.py maske`, `flicken.py` (Linien des Gebäudes hinter dem Logo durchziehen), `aufbereiten.py hoch`, `breit.py` (aus dem Kameraschwenk ein breites Gebäudebild ohne Personen zusammensetzen), `bilder.py spur|breit|bilder`, `kacheln.py` (Fassade und CDs), `ton.sh` (Tonspuren).
 
 Rendern mit `--gl=swangle`. Aufnahme, Lied und Liedtext (`worte.json`) liegen in `public/freierfall/` und sind nicht im Repository.
