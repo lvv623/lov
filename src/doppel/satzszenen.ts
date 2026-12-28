@@ -8,14 +8,14 @@ const LILA = ["#160a33", "#7a4fd6", "#f1dcff", "#0a0812", "#5c5370", "#fff0f4", 
 const frei = (schrift: string): string[] => [S, S, S, "#04041a", "#4335c4", "#e6e6ff", S, schrift, S];
 export type Bild = {
   typ: 0 | 1; art: Art; f: string[]; k?: "lichter" | "fassade" | "perlen" | "tarn"; ein: "mosaik" | "hart" | "blitz" | "wisch" | "wischl"; spiegel?: boolean; hell?: number; farbe?: string;
-  /** Ausschnitt ab einer Zeit: Zoom der beiden Hälften und feste Mitte links/rechts (x, x, y); ohne Mitte folgt das Bild der Person */ sicht: [number, number, ([number, number, number] | undefined)?][];
+  /** Ausschnitt ab einer Zeit: Zoom der beiden Hälften und feste Mitte links/rechts (x, x, y); ohne Mitte folgt das Bild der Person (Mitte weit außerhalb = noch niemand da) */ sicht: [number, number, ([number, number, number] | undefined)?][];
   polizei?: number;
 };
 export const BILDER: Record<"fuenf" | "sechs", Bild[]> = {
   fuenf: [
     { typ: 0, art: "fett", f: ORANGE, ein: "hart", sicht: [[0, 0.9, [0.45, 0.6, 0.5]], [0.38, 0.74], [2.1, 0.8, [0.37, 0.63, 0.55]]] },
     { typ: 0, art: "fett", f: ROT, ein: "mosaik", sicht: [[2.1, 0.8, [0.37, 0.63, 0.55]], [3.42, 0.95], [4.67, 0.98, [0.36, 0.64, 0.5]]] },
-    { typ: 1, art: "schreib", f: frei("#ff3d4f"), k: "lichter", ein: "blitz", farbe: "#ffd36b", sicht: [[0, 1.0]] },
+    { typ: 1, art: "schreib", f: frei("#ff3d4f"), k: "lichter", ein: "blitz", farbe: "#ffd36b", sicht: [[0, 1, [-3, 0, 0.5]], [5.94, 1]] },
     { typ: 0, art: "fett", f: GRUEN, ein: "mosaik", spiegel: true, sicht: [[0, 0.95], [8.14, 0.9, [0.46, 0.78, 0.5]]] },
     { typ: 0, art: "fett", f: ORANGE, ein: "wisch", sicht: [[0, 0.86, [0.45, 0.78, 0.46]], [11.75, 0.95]] },
     { typ: 0, art: "fett", f: ROT, ein: "mosaik", sicht: [[0, 0.95], [13.54, 0.8, [0.37, 0.66, 0.55]], [14.46, 0.9, [0.3, 0.62, 0.55]]] },
