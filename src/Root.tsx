@@ -73,6 +73,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="DoppelEins" component={Doppel} width={1920} height={1280} fps={60} durationInFrames={doppelBilder("eins")} defaultProps={{ name: "eins" as const }} />
       <Composition id="DoppelZwei" component={Doppel} width={1920} height={1280} fps={60} durationInFrames={doppelBilder("zwei")} defaultProps={{ name: "zwei" as const }} />
       <Composition id="DoppelDrei" component={Doppel} width={1920} height={1280} fps={60} durationInFrames={doppelBilder("drei")} defaultProps={{ name: "drei" as const }} />
+      <Composition id="DoppelVier" component={Doppel} width={1920} height={1280} fps={60} durationInFrames={doppelBilder("vier")} defaultProps={{ name: "vier" as const }} />
       <Composition id="Wechselhaft" component={Wechselhaft} width={1080} height={1920} fps={60} durationInFrames={WECHSELHAFT_FRAMES} />
       <Composition id="Studio" component={Studio} width={1080} height={1920} fps={60} durationInFrames={STUDIO_FRAMES} />
       <Composition id="Planet" component={Planet} width={1080} height={1920} fps={60} durationInFrames={PLANET_FRAMES} />

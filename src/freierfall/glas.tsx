@@ -8,7 +8,7 @@ export const hol = (p: string): Promise<ImageBitmap> => {
   if (!q) {
     q = fetch(staticFile(p)).then((r) => { if (!r.ok) throw new Error(p); return r.blob(); }).then((b) => createImageBitmap(b));
     lager.set(p, q);
-    if (lager.size > 24) { const k = [...lager.keys()].find((x) => !/fassade|cds|breit|lichter|perlen/.test(x)); if (k) lager.delete(k); }
+    if (lager.size > 24) { const k = [...lager.keys()].find((x) => !/fassade|cds|breit|lichter|perlen|tarn|leer/.test(x)); if (k) lager.delete(k); }
   }
   return q;
 };

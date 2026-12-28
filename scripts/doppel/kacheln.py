@@ -1,4 +1,4 @@
-"""Hintergründe für die Doppelbild-Edits: lichter.jpg (unscharfe Lichter der Stadt bei Nacht), perlen.jpg (aufsteigende Champagnerperlen)
+"""Hintergründe für die Doppelbild-Edits: lichter.jpg (unscharfe Lichter der Stadt bei Nacht), perlen.jpg (aufsteigende Champagnerperlen), tarn.jpg (Tarnstoff)
 
 python3 kacheln.py <Ziel>
 """
@@ -70,3 +70,25 @@ for _ in range(16):
     perle(r.uniform(0, G), r.uniform(0, G), r.uniform(36, 74), 0.8)
 b = cv2.GaussianBlur(b, (0, 0), 0.8)
 cv2.imwrite(f"{Z}/perlen.jpg", (b * 255 + r.normal(0, 1.2, b.shape)).clip(0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 92])
+
+
+# tarn.jpg: Tarnstoff bei wenig Licht, leicht unscharf, mit Falten und Webstruktur
+def flecken(saat, w):
+    k = np.random.default_rng(saat)
+    o = np.zeros((G, G), np.float32)
+    for s, a in ((w, 1.0), (w * 0.4, 0.42), (w * 0.16, 0.16)):
+        n = cv2.GaussianBlur(k.standard_normal((G, G)).astype(np.float32), (0, 0), sigmaX=s * 1.35, sigmaY=s * 0.8, borderType=cv2.BORDER_REFLECT)
+        o += a * n / n.std()
+    return o
+
+
+b = np.zeros((G, G, 3), np.float32) + np.array([0.115, 0.235, 0.205], np.float32)  # BGR
+for saat, w, s, f in ((21, 62, 0.25, (0.060, 0.135, 0.085)), (22, 56, 0.72, (0.075, 0.130, 0.190)), (23, 44, 0.95, (0.030, 0.045, 0.036))):
+    m = np.clip((flecken(saat, w) - s) / 0.10 + 0.5, 0, 1)[..., None]
+    b = b * (1 - m) + np.array(f, np.float32) * m
+falten = cv2.GaussianBlur(np.random.default_rng(5).standard_normal((G, G)).astype(np.float32), (0, 0), sigmaX=170, sigmaY=48, borderType=cv2.BORDER_REFLECT)
+falten /= falten.std()
+b *= np.clip(1 + 0.42 * np.gradient(falten, axis=0) / np.gradient(falten, axis=0).std() * 0.6 + 0.12 * falten, 0.25, 2)[..., None]
+b *= (1 + 0.05 * np.sin(X * 1.25) * np.sin(Y * 1.25))[..., None]
+b = cv2.GaussianBlur(b, (0, 0), 2.2) * 1.55
+cv2.imwrite(f"{Z}/tarn.jpg", (b * 255 + r.normal(0, 1.2, b.shape)).clip(0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 92])

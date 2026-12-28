@@ -18,7 +18,7 @@ const B = 1920, H = 1280, AS = B / H, VERSCHLUSS = 1.1 / 60;
 type Wort = { w: string; t: number; b?: number; g?: number; n?: number; k?: number };
 type Daten = { worte: Record<string, Wort[]>; kopf: [number, number][] };
 const FRAG = KOPF + `
-uniform float typ,mos,mosP,rau,hell,zack,versatz,roll,rot,blitz,fa,gh,gp,hs,ps,anteil,aT;uniform vec4 l,r,kw,xT;uniform vec2 ht,vT;
+uniform float typ,mos,mosP,rau,hell,zack,versatz,roll,rot,blitz,fa,gh,gp,hs,ps,anteil,aT;uniform sampler2D O;uniform vec4 l,r,kw,xT,oL;uniform vec3 oW;uniform vec2 ht,vT;
 uniform vec3 h0,h1c,h2,p0,p1,p2,w0,w1,w2;
 vec2 kam(vec2 u,vec4 k,float as){vec2 a=(u-.5)*vec2(as,1.);float c=cos(k.z),d=sin(k.z);a=mat2(c,d,-d,c)*a/k.w;return a/vec2(as,1.)+.5-k.xy;}
 vec2 lage(vec4 k,vec2 x,float asp){return vec2(k.x+(x.x-.5)*k.z*asp*fa*k.w,k.y+(x.y-.5)*k.z);}
@@ -27,6 +27,13 @@ float bild(vec2 u,float lo){return textureLod(F,clamp(u,.002,.998),lo).r;}
 float tH(float v){return 1.-exp(-max(0.,v-hs)*gh);}float tP(float v){return 1.-exp(-max(0.,v-ps)*gp);}
 float punkt(vec2 px,float v,float g){float c=.7071;vec2 q=mat2(c,-c,c,c)*px/g;vec2 f=fract(q)-.5;float d=length(f)*1.42;return smoothstep(-.09,.09,v-d*.98);}
 float schrift(vec2 u,float lo){vec2 q=(u-.5-xT.xy)/xT.zw+.5;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)return 0.;if(dot(vT,vT)<1.6e-5)return textureLod(T,q,lo).a;float a=0.;for(int i=0;i<5;i++)a+=textureLod(T,q+vT*(float(i)/5.-.4)/xT.zw,lo+1.).a;return a/5.;}
+/** Gegenstand mit weichem Schatten: oL = Mitte und Größe, oW = Deckkraft, Drehung, Schein */
+vec4 ding(vec2 u,float lo){vec2 q=(u-oL.xy)*vec2(1.5,1.);float a=oW.y,co=cos(a),si=sin(a);q=mat2(co,si,-si,co)*q/vec2(oL.z*1.5,oL.w)+.5;vec2 e=smoothstep(vec2(0.),vec2(.01+.04*lo),q)*smoothstep(vec2(1.),vec2(.99-.04*lo),q);return textureLod(O,clamp(q,0.,1.),lo)*e.x*e.y;}
+vec3 lege(vec3 c){if(oW.x<.001)return c;vec2 u=kam(uv,vec4(kw.xy*1.25,kw.z*1.2,1.+(kw.w-1.)*1.35),1.5);
+  float s=0.;for(int i=0;i<4;i++)s+=ding(u+vec2(-.007-.006*float(i),-.011-.008*float(i)),3.+.6*float(i)).a*.25;
+  vec2 gr0=vec2(textureSize(O,0));float lo=max(0.,log2(gr0.y/(oL.w*gr.y)));vec4 o=ding(u,lo);
+  if(oW.z>0.){vec2 d=(u-oL.xy)*vec2(1.5,1.);c+=vec3(.05,.2,1.)*oW.z*exp(-dot(d,d)*7.);}
+  c*=1.-.6*s*oW.x*(1.-o.a);return c*(1.-o.a*oW.x)+o.rgb*oW.x;}
 void main(){
   vec2 px=uv*gr,q=uv;float lod=0.;
   float g=mos>.001?exp2(3.+mos*5.4):1.;
@@ -68,6 +75,7 @@ void main(){
     vec2 fs=lage(l,kam(uv,kw,1.5),1.5);float m=pers(fs,0.),sch=pers(fs+vec2(.02,-.012),4.5);
     c*=1.-.5*sch;c=mix(c,ramp(p0,p1,p2,tP(bild(fs,0.))*1.05),m);
   }
+  c=lege(c);
   c*=1.-smoothstep(.75,1.25,length((uv-.5)*vec2(1.25,1.05)))*.45;
   c=clamp(mix(c,vec3(1.),blitz),0.,1.);aus=vec4(pow(c,vec3(2.2))*anteil,1.);
 }`;
@@ -97,7 +105,10 @@ export const Doppel: React.FC<{ name: Name }> = ({ name }) => {
       const fest = (x: number): number => (rl + halb < rr - halb ? klemm(x, rl + halb * 1.0, rr - halb) : (rl + rr) / 2), cl = fest(ausschnitt ? ausschnitt[1] : hx), cr = fest(ausschnitt ? ausschnitt[2] : hx);
       const l = s.typ === 0 ? [cl, cy, zoom, 1] : [hx - (s.links ?? 0.1) * zoom * AS * hoch, klemm(hy + zoom * (s.tief ?? 0.3), 0, 1 - zoom / 2), zoom, 1], r = [cr, klemm(cy + 0.01, zoom / 2, 1 - zoom / 2), zoom * 0.965, s.spiegel ? -1 : 1];
       const ruck = 1 - raus(seit / 0.2, 4), gr = s.art === "grob" ? (0.86 + 0.14 * weich(fort * 1.4)) * (1 + 0.16 * ruck) : 1 + 0.2 * ruck, hart = j >= 0 && !w.b ? klemm(seit / 0.03) : j >= 0 ? 1 : 0;
+      // Gegenstand springt mit einem kleinen Nachfedern auf, wächst danach ganz langsam und zuckt im Takt leicht mit
+      const o = s.ding, zo = o ? z - o.ab + 0.03 : -1, federn = zo > 0 ? 1 - Math.exp(-zo * 15) * Math.cos(zo * 17) : 0, og = o ? o.h * (0.55 + 0.45 * federn) * (1 + 0.022 * zo) * (1 - 0.12 * klemm(1 - rest / 0.13)) : 0;
       return {
+        oL: o ? [o.x, o.y + 0.05 * (1 - federn), (og * o.b) / AS, og] : [0.5, 0.5, 1, 1], oW: [o ? klemm(zo / 0.07) * klemm(rest / 0.09) : 0, (o ? -0.05 * Math.exp(-zo * 7) * Math.cos(zo * 14) : 0) + 0.004 * Math.sin(z * 2.3) + 0.003 * pr, o?.n === "blaulicht" ? 0.4 * Math.max(0, Math.cos((zo * 2.05 - 0.0) * 2 * Math.PI)) ** 2 * klemm(zo / 0.1) * klemm(rest / 0.1) : 0],
         gr: [B, H], t: z, typ: s.typ, mos: weich(mos), mosP: scharf ? 1 : 0, rau: s.typ === 0 && s.art === "grob" ? 6 : s.typ === 1 ? 3 : 0, zack: s.typ === 1 && W.some((x) => x.g === 3 && z >= x.t - 0.03) ? 0.03 + 0.04 * Math.exp(-seit * 9) : 0,
         hell: (s.hell ?? 1) * (0.95 + 0.17 * Math.exp(-seitT * 6)), versatz: Math.sin(z * 0.8) + fort, roll: s.k === "fassade" ? fort * 0.5 + 0.6 * klemm((ab - 1) / 2) ** 1.6 : s.k === "perlen" ? 0.24 + ab * 0.05 : 0.12 + fort * 0.06, rot: s.k === "fassade" ? 1 : s.k === "cds" ? 0 : -1,
         blitz: s.ein !== "hart" && ab < 0.06 ? 0.28 * (1 - ab / 0.06) : 0, l, r, ht, kw, fa: hoch, gh: s.gh, gp: s.gp, hs: s.hs ?? 0, ps: s.ps ?? 0.015, aT: hart * (1 - klemm((z - (w.t + 1.4)) / 0.2)), xT: [0, 0, gr, gr], vT: [0, 0],
@@ -105,7 +116,7 @@ export const Doppel: React.FC<{ name: Name }> = ({ name }) => {
       };
     };
     const z0 = Math.max(s.ab, t - VERSCHLUSS / 2, 0), z1 = Math.min(nach - 1e-4, t + VERSCHLUSS / 2), E = [lagen(z0), lagen((z0 + z1) / 2), lagen(z1)];
-    const weg = (x: Werte, y: Werte): number => { const v = (k: string, m: number): number => Math.abs((x[k] as number[])[m] - (y[k] as number[])[m]); return Math.hypot(v("kw", 0) * B, v("kw", 1) * H) + (v("kw", 2) + v("kw", 3)) * 800 + Math.max(0, s.typ === 0 ? v("xT", 2) * 700 : 0); };
+    const weg = (x: Werte, y: Werte): number => { const v = (k: string, m: number): number => Math.abs((x[k] as number[])[m] - (y[k] as number[])[m]); return Math.hypot(v("kw", 0) * B, v("kw", 1) * H) + (v("kw", 2) + v("kw", 3)) * 800 + (s.ding ? v("oL", 3) * 500 + v("oL", 1) * H : 0) + Math.max(0, s.typ === 0 ? v("xT", 2) * 700 : 0); };
     const wege = weg(E[0], E[1]) + weg(E[1], E[2]), K = Math.round(klemm(wege / 5, 1, 8)), teile: Werte[] = [];
     for (let k = 0; k < K; k++) teile.push(lagen(K === 1 ? Math.min(t, nach - 1e-4) : z0 + ((k + 0.5) / K) * (z1 - z0)));
     const nur = w.b ? Math.floor(klemm((t - w.t + 0.05) * w.b, 0, w.w.length)) : undefined;
@@ -116,9 +127,9 @@ export const Doppel: React.FC<{ name: Name }> = ({ name }) => {
           const p = t - x.t + 0.03, naechst = W.find((q) => q.g && q.t > x.t); if (naechst && t >= naechst.t - 0.03) continue;
           const f = x.g === 2 ? raus(p / 0.2, 3) : 1, zieh = 1 + 0.75 * (1 - raus(p / 0.24, 4));
           // kurzes Wort steht weiter links; jedes große Wort fliegt nach oben weg, sobald darunter eine neue Zeile beginnt
-          const kurz = x.w.length < 4, neu = W.find((q) => !q.g && q.n && q.t > x.t), fort = neu ? klemm((t - neu.t + 0.03) / 0.2) ** 2 : 0;
+          const kurz = x.w.length < 4, frei = s.ding?.raum && x.t >= s.ding.ab ? s.ding.raum : 0, neu = W.find((q) => !q.g && q.n && q.t > x.t), fort = neu ? klemm((t - neu.t + 0.03) / 0.2) ** 2 : 0;
           if (fort >= 1) continue;
-          setz(c, x.w, GROB, B * (kurz ? 0.36 : 0.5), H * (0.36 - 0.75 * (1 - f) - 0.7 * fort), H * 0.34 * zieh * (x.g === 2 ? 1.2 : 1), B * 0.94, { stauch: 1.55, sperr: 8 });
+          setz(c, x.w, GROB, B * (frei ? (kurz ? frei + 0.26 : (frei + 0.98) / 2) : kurz ? 0.36 : 0.5), H * (0.36 - 0.75 * (1 - f) - 0.7 * fort), H * 0.34 * zieh * (x.g === 2 ? 1.2 : 1), B * (frei ? 0.965 - frei : 0.94), { stauch: 1.55, sperr: 8 });
         }
         return;
       }
@@ -133,13 +144,13 @@ export const Doppel: React.FC<{ name: Name }> = ({ name }) => {
         const y = zeile++; if (t < q.t - 0.03 || L.slice(m + 1).some((x) => x.n && t >= x.t - 0.03)) return;
         const p = t - q.t + 0.03, ein = raus(p / 0.2, 4), schr = s.art === "schreib";
         const gross = W.findLast((x) => x.g && x.t > q.t && t >= x.t - 0.03);
-        c.globalAlpha = ein * (1 - 0.5 * klemm((p - 0.7) / 0.9)) * (gross ? 1 - 0.72 * weich((t - gross.t + 0.03) / 0.16) : 1);
-        setz(c, q.w, schr ? SCHREIB : SERIF, B * 0.045 - 60 * (1 - ein), H * (0.17 + y * 0.265), H * (schr ? 0.185 : 0.17), B * (s.k === "perlen" ? 0.36 : 0.62), { links: true, farbe: s.farbe ?? (schr ? "#f3c22e" : "#1c97ff") });
+        c.globalAlpha = ein * (1 - 0.5 * klemm((p - 0.7) / 0.9)) * (gross ? 1 - (name === "vier" ? 1 : 0.72) * weich((t - gross.t + 0.03) / 0.16) : 1);
+        setz(c, q.w, schr ? SCHREIB : SERIF, B * (s.ding?.raum && q.t >= s.ding.ab ? s.ding.raum : 0.045) - 60 * (1 - ein), H * (0.17 + y * 0.265), H * (schr ? 0.185 : 0.17), B * (s.k === "perlen" ? 0.36 : 0.62), { links: true, farbe: s.farbe ?? (schr ? "#f3c22e" : "#1c97ff") });
       });
     };
     const nr = String(Math.min(n, Math.round(P.dauer * 60))).padStart(4, "0");
     return {
-      bilder: { F: `doppel/${name}/f/${nr}.jpg`, M: `doppel/${name}/m/${nr}.jpg`, K: s.k === "perlen" || s.k === "lichter" ? `doppel/${s.k}.jpg` : `freierfall/${s.k ?? "cds"}.jpg` } as Record<string, string>,
+      bilder: { F: `doppel/${name}/f/${nr}.jpg`, M: `doppel/${name}/m/${nr}.jpg`, K: s.k === "perlen" || s.k === "lichter" || s.k === "tarn" ? `doppel/${s.k}.jpg` : `freierfall/${s.k ?? "cds"}.jpg`, O: s.ding && t >= s.ding.ab - 0.05 ? `doppel/${name}/o/${s.ding.n}/${String(klemm(Math.round((t - s.ding.ab) * 60), 0, s.ding.z - 1)).padStart(3, "0")}.webp` : "doppel/leer.webp" } as Record<string, string>,
       texte: { T: [s.typ === 1 ? `t${n}` : `${s.id}${j}-${nur ?? "a"}`, mitte], C: [s.typ === 1 ? `c${n}` : "leer", s.typ === 1 ? farbig : () => undefined] } as Record<string, [string, Maler]>, teile,
     };
   }, [d, t, n, P, SZ, name, stoss, takt]);
