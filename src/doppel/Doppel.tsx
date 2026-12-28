@@ -134,7 +134,7 @@ export const Doppel: React.FC<{ name: Name }> = ({ name }) => {
         const p = t - q.t + 0.03, ein = raus(p / 0.2, 4), schr = s.art === "schreib";
         const gross = W.findLast((x) => x.g && x.t > q.t && t >= x.t - 0.03);
         c.globalAlpha = ein * (1 - 0.5 * klemm((p - 0.7) / 0.9)) * (gross ? 1 - 0.72 * weich((t - gross.t + 0.03) / 0.16) : 1);
-        setz(c, q.w, schr ? SCHREIB : SERIF, B * 0.045 - 60 * (1 - ein), H * (0.17 + y * 0.265), H * (schr ? 0.185 : 0.17), B * 0.62, { links: true, farbe: s.farbe ?? (schr ? "#f3c22e" : "#1c97ff") });
+        setz(c, q.w, schr ? SCHREIB : SERIF, B * 0.045 - 60 * (1 - ein), H * (0.17 + y * 0.265), H * (schr ? 0.185 : 0.17), B * (s.k === "perlen" ? 0.36 : 0.62), { links: true, farbe: s.farbe ?? (schr ? "#f3c22e" : "#1c97ff") });
       });
     };
     const nr = String(Math.min(n, Math.round(P.dauer * 60))).padStart(4, "0");
