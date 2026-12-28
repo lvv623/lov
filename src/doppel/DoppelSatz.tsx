@@ -17,7 +17,7 @@ export const satzBilder = (n: SatzName): number => Math.round((plan[n].dauer + 0
 const B = 1920, H = 1280, AS = B / H, HOCH = 576 / 1024, VERSCHLUSS = 1.1 / 60, RAND = 0.88;
 type Daten = { saetze: Satz[]; kopf: [number, number][]; bass: number[]; hats: number[]; schnitte: number[] };
 const FRAG = KOPF + `
-uniform float typ,mos,rau,hell,versatz,roll,rot,blitz,fa,gh,gp,hs,ps,anteil,gl,neu;uniform sampler2D O;uniform vec4 l,r,kw,wq,tc,tz,cw;uniform vec3 oL,oW,kan,kl;uniform vec2 ht,pol,wj,cc,hw,od;
+uniform float typ,mos,rau,hell,versatz,roll,rot,blitz,fa,gh,gp,hs,ps,anteil,gl,neu;uniform sampler2D O;uniform vec4 l,r,kw,wq,tc,tz,cw;uniform vec3 oL,oW,kan,kl,tj;uniform vec4 cj;uniform vec2 ht,pol,wj,cc,hw,od;
 uniform vec3 h0,h1c,h2,p0,p1,p2,w0,w1,w2;
 vec2 roh(){return uv;}
 vec2 U;
@@ -30,32 +30,36 @@ float bild(vec2 u,float lo){vec2 q=clamp(u,.002,.998);float v=textureLod(F,q,lo)
 float tH(float v){return 1.-exp(-max(0.,v-hs)*gh);}float tP(float v){return 1.-exp(-max(0.,v-ps)*gp);}
 float punkt(vec2 px,float v,float g){float c=.7071;vec2 q=mat2(c,-c,c,c)*px/g;vec2 f=fract(q)-.5;float d=length(f)*1.42;return smoothstep(-.09,.09,v-d*.98);}
 /** Bildpunkt -> Schriftwelt -> Zeichenfläche (die für die Kamera tc gemalt wurde) */
-vec2 welt(vec2 u){return (u-.5)*gr/tz.z+tz.xy;}
+// die Teilbelichtungen liegen weit auseinander: je Bildpunkt zufällig dazwischen ablesen (tj, cj = Schrittweite)
+float zuf;
+vec2 welt(vec2 u){return (u-.5)*gr/(tz.z+tj.z*zuf)+tz.xy+tj.xy*zuf;}
 vec4 tafel(sampler2D X,vec2 w,float lo){vec2 q=(w-tc.xy)*tc.z/gr+.5;vec2 e=step(vec2(0.),q)*step(q,vec2(1.));return textureLod(X,q,lo)*e.x*e.y;}
-vec2 neuW(vec2 w){float c=cos(cw.w),d=sin(cw.w);return mat2(c,-d,d,c)*(w-cc-cw.xy)/cw.z+cc;}
+vec2 neuW(vec2 w){vec4 k=cw+cj*zuf;float c=cos(k.w),d=sin(k.w);return mat2(c,-d,d,c)*(w-cc-k.xy)/k.z+cc;}
 vec4 alt(vec2 w,float lo){return tafel(T,w,lo);}
 vec4 jung(vec2 w,float lo){return tafel(C,neuW(w),lo);}
 vec4 ding(vec2 u,float lo){vec2 q=(u-oL.xy)*vec2(1.5,1.);float a=oW.y,c=cos(a),d=sin(a);q=mat2(c,d,-d,c)*q/(oL.z*vec2(od.x,od.y))+.5;vec2 e=smoothstep(vec2(0.),vec2(.01+.04*lo),q)*smoothstep(vec2(1.),vec2(.99-.04*lo),q);return textureLod(O,clamp(q,0.,1.),lo)*e.x*e.y;}
 vec3 lege(vec3 c){if(oW.x<.001)return c;float s=0.;for(int i=0;i<4;i++)s+=ding(uv+vec2(-.006-.005*float(i),-.010-.007*float(i))*oL.z*1.6,3.+.6*float(i)).a*.25;
   float lo=max(0.,log2(float(textureSize(O,0).y)/(oL.z*gr.y)));vec4 o=ding(uv,lo);c*=1.-.6*s*oW.x*(1.-o.a);return c*(1.-o.a*oW.x)+o.rgb*oW.x;}
 void main(){
-  U=roh();{vec2 a=(U-.5)*vec2(1.5,1.);float co=cos(wq.w),si=sin(wq.w);U=mat2(co,si,-si,co)*a/vec2(1.5,1.)/wq.z+.5+wq.xy+wj*(h1(roh()*gr+fract(t*311.7)*57.3)-.5);if(gl>0.){float st=floor(t*24.),y=U.y*(5.+6.*h1(vec2(st,3.)))+st*.37,z=h1(vec2(floor(y),st));U.x+=(z>.62?(h1(vec2(floor(y),st+9.))-.5):0.)*gl;}U=1.-abs(1.-mod(U,2.));}
+  U=roh();zuf=h1(roh()*gr+fract(t*173.3)*91.7)-.5;{vec2 a=(U-.5)*vec2(1.5,1.);float co=cos(wq.w),si=sin(wq.w);U=mat2(co,si,-si,co)*a/vec2(1.5,1.)/wq.z+.5+wq.xy+wj*(h1(roh()*gr+fract(t*311.7)*57.3)-.5);if(gl>0.){float st=floor(t*24.),y=U.y*(5.+6.*h1(vec2(st,3.)))+st*.37,z=h1(vec2(floor(y),st));U.x+=(z>.62?(h1(vec2(floor(y),st+9.))-.5):0.)*gl;}U=1.-abs(1.-mod(U,2.));}
   vec2 px=uv*gr,q=uv;float lod=0.;float g=mos>.001?exp2(3.+mos*5.4):1.;if(mos>.001){q=(floor(px/g)+.5)*g/gr;lod=log2(g)-1.2;}
   vec3 c;float L=0.;vec2 w=welt(uv),wr=w;
+  // nur in der Nähe von Schrift rechnen: grobe Stufe der Tafeln fragt vorher ab
+  float nah=alt(w,5.5).a+jung(w,5.5).a;vec4 ta=vec4(0.),tn=vec4(0.);float sch=0.;
+  if(nah>.0005){
   if(rau>0.){float s=floor(t*9.);wr+=(vec2(vn(w/9.+s*7.)-.5,vn(w/8.+s*13.+40.)-.5)*rau+vec2(vn(w/2.6)-.5,vn(w/2.6+90.)-.5)*rau*.35)*min(1.,1.2/tz.z);}
-  vec4 ta=alt(wr,0.),tn=jung(wr,0.);float a=max(ta.a,tn.a),kle=(ta.g+tn.g)/max(ta.a+tn.a,.001),frisch=neu*tn.a;
-  vec2 sv=vec2(-7.,-12.)/tz.z;float sch=max(alt(w+sv,4.).a,jung(w+sv,4.).a);
+  ta=alt(wr,0.);tn=jung(wr,0.);vec2 sv=vec2(-7.,-12.)/tz.z;sch=max(alt(w+sv,4.).a,jung(w+sv,4.).a);}
+  vec2 sv=vec2(-7.,-12.)/tz.z;float a=max(ta.a,tn.a),kle=(ta.g+tn.g)/max(ta.a+tn.a,.001),frisch=neu*tn.a;
   if(typ<.5){
     float s=step(.5,uv.x),h=s<.5?ht.x:ht.y;vec4 k=s<.5?l:r;
     vec2 f=lage(k,kam(vec2(fract(q.x*2.),q.y),kw,.75),.75),fs=lage(k,kam(vec2(fract(uv.x*2.),uv.y),kw,.75),.75);fs=mix(fs,f,step(.001,mos));
-    float m=pers(fs,lod),lh=tH(bild(f+hw,lod)),lpn=tP(bild(fs,lod));
-    float wand=.5+.5*vn(f*vec2(2.2,1.6)+t*.35);
+    float m=pers(fs,lod),lh=0.,lpn=0.,wand=1.;if(m<.996){lh=tH(bild(f+hw,lod));wand=.5+.5*vn(f*vec2(2.2,1.6)+t*.35);}if(m>.004)lpn=tP(bild(fs,lod));
     vec3 ch=ramp(h0,h1c,h2,clamp(lh*(.8+.3*wand),0.,1.));float gz=smoothstep(.0,.55,mos);ch=mix(ch,vec3(smoothstep(.16,.75,lh)),gz);
     vec3 cp=ramp(p0,p1,p2,lpn);cp=mix(cp,vec3(smoothstep(.16,.75,lpn)),gz);
     float po=s<.5?pol.x:pol.y;if(po>.002){vec2 d=(uv-vec2(s<.5?.02+.3*pol.x:.98-.3*pol.y,.3))*vec2(1.5,1.);float w5=exp(-dot(d,d)*4.5);ch=ch*(1.-.8*po*w5)+vec3(.02,.2,1.)*po*w5*(.3+1.05*lh);}
     c=mix(ch,cp,m);L=mix(lh,lpn,m);
-    float pt=punkt(px,mix(smoothstep(.12,.8,lh),lpn*.85,m)*1.05,11.);
-    c=mix(c,c*(.25+1.1*pt),smoothstep(0.,.45,h));c=mix(c,vec3(pt)*vec3(1.,.99,.97),smoothstep(.45,1.,h));L=mix(L,pt,h*.75);
+    if(h>0.){float pt=punkt(px,mix(smoothstep(.12,.8,lh),lpn*.85,m)*1.05,11.);
+    c=mix(c,c*(.25+1.1*pt),smoothstep(0.,.45,h));c=mix(c,vec3(pt)*vec3(1.,.99,.97),smoothstep(.45,1.,h));L=mix(L,pt,h*.75);}
     c*=hell*(1.-.55*sch*(1.-a));
     // große Wörter durchscheinend wie im Doppelbild, kleine kräftiger, das neue Wort leuchtet kurz auf
     vec3 sg=ramp(w0,w1,w2,clamp(1.06-L*1.02,0.,1.)),kg=mix(sg,mix(w2,vec3(1.),.22),.82);
@@ -136,8 +140,8 @@ export const DoppelSatz: React.FC<{ name: SatzName }> = ({ name }) => {
     // Zahl der Teilbelichtungen nach dem längsten Weg im Bild
     const z0 = Math.max(X.ab, t - VERSCHLUSS / 2, 0), z1 = Math.min(X.bis - 1e-4, t + VERSCHLUSS / 2), E = [lagen(z0), lagen((z0 + z1) / 2), lagen(z1)], v = (x: Werte, y: Werte, k: string, m: number): number => Math.abs((x[k] as number[])[m] - (y[k] as number[])[m]);
     const weg = (x: Werte, y: Werte): [number, number] => { const Z = (x.tz as number[])[2]; return [Math.hypot(v(x, y, "tz", 0), v(x, y, "tz", 1)) * Z + Math.abs(Math.log((y.tz as number[])[2] / Z)) * 800 + (Math.hypot(v(x, y, "cw", 0), v(x, y, "cw", 1)) + v(x, y, "cw", 2) * (wort?.b ?? 0) * 0.5) * Z + Math.hypot(v(x, y, "kw", 0) * B, v(x, y, "kw", 1) * H) + v(x, y, "kw", 3) * 700 + (o ? v(x, y, "oL", 1) * H + v(x, y, "oL", 2) * 500 : 0), Math.hypot(v(x, y, "wq", 0) * B, v(x, y, "wq", 1) * H) + (v(x, y, "wq", 2) + v(x, y, "wq", 3)) * 800]; };
-    const [a0, b0] = weg(E[0], E[1]), [a1, b1] = weg(E[1], E[2]), K = Math.round(klemm(Math.max((a0 + a1) / 9, (b0 + b1) / 12), 1, 18)), wj = K > 8 ? [0, 1].map((m) => ((E[2].wq as number[])[m] - (E[0].wq as number[])[m]) / K) : [0, 0], teile: Werte[] = [];
-    for (let k = 0; k < K; k++) teile.push({ ...lagen(K === 1 ? Math.min(t, X.bis - 1e-4) : z0 + ((k + 0.5) / K) * (z1 - z0)), wj });
+    const [a0, b0] = weg(E[0], E[1]), [a1, b1] = weg(E[1], E[2]), K = Math.round(klemm(Math.max((a0 + a1) / 17, (b0 + b1) / 15), 1, 11)), wj = K > 3 ? [0, 1].map((m) => ((E[2].wq as number[])[m] - (E[0].wq as number[])[m]) / K) : [0, 0], teile: Werte[] = [], schritt = (k: string, l: number): number[] => Array.from({ length: l }, (_, m) => (K > 1 ? ((E[2][k] as number[])[m] - (E[0][k] as number[])[m]) / K : 0)), tj = schritt("tz", 3), cj = schritt("cw", 4);
+    for (let k = 0; k < K; k++) teile.push({ ...lagen(K === 1 ? Math.min(t, X.bis - 1e-4) : z0 + ((k + 0.5) / K) * (z1 - z0)), wj, tj, cj });
     if ((E[1].rgbW as number) > 0.0006) { const alle = teile.splice(0).filter((_, m, x) => m % Math.max(1, Math.ceil(x.length / 5)) === 0); for (const x of alle) [-1, 0, 1].forEach((k, m) => { const q = x.wq as number[], v0 = k * (x.rgbW as number); teile.push({ ...x, wq: [q[0] + v0, q[1] + v0 * 0.35, q[2], q[3]], kan: [0, 1, 2].map((y) => (y === m ? 3 : 0)) }); }); }
     const buehne = (c: CanvasRenderingContext2D): void => { c.translate(B / 2, H / 2); c.scale(tc[2], tc[2]); c.translate(-tc[0], -tc[1]); };
     const zeichne = (c: CanvasRenderingContext2D, q: Wort, m: number, vorn: boolean): void => {
