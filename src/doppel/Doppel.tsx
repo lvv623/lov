@@ -115,7 +115,10 @@ export const Doppel: React.FC<{ name: Name }> = ({ name }) => {
         for (const x of W.filter((q) => q.g && t >= q.t - 0.03)) {
           const p = t - x.t + 0.03, naechst = W.find((q) => q.g && q.t > x.t); if (naechst && t >= naechst.t - 0.03) continue;
           const f = x.g === 2 ? raus(p / 0.2, 3) : 1, zieh = 1 + 0.75 * (1 - raus(p / 0.24, 4));
-          setz(c, x.w, GROB, B * 0.5, H * (0.36 - 0.75 * (1 - f)), H * 0.34 * zieh * (x.g === 2 ? 1.2 : 1), B * 0.94, { stauch: 1.55, sperr: 8 });
+          // kurzes Wort steht weiter links und fliegt nach oben weg, sobald darunter eine neue Zeile beginnt
+          const kurz = x.w.length < 4, neu = kurz ? W.find((q) => !q.g && q.n && q.t > x.t) : undefined, fort = neu ? klemm((t - neu.t + 0.03) / 0.2) ** 2 : 0;
+          if (fort >= 1) continue;
+          setz(c, x.w, GROB, B * (kurz ? 0.36 : 0.5), H * (0.36 - 0.75 * (1 - f) - 0.7 * fort), H * 0.34 * zieh * (x.g === 2 ? 1.2 : 1), B * 0.94, { stauch: 1.55, sperr: 8 });
         }
         return;
       }
