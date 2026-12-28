@@ -25,7 +25,7 @@ export const SZENEN: Record<"eins" | "zwei" | "drei", Szene[]> = {
     { id: "c", ab: 4.93, typ: 0, art: "grob", ein: "mosaik", spiegel: true, f: GRUEN, zoom: 0.95, gh: 2.6, gp: 3.6, hs: 0.03, ps: 0.035, rand: L, sicht: [[0, 0.56, 0.56], [5.63, 0.5, 0.5]] },
     { id: "d", ab: 7.38, typ: 1, art: "serif", k: "lichter", ein: "person", f: frei("#ffc51f"), zoom: 0.86, gh: 2.6, gp: 5.2, hs: 0.03, ps: 0.034, links: 0.08, farbe: "#ffffff" },
     { id: "e", ab: 8.85, typ: 0, art: "fett", ein: "hart", f: ORANGE.slice(0, 6).concat(["#0c0d4a", "#2c35c9", "#5a74ff"]), zoom: 0.96, gh: 2.6, gp: 3.6, hs: 0.03, ps: 0.035, rand: L, sicht: [[0, 0.4, 0.68]] },
-    { id: "f", ab: 10.08, typ: 1, art: "schreib", k: "fassade", ein: "mosaik", f: frei("#1f9bff"), zoom: 0.92, gh: 2.6, gp: 5.2, hs: 0.03, ps: 0.034, links: 0.08 },
+    { id: "f", ab: 10.08, typ: 1, art: "schreib", k: "fassade", ein: "mosaik", f: frei("#1f9bff"), zoom: 0.92, gh: 2.6, gp: 4.4, hs: 0.03, ps: 0.085, links: 0.08 },
     { id: "g", ab: 12.12, typ: 0, art: "fett", ein: "person", f: ROT, zoom: 0.95, gh: 2.6, gp: 3.6, hs: 0.03, ps: 0.035, rand: L, sicht: [[0, 0.55, 0.55], [13.56, 0.52, 0.52], [14.35, 0.36, 0.72]] },
     { id: "h", ab: 15.22, typ: 0, art: "grob", ein: "mosaik", f: GRUEN, zoom: 0.95, gh: 2.6, gp: 3.6, hs: 0.03, ps: 0.035, rand: L, sicht: [[0, 0.52, 0.52], [16.15, 0.45, 0.6], [16.81, 0.4, 0.62]] },
   ],
