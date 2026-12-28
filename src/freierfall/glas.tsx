@@ -3,12 +3,12 @@ import React, { useLayoutEffect, useRef } from "react";
 import { cancelRender, continueRender, delayRender, staticFile, useCurrentFrame } from "remotion";
 
 const lager = new Map<string, Promise<ImageBitmap>>();
-const hol = (p: string): Promise<ImageBitmap> => {
+export const hol = (p: string): Promise<ImageBitmap> => {
   let q = lager.get(p);
   if (!q) {
     q = fetch(staticFile(p)).then((r) => { if (!r.ok) throw new Error(p); return r.blob(); }).then((b) => createImageBitmap(b));
     lager.set(p, q);
-    if (lager.size > 24) { const k = [...lager.keys()].find((x) => !/fassade|cds|breit/.test(x)); if (k) lager.delete(k); }
+    if (lager.size > 24) { const k = [...lager.keys()].find((x) => !/fassade|cds|breit|lichter|perlen/.test(x)); if (k) lager.delete(k); }
   }
   return q;
 };

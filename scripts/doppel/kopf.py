@@ -1,0 +1,50 @@
+"""Lage des Kopfes je Bild im fertigen 60er-Takt aus den Masken, weich geglättet
+
+python3 kopf.py <Ordner> <Ziel> <Name>   m/ -> <Ziel>/<Name>/kopf.json
+"""
+import json
+import os
+import sys
+
+import cv2
+import numpy as np
+
+A, Z, NAME = sys.argv[1:4]
+P = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../src/doppel/plan.json")))[NAME]
+b, h = P["breit"], P["hoch"]
+
+
+def kopf(i):
+    m = cv2.imread(f"{A}/m/{i:04d}.png", 0)
+    if m is None or (m > 128).sum() < 0.01 * b * h:
+        return None
+    v = (m > 128).astype(np.uint8)
+    k, l, s, _ = cv2.connectedComponentsWithStats(v)
+    v = np.isin(l, [c for c in range(1, k) if s[c, 4] > 0.35 * s[1:, 4].max()])
+    z = np.nonzero(v.sum(1) > b * 0.035)[0]
+    y = int(z[0]) if len(z) else int(h * 0.2)
+    x = np.nonzero(v[y : y + int(h * 0.4)])[1]
+    return [float(np.mean(x)) / b, y / h]
+
+
+L, C = [], {}
+for j in range(round(P["dauer"] * 60) + 2):
+    z = j / 60
+    k, (t0, q0, v) = [(k, x) for k, x in enumerate(P["stuecke"]) if x[0] <= z + 1e-6][-1]
+    i = int(q0 + (z - t0) * v)
+    if i not in C:
+        C[i] = kopf(i)
+    L.append((C[i], (k, sum(i >= c for c in P["schnitte"]))))
+aus = np.zeros((len(L), 2))
+a = 0
+while a < len(L):  # je Einstellung für sich glätten
+    e = a
+    while e < len(L) and L[e][1] == L[a][1]:
+        e += 1
+    g = [x for x, _ in L[a:e] if x]
+    W = np.array([x or (np.mean(g, 0) if g else [0.5, 0.15]) for x, _ in L[a:e]])
+    k = np.exp(-0.5 * (np.arange(-45, 46) / 15) ** 2)
+    aus[a:e] = np.stack([np.convolve(np.pad(W[:, c], 45, mode="edge"), k / k.sum(), "valid") for c in (0, 1)], 1)
+    a = e
+json.dump(np.round(aus, 4).tolist(), open(f"{Z}/{NAME}/kopf.json", "w"))
+print(NAME, len(aus), aus[::90].round(2).tolist())

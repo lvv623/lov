@@ -17,6 +17,8 @@ def maske(i):
     m = cv2.imread(f"{A}/m/{i:04d}.png", 0)
     if i < 262:
         return m
+    if os.path.exists(f"{A}/m2/{i:04d}.png"):  # verfeinert mit finger.py
+        return cv2.imread(f"{A}/m2/{i:04d}.png", 0)
     # ab hier steht nur noch eine Person im Vordergrund, Vorbeigehende weglassen
     k, l, s, _ = cv2.connectedComponentsWithStats((m > 90).astype(np.uint8))
     if k > 2:

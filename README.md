@@ -334,7 +334,20 @@ Lied, Liedtext (`worte.json`) und Bildfolgen liegen in `public/wechselhaft/` und
 - `FreierFallA` (1920×1280, 21,7 s) – Aufnahme als Doppelbild, Wörter als Negativ darin, Halbton-Wellen auf dem Takt, Mosaikwechsel, freigestellte Person vor Fassade und CDs
 - `FreierFallB` (1920×1080, 24,1 s) – rote Wortfläche, breite Aufnahme mit gezogener Schrift, Orange/Schwarz mit Umriss, Spiegelbild, dunkelblauer Schluss
 - `glas.tsx` – WebGL-Fläche, Schriftsatz und gemeinsame Shaderteile
+- `belichtung.tsx` – echte Bewegungsunschärfe für `FreierFallB`: jedes Bild wird aus bis zu 15 Zeitpunkten innerhalb der Verschlusszeit linear gemischt. Die Kamerastöße stehen in `STOSS`
 
 Vorbereitung in `scripts/freierfall/` (Reihenfolge): `aufbereiten.py sauber`, `aufbereiten.py maske`, `flicken.py` (Linien des Gebäudes hinter dem Logo durchziehen), `aufbereiten.py hoch`, `breit.py` (aus dem Kameraschwenk ein breites Gebäudebild ohne Personen zusammensetzen), `bilder.py spur|breit|bilder`, `kacheln.py` (Fassade und CDs), `ton.sh` (Tonspuren).
 
+Nur für `FreierFallB`: `finger.py` macht die Masken an Händen und Fingern genau (zuerst allein für Bild 580, das als Vorlage dient, dann für alle; danach `bilder.py bilder` noch einmal), `zwischen.py` rechnet aus 24 Bildern/s echte 60 (`f60/`, `m60/`). Das Modell `rife.onnx` ist RIFE 4.18 aus `rife_v4.18.7z` (GitHub `AmusementClub/vs-mlrt`, Release `external-models`).
+
 Rendern mit `--gl=swangle`. Aufnahme, Lied und Liedtext (`worte.json`) liegen in `public/freierfall/` und sind nicht im Repository.
+
+## Doppelbild-Edits (drei Clips im Stil von Freier Fall 1, 3:2)
+
+`src/doppel/`, 1920×1280, 60 fps: `DoppelEins` (15,1 s), `DoppelZwei` (18 s), `DoppelDrei` (26,7 s). Auf jeden Schlag zoomt das Bild sanft heran und vibriert leicht, alles mit echter Bewegungsunschärfe (`src/freierfall/belichtung.tsx`, `takt.ts`).
+
+- `plan.json` – je Clip Tempo, Schnitte und welcher Teil der Aufnahme wann läuft
+- `szenen.ts` – Farben, Ausschnitt und Hintergrund je Szene
+- `Doppel.tsx` – der Edit selbst
+
+Vorbereitung in `scripts/doppel/`: `aufbereiten.py sauber|maske` (Logo entfernen, Personen freistellen), `kacheln.py` (Nachtlichter und Champagnerperlen), `zwischen.py` (60 echte Bilder/s nach `plan.json`), `kopf.py` (Lage des Kopfes), `ton.sh`. Aufnahmen, Lieder und Texte (`worte.json`) liegen in `public/doppel/` und sind nicht im Repository.
