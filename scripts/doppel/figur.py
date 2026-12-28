@@ -36,12 +36,26 @@ class Figur:
         self.N = self.j["nodes"]
         self.eltern = {c: i for i, x in enumerate(self.N) for c in x.get("children", [])}
         self.name = {x.get("name", "").split(":")[-1]: i for i, x in enumerate(self.N)}
-        an = next(a for a in self.j["animations"] if a["name"] == "TPose")
         self.lokal = []
         for i, x in enumerate(self.N):
             self.lokal.append({"translation": np.array(x.get("translation", [0, 0, 0]), float), "rotation": np.array(x.get("rotation", [0, 0, 0, 1]), float), "scale": np.array(x.get("scale", [1, 1, 1]), float)})
+        self.stand("TPose", 0)
+
+    def stand(self, name, z):
+        """Gelenke auf den Zeitpunkt z (Sekunden, läuft im Kreis) einer Bewegung stellen; gibt deren Dauer zurück"""
+        an = next(a for a in self.j["animations"] if a["name"] == name)
+        ende = 0
         for c in an["channels"]:
-            self.lokal[c["target"]["node"]][c["target"]["path"]] = self.acc(an["samplers"][c["sampler"]]["output"])[0].astype(float)
+            q = an["samplers"][c["sampler"]]
+            t, v = self.acc(q["input"])[:, 0].astype(float), self.acc(q["output"]).astype(float)
+            ende = max(ende, t[-1])
+            x = z % t[-1] if t[-1] > 0 else 0
+            i = int(np.clip(np.searchsorted(t, x) - 1, 0, max(0, len(t) - 2)))
+            k = np.clip((x - t[i]) / (t[i + 1] - t[i]), 0, 1) if len(t) > 1 else 0
+            a, b = v[i], v[min(i + 1, len(v) - 1)]
+            w = a * (1 - k) + (-b if c["target"]["path"] == "rotation" and a @ b < 0 else b) * k
+            self.lokal[c["target"]["node"]][c["target"]["path"]] = w
+        return ende
 
     def acc(self, i):
         a = self.j["accessors"][i]
@@ -78,7 +92,15 @@ class Figur:
     def unter(self, i):
         return [i] + [k for c in self.N[i].get("children", []) for k in self.unter(c)]
 
-    def pose(self, k):
+    def gehen(self, z):
+        self.stand("Walk", z)
+        return self.pose(0, frei=True)
+
+    def stramm(self, k, blick=0.0):
+        self.stand("TPose", 0)
+        return self.pose(k, blick=blick)
+
+    def pose(self, k, frei=False, blick=0.0):
         """Netze [(Punkte, Normalen, Dreiecke, Texturkoordinaten)] in Metern, Füße auf y = 0"""
         W, n = self.welt(), self.name
         p = lambda q: W[n[q]][:3, 3]
@@ -99,8 +121,10 @@ class Figur:
         # Kopf hoch, Blick geradeaus
         R = achse(re, 0.20)
         dreh("Head", R if (R @ vor)[1] > 0 else R.T)
+        if blick:
+            dreh("Head", achse(auf, blick))
         gerade = p("HeadTop_End") - p("Head")
-        for q, v in (("Left", -1), ("Right", 1)):  # Arme anlegen, Hände gestreckt an der Hosennaht
+        for q, v in () if frei else (("Left", -1), ("Right", 1)):  # Arme anlegen, Hände gestreckt an der Hosennaht
             n1 = -auf + re * v * 0.20 + vor * 0.02
             dreh(q + "Arm", richte(p(q + "ForeArm") - p(q + "Arm"), n1))
             dreh(q + "ForeArm", richte(p(q + "Hand") - p(q + "ForeArm"), -auf + re * v * 0.03 + vor * 0.16))
@@ -150,8 +174,10 @@ class Figur:
                 N = np.einsum("vab,vb->va", M[:, :3, :3], N)
                 aus.append([P, N / np.linalg.norm(N, axis=1, keepdims=True), self.acc(q["indices"]).reshape(-1, 3).astype(np.uint32), self.acc(A["TEXCOORD_0"]).astype(float)])
         u = min(a[0][:, 1].min() for a in aus)
+        mitte = p("Hips") * [1, 0, 1]
         o = max(a[0][:, 1].max() for a in aus) if k == 0 else None
         for a in aus:
             a[0][:, 1] -= u
-        self.kopf = (self.kopf[0] - [0, u, 0], self.kopf[1])
+            a[0] -= mitte
+        self.kopf = (self.kopf[0] - [0, u, 0] - mitte, self.kopf[1])
         return aus, vor, o

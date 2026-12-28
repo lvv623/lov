@@ -22,8 +22,8 @@ SPP = int(sys.argv[6]) if len(sys.argv) > 6 else 48
 PLAN = {
     "stern": (72, (640, 720), (0.70, 5.6, 1.0, 17)),
     "blaulicht": (126, (720, 640), (0.5, 5.2, 1.15, 16)),
-    "sanduhr": (108, (560, 760), (0.86, 6.0, 1.35, 20)),
-    "soldat": (216, (660, 900), (1.23, 6.6, 1.42, 12.2)),
+    "sanduhr": (108, (760, 760), (0.86, 6.0, 1.35, 20)),
+    "soldat": (236, (660, 900), (1.23, 6.6, 1.42, 12.2)),
     "grab": (90, (700, 760), (0.72, 6.0, 1.15, 17.5)),
     "hammer": (108, (900, 760), (0.66, 5.6, 1.5, 21)),
 }
@@ -39,12 +39,15 @@ def w(x):
 
 TMP = tempfile.mkdtemp()
 zahl = [0]
+kipp = [np.eye(3), np.zeros(3)]  # zusätzliche Drehung um einen Punkt für den ganzen Gegenstand
 
 
 def netz(P, F, N=None, uv=None, mat=None, licht=None):
     """Netz als PLY ablegen und mit Material laden"""
     zahl[0] = (zahl[0] + 1) % 40
     f = f"{TMP}/{zahl[0]}.ply"
+    P = (np.asarray(P) - kipp[1]) @ kipp[0].T + kipp[1]
+    N = None if N is None else np.asarray(N) @ kipp[0].T
     q = [np.asarray(P, np.float32)] + ([np.asarray(N, np.float32)] if N is not None else []) + ([np.asarray(uv, np.float32)] if uv is not None else [])
     k = ["x", "y", "z"] + (["nx", "ny", "nz"] if N is not None else []) + (["u", "v"] if uv is not None else [])
     F = np.asarray(F, np.int32)
@@ -209,7 +212,9 @@ def blaulicht(z, D):
 
 
 def sanduhr(z, D):
-    k = 0.30 + 0.45 * z  # Anteil, der schon durch ist
+    k = 0.10 + 0.50 * max(0, z - 0.35)  # Anteil, der schon durch ist
+    q = np.clip(z / 0.62, 0, 1)  # wird umgedreht, schwingt kurz nach und steht
+    kipp[:] = achse(np.array([0, 0, 1.0]), np.pi * (1 - q) ** 2.2 - 0.05 * np.sin(np.clip((z - 0.45) * 9, 0, np.pi))), np.array([0, 0.86, 0])
     a = np.linspace(-1, 1, 110)
     r = 0.032 + 0.35 * np.sin(np.pi * 0.80 * np.abs(a) ** 0.92) ** 1.35
     y = 0.86 + a * 0.62
@@ -268,22 +273,37 @@ if fig:
 
 
 def soldat(z, D):
-    g = w((z - 1.95) / 0.42) + 0.05 * np.sin(np.clip((z - 2.37) * 9, 0, np.pi)) * (z > 2.37)
-    netze, vor, _ = fig.pose(g)
-    dreh = achse(np.array([0, 1.0, 0]), -np.arctan2(vor[0], vor[2]))
-    # atmet ganz leicht
-    M = D @ dreh
-    o = [netz((P + [0, 0.0015 * np.sin(z * 2.4) * 4 * w((np.mean(P[:, 1]) - 0.2)), 0]) @ M.T, F, Q @ M.T, uv, mat=STOFF) for P, Q, F, uv in netze]
+    """marschiert von links herein, dreht sich zur Kamera, blickt zur Person und salutiert"""
+    ry = np.array([0, 1.0, 0])
+
+    def vorn(x):
+        netze, v, _ = x
+        M = achse(ry, -np.arctan2(v[0], v[2]))
+        return [(P @ M.T, Q @ M.T, F, uv) for P, Q, F, uv in netze], M @ fig.kopf[0], fig.kopf[1]
+
+    steht = w((z - 0.92) / 0.42)
+    blick = 0.42 * w((z - 2.32) / 0.28) * (1 - w((z - 2.72) / 0.22))
+    gruss = w((z - 2.78) / 0.34) + 0.05 * np.sin(np.clip((z - 3.12) * 10, 0, np.pi)) * (z > 3.12)
+    A = vorn(fig.stramm(gruss, blick)) if steht > 0 else None
+    G = vorn(fig.gehen(0.12 + z * 0.95)) if steht < 1 else None
+    if A and G:
+        netze = [(a[0] * steht + g[0] * (1 - steht), a[1] * steht + g[1] * (1 - steht), a[2], a[3]) for a, g in zip(A[0], G[0])]
+        m, l = A[1] * steht + G[1] * (1 - steht), A[2]
+    else:
+        netze, m, l = A or G
+    # Drehung zur Kamera, danach leichtes Wiegen und Atmen
+    M = achse(ry, np.radians(72 - 60 * w((z - 0.80) / 0.62) + 1.6 * np.sin(z * 1.7)))
+    atem = 0.005 * np.sin(z * 2.6)
+    netze = [(P + ry * (atem * np.clip((P[:, 1:2] - 0.9) / 0.5, 0, 1)), Q / np.linalg.norm(Q, axis=1, keepdims=True), F, uv) for P, Q, F, uv in netze]
+    o = [netz(P @ M.T, F, Q @ M.T, uv, mat=STOFF) for P, Q, F, uv in netze]
     # klassischer Stahlhelm: Kuppel mit leicht ausgestelltem Rand
-    m, l = fig.kopf
     e = np.linspace(0, np.pi / 2, 30)
     hx, hy = 0.70 * l, 0.62 * l
     aussen = [(hx * 1.17, 0.0), (hx * 1.18, 0.006), (hx * 1.07, 0.030)] + [(hx * np.cos(x) if x < 1.57 else 1e-4, 0.04 + hy * np.sin(x)) for x in e]
     innen = [(1e-4, hy * 0.9), (hx * 0.8, hy * 0.4), (hx * 0.98, 0.01), (hx * 1.17, 0.0)]
     nick = achse(np.array([1.0, 0, 0]), 0.10)
-    vz = np.array([vor[0], 0, vor[2]]) / np.hypot(vor[0], vor[2])
-    um = M @ (m + [0, 0.55 * l, 0] + vz * 0.10 * l)
-    o.append(dreher(innen + aussen[1:], R=D @ nick @ np.diag([1.0, 1.0, 1.14]), um=um, glatt=35, mat=HELM))
+    um = M @ (m + [0, 0.55 * l + atem, 0.10 * l])
+    o.append(dreher(innen + aussen[1:], R=M @ achse(ry, blick) @ nick @ np.diag([1.0, 1.0, 1.14]), um=um, glatt=35, mat=HELM))
     return o
 
 
@@ -381,7 +401,7 @@ def hammer(z, D):
     ]
 
 
-GRAD = {"stern": (-42, 46), "blaulicht": (0, 0), "sanduhr": (-14, 16), "soldat": (30, -14), "grab": (24, 6), "hammer": (-34, -20)}[NAME]
+GRAD = {"stern": (-330, 24), "blaulicht": (0, 0), "sanduhr": (-14, 16), "soldat": (30, -14), "grab": (24, 6), "hammer": (-34, -20)}[NAME]
 dev = oidn.NewDevice()
 oidn.CommitDevice(dev)
 
@@ -415,7 +435,7 @@ for j in [int(x) for x in sys.argv[7:]] or range(I, min(ANZ, int(os.environ.get(
     if os.path.exists(ziel) and len(sys.argv) < 8:
         continue
     k = j / (ANZ - 1)
-    D = achse(np.array([0, 1.0, 0]), np.radians(GRAD[0] + (GRAD[1] - GRAD[0]) * (1 - (1 - k) ** 1.6)))
+    D = achse(np.array([0, 1.0, 0]), np.radians(GRAD[0] + (GRAD[1] - GRAD[0]) * (1 - (1 - k) ** (3.2 if NAME == "stern" else 1.6))))
     s = {"type": "scene", "i": {"type": "path", "max_depth": 9}, "kam": KAM, "u": UMG}
     for q, o in enumerate(globals()[NAME](j / 60, D)):
         s[f"o{q}"] = o

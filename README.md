@@ -354,4 +354,6 @@ Vorbereitung in `scripts/doppel/`: `aufbereiten.py sauber|maske` (Logo entfernen
 
 Gegenstände für `DoppelVier`: `sachen.py` rechnet Chromstern, Blaulicht, Sanduhr, Soldat, Richterhammer und Grabstein mit Kerze per Pfadverfolgung (Mitsuba 3, entrauscht mit OIDN) als freigestellte WebP-Folgen; `figur.py` bringt die Soldatenfigur (`Soldier.glb` aus den three.js-Beispielen) in Haltung bis zum Gruß und liefert ihre Texturen (in Oliv umgefärbt). Die Lichter je Gegenstand (`STIMMUNG`) passen zum Bild dahinter. Lage, Zeitpunkt und Größe stehen als `ding` in `szenen.ts`.
 
+Effekte in `DoppelVier` (je Szene in `szenen.ts`): `frost` friert die Person ein, schneidet sie aus und legt eine weiße Kontur darum; `wisch` sind Wischblenden mit gerichteter Unschärfe; `maske` lässt die Person der vorigen Szene durchs Bild laufen und deckt die neue auf (braucht `vorher.png`, das letzte Bild davor); `zitter` sind einzelne Stöße (RGB, Stottern, Zoom, Glitch, nur Hintergrund, Nachbeben). Bässe und Hi-Hats (`bass.json`, `hats.json`) rütteln das Bild leicht mit.
+
 Aufnahmen, Lieder und Texte (`worte.json`) liegen in `public/doppel/` und sind nicht im Repository.
