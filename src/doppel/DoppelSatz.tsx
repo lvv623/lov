@@ -17,7 +17,7 @@ export const satzBilder = (n: SatzName): number => Math.round((plan[n].dauer + 0
 const B = 1920, H = 1280, AS = B / H, HOCH = 576 / 1024, VERSCHLUSS = 1.1 / 60, RAND = 0.88;
 type Daten = { saetze: Satz[]; kopf: [number, number][]; bass: number[]; hats: number[]; schnitte: number[] };
 const FRAG = KOPF + `
-uniform float typ,mos,rau,hell,versatz,roll,rot,blitz,fa,gh,gp,hs,ps,anteil,gl,neu;uniform sampler2D O;uniform vec4 l,r,kw,wq,tc,tz,cw;uniform vec3 oL,oW,kan,kl,tj;uniform vec4 cj;uniform vec2 ht,pol,wj,cc,hw,od;
+uniform float typ,mos,rau,hell,versatz,roll,rot,blitz,fa,gh,gp,hs,ps,anteil,gl,neu,kv;uniform sampler2D O;uniform vec4 l,r,kw,wq,tc,tz,cw;uniform vec3 oL,oW,kan,kl,tj;uniform vec4 cj;uniform vec2 ht,pol,wj,cc,hw,od;
 uniform vec3 h0,h1c,h2,p0,p1,p2,w0,w1,w2;
 vec2 roh(){return uv;}
 vec2 U;
@@ -75,6 +75,8 @@ void main(){
     c*=1.-.5*sch*(1.-a);float aa=smoothstep(.12,.88,ta.a);c=mix(c,mix(wg,kl,ta.g/max(ta.a,.001)),aa);
     vec2 fs=lage(l,kam(uv,kw,1.5),1.5);float m=pers(fs,0.),sp=pers(fs+vec2(.02,-.012),4.5);
     c*=1.-.5*sp;c=mix(c,ramp(p0,p1,p2,tP(bild(fs,0.))*1.05),m);
+    // auf Wunsch bleiben kleine Wörter vor der Person, damit der ganze Satz lesbar ist
+    if(kv>.5){float ak=aa*smoothstep(.3,.6,ta.g/max(ta.a,.001));c*=1.-.45*alt(w+sv*.7,3.2).g*m*(1.-ak);c=mix(c,kl,ak);}
     // das neue Wort steht vor der Person und rutscht mit dem nächsten Wort hinter sie
     float an=smoothstep(.12,.88,tn.a);c*=1.-.35*jung(w+sv,4.).a*(1.-an)*m;c=mix(c,mix(mix(wg,kl,tn.g/max(tn.a,.001)),vec3(1.,.99,.96),neu*.7),an);
   }
@@ -131,7 +133,7 @@ export const DoppelSatz: React.FC<{ name: SatzName }> = ({ name }) => {
       return {
         tz: [cam[0], cam[1], cam[2], S1], tc, cc: wort ? [wort.x, wort.y] : [0, 0], cw: [ew[0], ew[1], ew[2], ew[3]], neu: wort ? Math.exp(-Math.max(0, z - wort.t) * 11) : 0, kl: rgb(s.farbe ?? "#ffffff"),
         oL: o ? [((o.x - cam[0]) * cam[2]) / B + 0.5, ((o.y + druck - fall * 900 - cam[1]) * cam[2]) / H + 0.5, (og * cam[2]) / H] : [0.5, 0.5, 1], od: o ? [FORM[o.n], 1] : [1, 1], oW: [o ? klemm(oz1 / 0.05) * (nx ? klemm(rest / 0.1) : 1) * klemm(((X.W[o.wort].bis ?? 1e9) - z) / 0.1) : 0, o ? (o.auf ? 0.25 * fall : -0.06 * Math.exp(-oz1 * 7) * Math.cos(oz1 * 14)) + 0.004 * Math.sin(z * 2.3) + 0.003 * pr : 0, 0],
-        rgbW, kan: [1, 1, 1], gl, hw: [0, 0], wq: [wx0 + vx, vy, 1 + vz + 0.06 * Math.abs(wx0), vr], gr: [B, H], t: z, typ: s.typ, mos: weich(mos), rau: s.typ ? 3 : 6, hell: (s.hell ?? 1) * (0.95 + 0.17 * Math.exp(-seitT * 6)), versatz: Math.sin(z * 0.8) + fort,
+        rgbW, kan: [1, 1, 1], gl, hw: [0, 0], wq: [wx0 + vx, vy, 1 + vz + 0.06 * Math.abs(wx0), vr], gr: [B, H], t: z, typ: s.typ, kv: d.saetze[i].vorn ? 1 : 0, mos: weich(mos), rau: s.typ ? 3 : 6, hell: (s.hell ?? 1) * (0.95 + 0.17 * Math.exp(-seitT * 6)), versatz: Math.sin(z * 0.8) + fort,
         roll: s.k === "fassade" ? fort * 0.5 : s.k === "perlen" ? 0.24 + ab * 0.05 : 0.12 + fort * 0.06, rot: s.k === "fassade" ? 1 : -1, blitz: Math.max(weiss, s.ein === "blitz" && ab < 0.09 ? 0.6 * (1 - ab / 0.09) : s.ein === "mosaik" && !erst && ab < 0.06 ? 0.4 * (1 - ab / 0.06) : 0),
         l, r, ht, kw, fa: HOCH, gh: 1.75, gp: s.typ ? 2.6 : 1.9, hs: 0.05, ps: 0.045, pol: s.polizei ? [0, 0.5].map((v) => s.polizei! * Math.max(0, Math.cos(((z - ph) / takt - v) * 2 * Math.PI)) ** 1.6 * klemm(ab / 0.15) * klemm(rest / 0.12)) : [0, 0],
         h0: F[0], h1c: F[1], h2: F[2], p0: F[3], p1: F[4], p2: F[5], w0: F[6], w1: F[7], w2: F[8],

@@ -4,7 +4,7 @@ import { klemm, raus, weich } from "../freierfall/glas";
 /** Wort: Text, Zeit, Wirkung */
 export type Eintrag = [string, number, string?];
 /** g = große Zeile; ding = Gegenstand hinter dem letzten Wort; auf = Gegenstand, der oben auf dem ersten Wort landet; einzel = jede Zeile füllt allein das Bild und wird von der nächsten abgelöst */
-export type Satz = { ab: number; /** Ausschnitte aus der Aufnahme gemessen (scripts/doppel/sicht.py), sonst aus satzszenen.ts */ sicht?: [number, number, ([number, number, number] | undefined)?][]; einzel?: boolean; zeilen: { g?: number; w: Eintrag[]; ding?: string; auf?: string }[] };
+export type Satz = { ab: number; /** Ausschnitte aus der Aufnahme gemessen (scripts/doppel/sicht.py), sonst aus satzszenen.ts */ sicht?: [number, number, ([number, number, number] | undefined)?][]; einzel?: boolean; /** kleine Zeilen vor der freigestellten Person */ vorn?: boolean; zeilen: { g?: number; w: Eintrag[]; ding?: string; auf?: string }[] };
 export type Wort = { w: string; t: number; fx?: string; g: boolean; x: number; y: number; b: number; h: number; zeile: number; /** nur bei einzel: Streckung nach oben, Ende, danach Lücke bis zum nächsten Wort */ sy?: number; bis?: number; luecke?: boolean };
 export type Block = { ab: number; bis: number; W: Wort[]; b: number; h: number; ding?: { n: string; x: number; y: number; h: number; wort: number; auf: boolean }; ziele: Ziel[]; ende: number };
 type Ziel = { t: number; x: number; y: number; z: number };

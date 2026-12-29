@@ -51,7 +51,6 @@ export const BILDER: Record<"fuenf" | "sechs" | "sieben" | "acht", Bild[]> = {
   sieben: [
     { typ: 0, art: "fett", f: ORANGE, ein: "hart" },
     { typ: 0, art: "fett", f: ROT, ein: "mosaik" },
-    { typ: 1, art: "schreib", f: frei("#ff3d4f"), k: "lichter", ein: "blitz", farbe: "#ffd36b" },
     { typ: 0, art: "fett", f: GRUEN, ein: "wisch", polizei: 0.75 },
     { typ: 0, art: "fett", f: LILA, ein: "blitz", polizei: 0.9 },
     { typ: 0, art: "fett", f: ORANGE, ein: "mosaik" },
@@ -90,6 +89,7 @@ export const BILDER: Record<"fuenf" | "sechs" | "sieben" | "acht", Bild[]> = {
     { typ: 0, art: "fett", f: ORANGE, ein: "blitz" },
     { typ: 0, art: "fett", f: GRUEN, ein: "mosaik" },
     { typ: 0, art: "fett", f: ROT, ein: "blitz" },
+    { typ: 0, art: "fett", f: GRUEN, ein: "wischl" },
     { typ: 0, art: "fett", f: LILA, ein: "mosaik", spiegel: true },
     { typ: 0, art: "fett", f: ORANGE, ein: "wisch" },
     { typ: 0, art: "fett", f: GRUEN, ein: "mosaik" },
