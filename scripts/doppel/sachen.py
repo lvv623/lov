@@ -30,6 +30,12 @@ PLAN = {
     "krone": (76, (800, 640), (0.50, 5.6, 1.75, 17)),
     "herz": (104, (800, 720), (0.08, 6.0, 0.6, 27)),
     "wuerfel": (84, (900, 700), (0.62, 6.0, 2.3, 19)),
+    "flugzeug": (90, (1000, 560), (0.0, 7.0, 0.55, 17.5)),
+    "eiffel": (80, (620, 900), (1.53, 9.0, 0.9, 22.0)),
+    "rose": (96, (700, 800), (0.55, 6.0, 2.1, 24)),
+    "parfum": (80, (640, 760), (0.86, 6.0, 1.35, 20.5)),
+    "diamant": (80, (800, 700), (-0.24, 6.0, 1.3, 20.5)),
+    "fussball": (80, (720, 720), (0.62, 6.0, 1.2, 17)),
 }
 ANZ, (B, H), (ZY, AB, KY, FOV) = PLAN[NAME]
 rng = np.random.default_rng(4)
@@ -148,10 +154,16 @@ STIMMUNG = {
     "krone": ((1.0, 0.45, 0.42), (1.0, 0.86, 0.66), 0.8),
     "herz": ((0.45, 1.0, 0.72), (0.72, 0.50, 1.0), 0.75),
     "wuerfel": ((1.0, 0.72, 0.60), (0.45, 0.55, 1.0), 0.95),
+    "flugzeug": ((1.0, 0.72, 0.45), (0.45, 0.62, 1.0), 0.95),
+    "eiffel": ((1.0, 0.70, 0.42), (0.55, 0.62, 1.0), 1.0),
+    "rose": ((1.0, 0.70, 0.55), (0.60, 0.62, 1.0), 0.95),
+    "parfum": ((1.0, 0.62, 0.55), (0.62, 0.66, 1.0), 0.9),
+    "diamant": ((1.0, 0.74, 0.45), (0.40, 0.55, 1.0), 1.0),
+    "fussball": ((0.80, 0.90, 1.0), (0.50, 0.60, 1.0), 0.8),
 }
 
 
-def studio():
+def studio(hinten=False):
     """Umgebung: dunkler Boden, Horizont, weiches Hauptlicht, farbige Kantenlichter und viele kleine Lichter der Stadt zum Spiegeln"""
     h, b = 512, 1024
     y, x = np.mgrid[:h, :b]
@@ -169,13 +181,16 @@ def studio():
     feld(0, 80, 180, 8, 1.6 * st, (1, 1, 1))
     feld(-112, 18, 20, 44, 11, li)
     feld(118, 18, 20, 44, 11, re)
+    if NAME in ("parfum", "diamant"):  # helle Fläche hinter dem Glas, damit es von innen leuchtet
+        feld(180, -4, 62, 44, 0.8 if NAME == "parfum" else 0.5, (1, 0.93, 0.86), 34)
+        feld(0, -4, 62, 44, 0.25, (1, 0.93, 0.86), 34)
     q = np.random.default_rng(12)
     for _ in range(150):
         a, e, d = q.uniform(-180, 180), q.normal(6, 9), q.uniform(0.5, 1.9)
         f = np.array([(1, 0.72, 0.42), (1, 0.9, 0.78), (0.55, 0.72, 1), li, re][q.integers(5)])
         dd = np.hypot(((az - a + 180) % 360 - 180) * np.cos(np.radians(el)), el - e)
         E[:] = E + (np.clip((d - dd) / 0.3, 0, 1) * q.uniform(1.5, 9))[..., None] * f
-    return {"type": "envmap", "bitmap": mi.Bitmap(E.astype(np.float32)), "to_world": T().rotate([0, 1, 0], 180), "scale": 1.0, "visibility": "secondary"}
+    return {"type": "envmap", "bitmap": mi.Bitmap(E.astype(np.float32)), "to_world": T().rotate([0, 1, 0], 180), "scale": 1.0, **({} if hinten else {"visibility": "secondary"})}
 
 
 def stern(z, D):
@@ -575,7 +590,346 @@ def glattnetz(P, F, mat):
     return netz(P[F].reshape(-1, 3), np.arange(len(F) * 3).reshape(-1, 3), E.reshape(-1, 3), mat=mat)
 
 
-GRAD = {"stern": (-330, 24), "blaulicht": (0, 0), "sanduhr": (-14, 16), "soldat": (30, -14), "grab": (24, 6), "hammer": (-34, -20), "mikro": (-30, 24), "krone": (-42, 14), "herz": (-16, 10), "wuerfel": (-20, 14)}[NAME]
+ior = [0]
+zwei = lambda m: {"type": "twosided", "a": m}
+
+
+def gitter(P, rund_=False):
+    """Fläche aus einem Punktgitter (Zeilen, Spalten, 3) mit weichen Normalen"""
+    a, b = P.shape[:2]
+    N_ = np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0))
+    if rund_:
+        N_[:, 0] = N_[:, -1] = N_[:, 0] + N_[:, -1]
+    N_ /= np.linalg.norm(N_, axis=2, keepdims=True) + 1e-12
+    j, i = np.meshgrid(np.arange(a - 1), np.arange(b - 1), indexing="ij")
+    k = (j * b + i).ravel()
+    v, u = np.meshgrid(np.linspace(0, 1, a), np.linspace(0, 1, b), indexing="ij")
+    return P.reshape(-1, 3), np.concatenate([np.stack([k, k + 1, k + b], 1), np.stack([k + 1, k + b + 1, k + b], 1)]), N_.reshape(-1, 3), np.stack([u.ravel(), v.ravel()], 1)
+
+
+@functools.lru_cache
+def aussenhaut():
+    """Lack des Flugzeugs: weiß, dunkelblauer Bauch, Fensterreihen, Türen und Blechstöße"""
+    h, b = 2048, 1024  # längs, rundum
+    v, u = np.mgrid[:h, :b]
+    v, w_ = (v + 0.5) / h, (u + 0.5) / b * 360
+    c = np.ones((h, b, 3)) * np.array([0.80, 0.81, 0.83])
+    bauch = np.clip((np.abs((w_ - 270 + 180) % 360 - 180) * -1 + 62) / 1.5, 0, 1)[..., None]
+    c = c * (1 - bauch) + np.array([0.03, 0.07, 0.24]) * bauch
+    c *= 1 - 0.18 * (np.abs((v * 26) % 1 - 0.5) > 0.488)[..., None]
+    for seite in (0, 180):  # Winkel 0/180 liegen seitlich
+        d = np.abs((w_ - seite - (14 if seite == 0 else -14) + 180) % 360 - 180)
+        f = (np.abs((v * 96) % 1 - 0.5) < 0.23) & (d < 6.0) & (v > 0.17) & (v < 0.80)
+        c[f] = (0.012, 0.016, 0.026)
+        for t0 in (0.145, 0.825):
+            rand = (np.abs(v - t0) < 0.012) & (d < 16) & ~((np.abs(v - t0) < 0.0105) & (d < 15))
+            c[rand] = (0.25, 0.26, 0.28)
+    d = np.abs((w_ - 90 + 180) % 360 - 180)
+    fr = (v > 0.052) & (v < 0.074) & (d < 58) & (np.abs((d / 19.5) % 1 - 0.5) < 0.45)
+    c[fr] = (0.010, 0.013, 0.02)
+    return c
+
+
+def tragflaeche(wurzel, spitze, t0, t1, dick, hoch=(0, 1.0, 0)):
+    """Flügel mit Profil: Vorderkante an Wurzel und Spitze, Tiefe t0 -> t1 nach hinten (-x)"""
+    q = np.linspace(0, 1, 40)
+    f = dick * 5 * (0.2969 * np.sqrt(q) - 0.126 * q - 0.3516 * q**2 + 0.2843 * q**3 - 0.1036 * q**4)
+    um_x, um_y = np.r_[q[::-1], q[1:]], np.r_[f[::-1], -f[1:] * 0.6]
+    v = np.linspace(0, 1, 24)[:, None, None]
+    kante = np.array(wurzel) * (1 - v) + np.array(spitze) * v
+    t = t0 * (1 - v) + t1 * v
+    enden = np.concatenate([kante[..., :] - um_x[None, :, None] * t * np.array([1.0, 0, 0]) + um_y[None, :, None] * t * np.array(hoch)], 0)
+    return gitter(enden)
+
+
+def flugzeug(z, D):
+    """Verkehrsflugzeug kommt aus der Tiefe, legt sich in die Kurve und schwebt"""
+    an = 1 - (1 - np.clip(z / 0.62, 0, 1)) ** 3
+    roll, gier, nick = np.radians(34 * (1 - an) + 13 - 5 * z), np.radians(-40 + 9 * z - 16 * (1 - an)), np.radians(9 - 7 * (1 - an) + 1.2 * np.sin(z * 3))
+    M = achse(np.array([0, 1.0, 0]), gier) @ achse(np.array([0, 0, 1.0]), nick) @ achse(np.array([1.0, 0, 0]), roll)
+    um = np.array([1.9, 0.8, -13.0]) * (1 - an) + [0.06, 0.02 + 0.015 * np.sin(z * 4), 0]
+    A = np.stack([[0, 0, -1.0], [-1.0, 0, 0], [0, 1.0, 0]], 1)  # Drehachse y des Rumpfs zeigt nach hinten, Winkel 90° nach oben
+    s = np.linspace(0, 1, 90)
+    lang, rr = 2.9, 0.158
+    prof = [(max(1e-4, rr * (np.sqrt(max(0.0, 1 - (1 - x / 0.13) ** 2)) ** 1.15 if x < 0.13 else 1 - 0.90 * (max(0.0, x - 0.70) / 0.30) ** 1.7)), x * lang) for x in s**1.15]
+    hinten = np.array([[1.0, 0, 0], [0, 1.0, 0], [0, 0, 1.0]])
+    lack_ = {"type": "principled", "base_color": bild(aussenhaut()), "roughness": 0.22, "specular": 0.5, "clearcoat": 0.8, "clearcoat_gloss": 0.95}
+    weiss, blau, grau = lack(rgb(0.76, 0.77, 0.80), 0.25, 0.7), lack(rgb(0.022, 0.055, 0.21), 0.2, 0.9), lack(rgb(0.42, 0.44, 0.47), 0.32, 0.4)
+    lage = lambda p: (np.asarray(p) @ hinten.T) @ M.T + um
+    o = [dreher(prof, n=128, R=M @ A, um=um + M @ np.array([lang * 0.47, 0, 0]), mat=lack_)]
+
+    def flaeche(q, mat):
+        P, F, N_, uv = q
+        o.append(netz(lage(P), F, N_ @ M.T, uv, mat=zwei(mat)))
+
+    for r_ in (-1, 1):
+        flaeche(tragflaeche((0.36, -0.075, 0.06 * r_), (-0.52, 0.10, 1.42 * r_), 0.62, 0.17, 0.115), grau)
+        flaeche(tragflaeche((-0.52, 0.10, 1.42 * r_), (-0.70, 0.30, 1.47 * r_), 0.17, 0.07, 0.09, (0, 0.1, -1.0 * r_)), blau)
+        flaeche(tragflaeche((-1.12, 0.05, 0.03 * r_), (-1.42, 0.11, 0.52 * r_), 0.32, 0.13, 0.10), grau)
+        ort = np.array([0.30, -0.215, 0.47 * r_])
+        gondel = [(0.074, 0.02), (0.088, 0.0), (0.098, 0.012), (0.106, 0.10), (0.103, 0.24), (0.078, 0.38), (0.070, 0.38)]
+        o.append(dreher(gondel[2:], n=72, R=M @ A, um=lage(ort), mat=zwei(weiss)))
+        o.append(dreher(gondel[:3], n=72, R=M @ A, um=lage(ort), mat=zwei(metall((0.86, 0.87, 0.9), 0.1))))
+        o.append(dreher([(0.074, 0.02), (0.080, 0.07)], n=72, R=M @ A, um=lage(ort), mat=zwei(metall((0.3, 0.3, 0.32), 0.4))))
+        o.append(dreher([(1e-4, 0.035), (0.012, 0.045), (0.024, 0.066), (0.080, 0.07)], n=72, R=M @ A, um=lage(ort), mat=zwei(metall((0.10, 0.10, 0.12), 0.35))))
+        for k in range(20):
+            w0 = k * 2 * np.pi / 20 + z * 40
+            c, q = np.array([0, np.cos(w0), np.sin(w0)]), np.array([0, -np.sin(w0), np.cos(w0)])
+            B4 = np.array([ort + c * 0.022 + q * 0.004, ort + c * 0.077 + q * 0.012, ort + c * 0.077 - q * 0.008 - [0.02, 0, 0], ort + c * 0.022 - q * 0.004 - [0.02, 0, 0]]) - [0.045, 0, 0]
+            o.append(netz(lage(B4), [[0, 1, 2], [0, 2, 3]], mat=zwei(metall((0.45, 0.46, 0.5), 0.25))))
+        o.append(dreher([(1e-4, 0.52), (0.02, 0.47), (0.045, 0.36), (0.050, 0.30)], n=48, R=M @ A, um=lage(ort), mat=zwei(metall((0.35, 0.32, 0.30), 0.35))))
+        flaeche(tragflaeche((0.10, -0.10, 0.47 * r_), (0.06, -0.02, 0.47 * r_), 0.42, 0.40, 0.06, (0, 0, 1.0)), weiss)
+    flaeche(tragflaeche((-1.02, 0.10, 0), (-1.46, 0.60, 0), 0.40, 0.19, 0.09, (0, 0, 1.0)), blau)
+    return o
+
+
+@functools.lru_cache
+def turmteile():
+    """Eiffelturm als Fachwerk aus einzelnen Stäben (Höhe 3, Mitte unten 0/0/0)"""
+    P, F = [], []
+
+    def stab(a, b, d):
+        a, b = np.array(a, float), np.array(b, float)
+        v = b - a
+        n = np.linalg.norm(v)
+        if n < 1e-6:
+            return
+        v /= n
+        x = np.cross(v, [0, 1.0, 0] if abs(v[1]) < 0.9 else [1.0, 0, 0])
+        x /= np.linalg.norm(x)
+        y = np.cross(v, x)
+        o = sum(len(q) for q in P)
+        P.append(np.array([e + (sx * x + sy * y) * d for e in (a, b) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]))
+        F.append(np.array([[0, 1, 5], [0, 5, 4], [1, 2, 6], [1, 6, 5], [2, 3, 7], [2, 7, 6], [3, 0, 4], [3, 4, 7], [0, 2, 1], [0, 3, 2], [4, 5, 6], [4, 6, 7]]) + o)
+
+    def kasten(y0, y1, h):
+        o = sum(len(q) for q in P)
+        P.append(np.array([[sx * h, y, sz * h] for y in (y0, y1) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]))
+        F.append(np.array([[0, 5, 1], [0, 4, 5], [1, 6, 2], [1, 5, 6], [2, 7, 3], [2, 6, 7], [3, 4, 0], [3, 7, 4], [0, 1, 2], [0, 2, 3], [4, 6, 5], [4, 7, 6]]) + o)
+
+    aussen = lambda y: float(np.interp(y, [0, 0.12, 0.30, 0.52, 0.80, 1.06, 1.4, 1.9, 2.4, 2.72], [0.600, 0.530, 0.440, 0.352, 0.262, 0.200, 0.148, 0.098, 0.066, 0.052]))
+    breit = lambda y: float(np.interp(y, [0, 0.52, 1.06, 1.30], [0.215, 0.165, 0.125, 0.13]))
+    ys = np.r_[np.linspace(0, 0.52, 7), np.linspace(0.56, 1.06, 8)[0:]]
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            ecke = lambda y, i, k: (sx * (aussen(y) - i * breit(y)), y, sz * (aussen(y) - k * breit(y)))
+            for y0, y1 in zip(ys, ys[1:]):
+                for i, k in ((0, 0), (0, 1), (1, 0), (1, 1)):
+                    stab(ecke(y0, i, k), ecke(y1, i, k), 0.0125)
+                for a, b in (((0, 0), (0, 1)), ((0, 0), (1, 0)), ((1, 1), (0, 1)), ((1, 1), (1, 0))):
+                    stab(ecke(y0, *a), ecke(y1, *b), 0.0058)
+                    stab(ecke(y0, *b), ecke(y1, *a), 0.0058)
+                    stab(ecke(y1, *a), ecke(y1, *b), 0.0065)
+                    m = (y0 + y1) / 2
+                    stab(ecke(m, *a), ecke(m, *b), 0.0035)
+            o = sum(len(q) for q in P)
+            P.append(np.array([[sx * (0.49 + a * 0.155), y, sz * (0.49 + b * 0.155)] for y in (-0.05, 0.015) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]))
+            F.append(np.array([[0, 5, 1], [0, 4, 5], [1, 6, 2], [1, 5, 6], [2, 7, 3], [2, 6, 7], [3, 4, 0], [3, 7, 4], [4, 6, 5], [4, 7, 6]]) + o)
+    yo = np.linspace(1.10, 2.72, 22) ** 1.0
+    for y0, y1 in zip(yo, yo[1:]):
+        for (ax, az), (bx, bz) in zip(((-1, -1), (1, -1), (1, 1), (-1, 1)), ((1, -1), (1, 1), (-1, 1), (-1, -1))):
+            h0, h1 = aussen(y0), aussen(y1)
+            stab((ax * h0, y0, az * h0), (ax * h1, y1, az * h1), 0.011 - 0.0022 * (y0 - 1.1))
+            stab((ax * h0, y0, az * h0), (bx * h1, y1, bz * h1), 0.0052)
+            stab((bx * h0, y0, bz * h0), (ax * h1, y1, az * h1), 0.0052)
+            stab((ax * h1, y1, az * h1), (bx * h1, y1, bz * h1), 0.0048)
+            if y0 < 1.9:
+                stab(((ax * 0.62 + bx * 0.38) * h0, y0, (az * 0.62 + bz * 0.38) * h0), ((ax * 0.62 + bx * 0.38) * h1, y1, (az * 0.62 + bz * 0.38) * h1), 0.0052)
+                stab(((ax * 0.38 + bx * 0.62) * h0, y0, (az * 0.38 + bz * 0.62) * h0), ((ax * 0.38 + bx * 0.62) * h1, y1, (az * 0.38 + bz * 0.62) * h1), 0.0052)
+    # Plattformen mit Geländer, Bögen unter der ersten
+    for y0, h, hh in ((0.52, 0.405, 0.045), (1.06, 0.235, 0.04), (2.72, 0.085, 0.05)):
+        kasten(y0, y0 + hh * 0.55, h)
+        for q in np.linspace(-h, h, int(h * 90)):
+            for a, b in ((q, h), (q, -h), (h, q), (-h, q)):
+                stab((a, y0 + hh * 0.55, b), (a, y0 + hh * 1.25, b), 0.0022)
+        for a, b, c, d in ((-h, h, h, h), (-h, -h, h, -h), (h, -h, h, h), (-h, -h, -h, h)):
+            stab((a, y0 + hh * 1.25, b), (c, y0 + hh * 1.25, d), 0.0042)
+    kasten(0.565, 0.62, 0.30)
+    kasten(1.10, 1.145, 0.16)
+    kasten(2.76, 2.83, 0.055)
+    kasten(2.83, 2.88, 0.034)
+    stab((0, 2.86, 0), (0, 3.10, 0), 0.009)
+    stab((0, 3.08, 0), (0, 3.24, 0), 0.0045)
+    w_ = np.linspace(0.06, np.pi - 0.06, 27)
+    for tx, tz, nx, nz in ((1, 0, 0, 1), (1, 0, 0, -1), (0, 1, 1, 0), (0, 1, -1, 0)):
+        for tief in (0.0, 0.06):
+            pkt = lambda r, x: (tx * r * np.cos(x) + nx * (aussen(0.06 + 0.44 * np.sin(x)) - 0.01 - tief), 0.06 + (r + 0.045) * np.sin(x) * 0.98, tz * r * np.cos(x) + nz * (aussen(0.06 + 0.44 * np.sin(x)) - 0.01 - tief))
+            for a, b in zip(w_, w_[1:]):
+                stab(pkt(0.36, a), pkt(0.36, b), 0.0075)
+                stab(pkt(0.405, a), pkt(0.405, b), 0.0075)
+                stab(pkt(0.36, a), pkt(0.405, b), 0.0035)
+                stab(pkt(0.405, a), pkt(0.36, b), 0.0035)
+    return np.concatenate(P), np.concatenate(F)
+
+
+def eiffel(z, D):
+    """Eiffelturm wächst beim Auftauchen kurz aus dem Boden und dreht sich langsam"""
+    P, F = turmteile()
+    f = 1 + 0.05 * np.exp(-z * 9) * np.sin(z * 26)
+    eisen = {"type": "principled", "base_color": rgb(0.27, 0.155, 0.085), "metallic": 0.35, "roughness": 0.42, "specular": 0.5}
+    return [netz((P * [1, f, 1]) @ D.T, F, mat=zwei(eisen))]
+
+
+def rose(z, D):
+    """Rose: die Blütenblätter falten sich von innen nach außen auf"""
+    auf = 0.14 + 0.86 * w(z / 1.15)
+    rs = np.random.default_rng(9)
+    o = []
+    samt = rau(256, 256, [(1.0, 9, 0.35), (2.2, 2.2, 0.35)], 21)
+    n = 34
+    for i in range(n):
+        q = (i + 0.5) / n
+        phi = i * 2.39996 + rs.normal(0, 0.10)
+        offen = auf * np.clip(q * 1.25 - 0.10, 0, 1) ** 1.15
+        lang = 0.42 + 0.50 * q**0.8
+        weit = np.radians(100 - 46 * q)
+        a, b = 34, 41
+        v, u = np.linspace(0, 1, a)[:, None], np.linspace(-1, 1, b)[None]
+        # Winkel gegen die Senkrechte längs des Blatts: geschlossen eiförmig, offen nach außen gelegt, Rand rollt sich um
+        winkel = np.radians((1 - offen) * (62 - 118 * v) + offen * (38 + 62 * v)) + np.radians(95) * offen * np.clip((v - 0.80) / 0.20, 0, 1) ** 1.6
+        winkel = winkel + 0.10 * np.sin(u * 5 + i) * v**2
+        kante = 1 - 0.30 * np.abs(u) ** 2.6 + 0.02 * np.sin(u * 9 + i * 2) + 0.05 * np.exp(-((u / 0.16) ** 2)) * (q > 0.4)
+        ds = lang * kante / (a - 1)
+        r_ = 0.02 + 0.07 * q + np.cumsum(np.sin(winkel) * ds, 0)
+        y = np.cumsum(np.cos(winkel) * ds, 0) - 0.10 * q
+        r_ = np.maximum(r_, 0.012 + 0.05 * q)
+        w_ = phi + u * weit * (0.45 + 0.55 * np.sin(np.clip(v * 1.25, 0, 1) * np.pi / 2)) * (1 - 0.42 * offen)
+        P = np.stack([r_ * np.cos(w_), y + 0.62, r_ * np.sin(w_)], -1)
+        P, F, N_, uv = gitter(P)
+        tief = (0.55 + 0.45 * q) * (1 + 0.10 * rs.normal())
+        bl = np.clip(0.75 + 0.25 * np.linspace(0, 1, 256)[:, None] + 0.10 * samt, 0.35, 1.25)[..., None] * np.array([0.30, 0.003, 0.012]) * tief
+        o.append(netz(P @ D.T, F, N_ @ D.T, uv, mat=zwei({"type": "principled", "base_color": bild(bl), "roughness": 0.62, "specular": 0.25, "sheen": 0.6, "sheen_tint": 0.7})))
+    gruen = {"type": "principled", "base_color": rgb(0.035, 0.115, 0.022), "roughness": 0.45, "specular": 0.4}
+    o.append(dreher([(1e-4, 0.44), (0.09, 0.48), (0.125, 0.55), (0.10, 0.62), (0.04, 0.65)], n=48, R=D, mat=zwei(gruen)))
+    o.append(dreher([(0.040, -0.95), (0.034, -0.2), (0.036, 0.30), (0.055, 0.46)], n=36, R=D, mat=zwei(gruen)))
+
+    def blatt(fuss, richt, lang, breit_, hang):
+        v, u = np.linspace(0, 1, 40)[:, None], np.linspace(-1, 1, 25)[None]
+        form = np.sin(np.pi * v**0.8) ** 0.85 * (1 + 0.05 * np.sin(v * 70)) * breit_
+        x, s_ = v * lang, u * form
+        y = 0.35 * lang * v - hang * v**2 + np.abs(u) * form * 0.35 + 0.010 * np.sin(v * 40 - np.abs(u) * 9)
+        c, d = np.cos(richt), np.sin(richt)
+        P, F, N_, uv = gitter(np.stack([fuss[0] + (x * c - s_ * d), fuss[1] + y + 0 * u, fuss[2] + (x * d + s_ * c)], -1))
+        g = np.linspace(0, 1, 256)
+        ader = np.exp(-(((g - 0.5) / 0.012) ** 2))[None] + 0.6 * (np.abs(((np.linspace(0, 1, 256)[:, None] * 11 - np.abs(g - 0.5)[None] * 7) % 1) - 0.5) < 0.04)
+        bl = np.array([0.028, 0.095, 0.020]) * (1 + 0.8 * np.clip(ader, 0, 1))[..., None]
+        o.append(netz(P @ D.T, F, N_ @ D.T, uv, mat=zwei({"type": "principled", "base_color": bild(bl), "roughness": 0.36, "specular": 0.5})))
+
+    for k in range(5):
+        blatt((0.07 * np.cos(k * 1.257), 0.50, 0.07 * np.sin(k * 1.257)), k * 1.257, 0.42, 0.06, 0.30 + 0.25 * auf)
+    blatt((0.02, 0.10, 0.02), 0.45, 0.72, 0.20, 0.32)
+    blatt((-0.02, -0.12, 0.02), 2.75, 0.66, 0.19, 0.30)
+    return o
+
+
+def quader(hx, hy, hz, r_, n=22):
+    """Quader mit runden Kanten"""
+    u = np.linspace(-1, 1, n)
+    H_, P, F = np.array([hx, hy, hz]), [], []
+    for a in range(3):
+        for s in (-1, 1):
+            X, Y = np.meshgrid(u, u, indexing="ij")
+            p = np.zeros((n, n, 3))
+            p[..., a], p[..., (a + 1) % 3], p[..., (a + 2) % 3] = s, X, Y
+            j, i = np.meshgrid(np.arange(n - 1), np.arange(n - 1), indexing="ij")
+            k = (j * n + i).ravel() + len(P) * n * n
+            g = [np.stack([k, k + n, k + 1], 1), np.stack([k + 1, k + n, k + n + 1], 1)]
+            F += g if s > 0 else [x[:, ::-1] for x in g]
+            # Stützstellen in die Rundung legen: äußere Punkte dicht am Rand
+            t = np.sign(p) * np.where(np.abs(p) > 0.999, 1.0, np.abs(p) ** 0.45)
+            P.append((t * H_).reshape(-1, 3))
+    P = np.concatenate(P)
+    kern = np.clip(P, -(H_ - r_), H_ - r_)
+    N_ = (P - kern) / (np.linalg.norm(P - kern, axis=1, keepdims=True) + 1e-9)
+    return kern + N_ * r_, np.concatenate(F), N_
+
+
+def parfum(z, D):
+    """Parfümflakon aus dickem Glas mit bernsteinfarbenem Duft, der beim Auftauchen schwappt"""
+    neig = achse(np.array([0, 0, 1.0]), -0.10 + 0.05 * np.exp(-z * 4) * np.cos(z * 13)) @ D
+    um = np.array([0, 0.62, 0])
+    o = []
+    P, F, N_ = quader(0.56, 0.62, 0.25, 0.10)
+    glas = {"type": "dielectric", "int_ior": 1.5, "ext_ior": 1.0}
+    o.append(netz(P @ neig.T + um, F, N_ @ neig.T, mat=glas))
+    P, F, N_ = quader(0.46, 0.50, 0.150, 0.06)
+    welle = 0.10 * np.exp(-z * 2.6) * np.sin(z * 12) + 0.10
+    P = P + [0, 0.02, 0]
+    oben = 0.22 + welle * P[:, 0] * 1.0
+    P[:, 1] = np.where(P[:, 1] > oben, oben, P[:, 1])  # Flüssigkeitsspiegel
+    a = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]])
+    F = F[np.linalg.norm(a, axis=1) > 1e-10]
+    o.append(netz(P @ neig.T + um, F, mat={"type": "dielectric", "int_ior": 1.36, "ext_ior": 1.5, "specular_transmittance": rgb(1.0, 0.50, 0.22)}))
+    silber, gold = metall((0.90, 0.90, 0.92), 0.10), metall((0.98, 0.76, 0.42), 0.16)
+    ko = um + neig @ np.array([0, 0.60, 0])
+    o.append(dreher([(0.20, 0.0), (0.205, 0.02), (0.205, 0.07), (0.17, 0.09), (0.12, 0.09)], n=96, R=neig, um=ko, mat=gold))
+    o.append(dreher([(1e-4, 0.52), (0.150, 0.52), (0.172, 0.50), (0.178, 0.47), (0.178, 0.12), (0.172, 0.10), (0.10, 0.10)], n=128, R=neig, um=ko, mat={"type": "principled", "base_color": rgb(0.02, 0.02, 0.024), "roughness": 0.12, "specular": 0.6, "clearcoat": 1.0, "clearcoat_gloss": 0.97}))
+    o.append(dreher([(0.180, 0.13), (0.186, 0.135), (0.186, 0.165), (0.180, 0.17)], n=128, R=neig, um=ko, mat=silber))
+    o.append(dreher([(0.012, -1.02), (0.012, 0.0)], n=16, R=neig, um=ko, mat=zwei({"type": "diffuse", "reflectance": rgb(0.7, 0.7, 0.7)})))
+    return o
+
+
+def diamant(z, D):
+    """geschliffener Diamant (Brillant) dreht sich, gekippt zur Kamera"""
+    from scipy.spatial import ConvexHull
+
+    ring = lambda n, r_, y, v=0.0: [(r_ * np.cos((k + v) * 2 * np.pi / n), y, r_ * np.sin((k + v) * 2 * np.pi / n)) for k in range(n)]
+    P = np.array(ring(8, 0.56, 0.325) + ring(8, 0.80, 0.195, 0.5) + ring(16, 1.0, 0.018) + ring(16, 1.0, -0.018) + ring(8, 0.225, -0.70, 0.5) + [(0, -0.875, 0)])
+    h = ConvexHull(P)
+    F = h.simplices.copy()
+    falsch = (np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]) * h.equations[:, :3]).sum(1) < 0
+    F[falsch] = F[falsch][:, ::-1]
+    M = achse(np.array([1.0, 0, 0]), 0.42 + 0.05 * np.sin(z * 3)) @ achse(np.array([0, 0, 1.0]), -0.16) @ D @ achse(np.array([0, 1.0, 0]), z * 0.9)
+    P = P[F].reshape(-1, 3) @ M.T  # jede Facette mit eigener, ebener Normale
+    N_ = np.cross(P[1::3] - P[::3], P[2::3] - P[::3])
+    N_ = np.repeat(N_ / np.linalg.norm(N_, axis=1, keepdims=True), 3, 0)
+    F = np.arange(len(P)).reshape(-1, 3)
+    return [netz(P, F, N_, mat={"type": "dielectric", "int_ior": ior[0], "ext_ior": 1.0})]
+
+
+@functools.lru_cache
+def ballhaut():
+    """klassischer Ball aus 12 Fünfecken und 20 Sechsecken: Farbe und Höhe (Nähte)"""
+    g = (1 + 5**0.5) / 2
+    E = np.array([(0, s, t * g) for s in (-1, 1) for t in (-1, 1)] + [(s, t * g, 0) for s in (-1, 1) for t in (-1, 1)] + [(t * g, 0, s) for s in (-1, 1) for t in (-1, 1)], float)
+    E /= np.linalg.norm(E[0])
+    S_ = []
+    for a in range(12):
+        for b in range(a):
+            for c in range(b):
+                if min(E[a] @ E[b], E[b] @ E[c], E[a] @ E[c]) > 0.4:
+                    m = E[a] + E[b] + E[c]
+                    S_.append(m / np.linalg.norm(m))
+    h, b = 1024, 2048
+    v, u = np.mgrid[:h, :b]
+    t, w_ = (v + 0.5) / h * np.pi - np.pi / 2, (u + 0.5) / b * 2 * np.pi
+    d = np.stack([np.cos(t) * np.cos(w_), np.sin(t), np.cos(t) * np.sin(w_)], -1)
+    q = np.concatenate([(d @ E.T) / 0.9393, (d @ np.array(S_).T) / 0.9149], -1)
+    art = q.argmax(-1)
+    s = np.sort(q, -1)
+    naht = np.clip((s[..., -1] - s[..., -2]) / 0.022, 0, 1)
+    f = np.where((art < 12)[..., None], np.array([0.014, 0.014, 0.017]), np.array([0.80, 0.80, 0.79]))
+    f = f * (0.35 + 0.65 * np.clip(naht * 1.6, 0, 1))[..., None]
+    return f, naht * (2 - naht)
+
+
+def fussball(z, D):
+    """Fußball fällt herein, springt zweimal auf und rollt aus"""
+    hoch, start = 1.5 * max(0.0, 1 - (z / 0.20) ** 2) if z < 0.20 else 0.0, 0.20
+    for d, g in ((0.30, 0.34), (0.18, 0.10), (0.10, 0.03)):
+        v = (z - start) / d
+        if 0 <= v < 1:
+            hoch = g * 4 * v * (1 - v)
+        start += d
+    platt = 1 - 0.14 * np.exp(-(((z - 0.21) / 0.025) ** 2)) - 0.06 * np.exp(-(((z - 0.51) / 0.025) ** 2))
+    M = np.diag([1 / platt**0.5, platt, 1 / platt**0.5]) @ achse(np.array([0.35, 0.2, -1.0]) / np.linalg.norm([0.35, 0.2, 1.0]), 1.2 + 5.2 * (1 - np.exp(-z * 1.9)))
+    f, n_ = ballhaut()
+    leder = {"type": "bumpmap", "t": bild(np.repeat((n_ + 0.012 * rau(1024, 2048, [(1.6, 1.6, 1.0)], 5))[..., None], 3, 2), True), "scale": 0.05, "b": {"type": "principled", "base_color": bild(f), "roughness": 0.30, "specular": 0.5, "clearcoat": 0.6, "clearcoat_gloss": 0.85}}
+    x = np.linspace(-np.pi / 2, np.pi / 2, 120)
+    return [dreher([(max(0.62 * np.cos(q), 1e-4), 0.62 * np.sin(q)) for q in x], n=240, glatt=60, R=M, um=[0, 0.62 * platt + hoch, 0], mat=leder)]
+
+
+GRAD = {"stern": (-330, 24), "blaulicht": (0, 0), "sanduhr": (-14, 16), "soldat": (30, -14), "grab": (24, 6), "hammer": (-34, -20), "mikro": (-30, 24), "krone": (-42, 14), "herz": (-16, 10), "wuerfel": (-20, 14), "flugzeug": (0, 0), "eiffel": (18, 40), "rose": (-20, 14), "parfum": (-38, -14), "diamant": (-40, 26), "fussball": (0, 0)}[NAME]
 dev = oidn.NewDevice()
 oidn.CommitDevice(dev)
 
@@ -601,19 +955,38 @@ def ruhig(a):
     return o
 
 
+GLAS = NAME in ("parfum", "diamant")
 UMG = mi.load_dict(studio())
+UMG2 = mi.load_dict(studio(True)) if GLAS else None  # durch Glas muss die Umgebung auch direkt zu sehen sein
 KAM = mi.load_dict({"type": "perspective", "fov": FOV, "fov_axis": "y", "to_world": T().look_at([0, KY, AB], [0, ZY, 0], [0, 1, 0]), "film": {"type": "hdrfilm", "width": B, "height": H, "pixel_format": "rgba", "rfilter": {"type": "box"}}, "sampler": {"type": "independent", "sample_count": SPP}})
 os.makedirs(f"{ZIEL}/{NAME}", exist_ok=True)
+
+
+def belichte(j, D, farbe):
+    s = {"type": "scene", "i": {"type": "path", "max_depth": 18 if GLAS else 9}, "kam": KAM, "u": UMG}
+    for q, o in enumerate(globals()[NAME](j / 60, D)):
+        s[f"o{q}"] = o
+    if not GLAS:
+        return np.array(mi.render(mi.load_dict(s), spp=SPP, seed=j))
+    form = np.array(mi.render(mi.load_dict(s), spp=12, seed=j))[..., 3:] if farbe in (0, 1) else np.ones((H, B, 1))
+    s["u"] = UMG2
+    x = np.array(mi.render(mi.load_dict(s), spp=SPP, seed=j * 3 + farbe))
+    return np.concatenate([x[..., :3] * form, form], -1) if NAME == "parfum" else np.concatenate([x[..., :3], form], -1)
+
+
 for j in [int(x) for x in sys.argv[7:]] or range(I, min(ANZ, int(os.environ.get("BIS", ANZ))), N):
     ziel = f"{ZIEL}/{NAME}/{j:03d}.webp"
     if os.path.exists(ziel) and len(sys.argv) < 8:
         continue
     k = j / (ANZ - 1)
     D = achse(np.array([0, 1.0, 0]), np.radians(GRAD[0] + (GRAD[1] - GRAD[0]) * (1 - (1 - k) ** (3.2 if NAME == "stern" else 1.6))))
-    s = {"type": "scene", "i": {"type": "path", "max_depth": 9}, "kam": KAM, "u": UMG}
-    for q, o in enumerate(globals()[NAME](j / 60, D)):
-        s[f"o{q}"] = o
-    x = np.array(mi.render(mi.load_dict(s), spp=SPP, seed=j))
+    kanal = []
+    for farbe, ior[0] in enumerate((2.38, 2.42, 2.47) if NAME == "diamant" else (0,)):  # Diamant: Rot, Grün und Blau brechen verschieden stark
+        kanal.append(belichte(j, D, farbe))
+    if len(kanal) == 3:
+        for q in kanal:
+            q[..., :3] *= kanal[1][..., 3:]
+    x = np.dstack([kanal[0][..., 0], kanal[1][..., 1], kanal[2][..., 2], kanal[1][..., 3]]) if len(kanal) == 3 else kanal[0]
     a = np.clip(x[..., 3], 0, 1)
     c = np.nan_to_num(x[..., :3])
     # erst zusammendrücken, dann entrauschen: helle Glanzstellen bleiben ruhig

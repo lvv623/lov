@@ -3,9 +3,9 @@ import { klemm, raus, weich } from "../freierfall/glas";
 
 /** Wort: Text, Zeit, Wirkung */
 export type Eintrag = [string, number, string?];
-/** g = große Zeile; ding = Gegenstand hinter dem letzten Wort; auf = Gegenstand, der oben auf dem ersten Wort landet */
-export type Satz = { ab: number; zeilen: { g?: number; w: Eintrag[]; ding?: string; auf?: string }[] };
-export type Wort = { w: string; t: number; fx?: string; g: boolean; x: number; y: number; b: number; h: number; zeile: number };
+/** g = große Zeile; ding = Gegenstand hinter dem letzten Wort; auf = Gegenstand, der oben auf dem ersten Wort landet; einzel = jede Zeile füllt allein das Bild und wird von der nächsten abgelöst */
+export type Satz = { ab: number; /** Ausschnitte aus der Aufnahme gemessen (scripts/doppel/sicht.py), sonst aus satzszenen.ts */ sicht?: [number, number, ([number, number, number] | undefined)?][]; einzel?: boolean; zeilen: { g?: number; w: Eintrag[]; ding?: string; auf?: string }[] };
+export type Wort = { w: string; t: number; fx?: string; g: boolean; x: number; y: number; b: number; h: number; zeile: number; /** nur bei einzel: Streckung nach oben, Ende, danach Lücke bis zum nächsten Wort */ sy?: number; bis?: number; luecke?: boolean };
 export type Block = { ab: number; bis: number; W: Wort[]; b: number; h: number; ding?: { n: string; x: number; y: number; h: number; wort: number; auf: boolean }; ziele: Ziel[]; ende: number };
 type Ziel = { t: number; x: number; y: number; z: number };
 export const GROSS = "400 $ Anton";
@@ -21,9 +21,10 @@ export const mass = (w: string, schrift: string): [number, number] => {
   return v;
 };
 /** Seitenverhältnis der Gegenstände */
-export const FORM: Record<string, number> = { mikro: 700 / 800, krone: 800 / 640, herz: 800 / 720, sanduhr: 1, wuerfel: 900 / 700 };
+export const FORM: Record<string, number> = { mikro: 700 / 800, krone: 800 / 640, herz: 800 / 720, sanduhr: 1, wuerfel: 900 / 700, flugzeug: 1000 / 560, eiffel: 620 / 900, rose: 700 / 800, parfum: 640 / 760, diamant: 800 / 700, fussball: 1 };
 
 export const setze = (s: Satz, bis: number, breite: number, hoehe: number, art: Art): Block => {
+  if (s.einzel) return einzeln(s, bis);
   // jede große Zeile füllt die Breite, kleine Zeilen sind gleich hoch; danach alles gemeinsam in den Rahmen einpassen
   if (!s.zeilen.length) return { ab: s.ab, bis, W: [], b: 0, h: 0, ziele: [{ t: s.ab, x: 0, y: 0, z: 1 }], ende: s.ab };
   const Z = s.zeilen.map((z) => {
@@ -49,6 +50,18 @@ export const setze = (s: Satz, bis: number, breite: number, hoehe: number, art: 
   const letzt = W[W.length - 1].t, frei = bis - letzt, ende = letzt + (frei < 0.62 ? 0.03 : klemm(frei * 0.36, 0.2, 0.45));
   ziele.push({ t: ende, x: 0, y: 0, z: Math.min(1, 1800 / b) });
   return { ab: s.ab, bis, W, b, h: y * k, ding, ziele, ende };
+};
+/** Einzelne Wörter: jede Zeile füllt für sich das Doppelbild, wie in Doppel.tsx */
+const einzeln = (s: Satz, bis: number): Block => {
+  const W: Wort[] = [], voll = 1600, hoch = 660; let ding: Block["ding"];
+  s.zeilen.forEach((z, i) => {
+    const m = z.w.map((q) => mass(q[0], GROSS)), ver = m[0][1], summe = m.reduce((a, q) => a + q[0] / ver, 0) + 0.24 * (z.w.length - 1), dh = 840, db = z.ding ? dh * FORM[z.ding] * 0.94 : 0, platz = voll - db + (z.ding ? 60 : 0);
+    const h = Math.min(platz / summe, 560), sy = klemm(hoch / h, 1, 1.75), letzt = z.w[z.w.length - 1][1], naechst = s.zeilen[i + 1]?.w[0][1] ?? bis, ende = Math.min(naechst, letzt + (z.ding ? 1.6 : 1.05));
+    let x = -(summe * h + db) / 2;
+    z.w.forEach((q, k) => { const b = (m[k][0] / ver) * h; W.push({ w: q[0], t: q[1], fx: q[2], g: true, x: x + b / 2, y: 0, b, h, zeile: i, sy, bis: ende, luecke: ende < naechst - 0.05 || i === s.zeilen.length - 1 }); x += b + 0.24 * h; });
+    if (z.ding) ding = { n: z.ding, x: x - 0.24 * h + db / 2, y: 0, h: dh, wort: W.length - 1, auf: false };
+  });
+  return { ab: s.ab, bis, W, b: voll, h: hoch, ding, ziele: s.zeilen.map((z) => ({ t: z.w[0][1] - 0.05, x: 0, y: 0, z: 1 })), ende: bis };
 };
 /** Stand der Kamera (x, y, Zoom): gedämpftes Anfahren jedes Ziels ohne Überschwingen */
 export const fahrt = (B: Block, t: number): [number, number, number] => {

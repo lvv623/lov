@@ -101,7 +101,7 @@ export const DoppelSatz: React.FC<{ name: SatzName }> = ({ name }) => {
     // die Zeichenfläche wird für die Kamera zur Bildzeit bemalt (etwas weiter gefasst), die Teilbelichtungen rechnen die Bewegung dazu
     const jetzt = fahrt(X, t), tc = [jetzt[0], jetzt[1], jetzt[2] * RAND, 0];
     const lagen = (z: number): Werte => {
-      const ph = einsatz(z), ab = z - X.ab, rest = X.bis - z, fort = klemm(ab / (X.bis - X.ab)), nummer = BI[i].sicht.findLastIndex((q) => z >= q[0]), si = s.sicht[Math.max(0, nummer)], cam = fahrt(X, z);
+      const ph = einsatz(z), ab = z - X.ab, rest = X.bis - z, fort = klemm(ab / (X.bis - X.ab)), sicht = d.saetze[i].sicht ?? s.sicht ?? [[0, 0.96]], nummer = sicht.findLastIndex((q) => z >= q[0]), si = sicht[Math.max(0, nummer)], cam = fahrt(X, z);
       const mos = Math.max(s.ein === "mosaik" && !erst ? klemm(1 - ab / 0.2) : 0, nx?.ein === "mosaik" ? klemm(1 - rest / 0.13) : 0);
       const k2 = Math.floor((z - ph) / (2 * takt)), p2 = (z - ph - k2 * 2 * takt) / Math.min(0.55, takt), ht: [number, number] = [0, 0]; if (z > 1 && p2 > 0 && p2 < 1) ht[((k2 % 2) + 2) % 2] = Math.pow(Math.sin(Math.PI * p2), 0.8);
       const [wx, wy, wr, wz] = wackel(stoesse, z, 0.7), [px, py, pr, pz] = schlag(z, 0.4, takt, ph), seitT = ((z - ph) % takt + takt) % takt;
@@ -109,7 +109,7 @@ export const DoppelSatz: React.FC<{ name: SatzName }> = ({ name }) => {
       const folgeX = cam[0] / B * 0.05, folgeY = cam[1] / H * 0.05, naeh = Math.log(Math.max(1, cam[2])) * 0.10;
       const kw = [0.005 * wx + 0.0009 * px + 0.0015 * Math.sin(z * 1.9) - folgeX, 0.007 * wy + 0.0013 * py + 0.002 * Math.sin(z * 1.5 + 1) - folgeY, 0.0055 * wr + 0.0008 * pr + 0.0015 * Math.sin(z * 1.1), 1.05 + 0.026 * wz + 0.05 * pz + naeh];
       const q = klemm(z * 60, 0, d.kopf.length - 1.001), q0 = Math.floor(q), schnitt = d.schnitte.some((c) => c * 60 > q0 && c * 60 <= q0 + 1.01), [hx, hy] = d.kopf[q0].map((x, m) => (schnitt ? x : misch(x, d.kopf[q0 + 1][m], q - q0)));
-      const zoom = si[1] * (1 - 0.05 * fort), halb = (zoom * (s.typ ? AS : 0.75) * HOCH) / 2, fest = (x: number): number => klemm(x, 0.004 + halb, 0.996 - halb), fy = (y: number): number => klemm(y, zoom / 2, 1 - zoom / 2), m = si[2];
+      const zoom = si[1] * (1 - 0.05 * fort), halb = (zoom * (s.typ ? AS : 0.75) * HOCH) / 2, fest = (x: number): number => klemm(x, 0.004 + halb, 0.996 - halb), fy = (y: number): number => klemm(y, zoom / 2, 1 - zoom / 2), m = si[2] ?? undefined;
       const cy = m ? fy(m[2]) : fy(hy + zoom * 0.27), l = s.typ === 0 ? [fest(m ? m[0] : hx), cy, zoom, 1] : m ? [m[0], m[2], zoom, 1] : [hx - 0.13 * zoom * AS * HOCH, klemm(hy + zoom * 0.13, 0, 1 - zoom / 2), zoom, 1], r = [fest(m ? m[1] : hx), fy(cy + 0.01), zoom * 0.965, s.spiegel ? -1 : 1];
       // Wisch, Stöße, Bässe und Hi-Hats bewegen die ganze Fläche
       const ri = s.ein === "wisch" ? 1 : s.ein === "wischl" ? -1 : 0, ra = nx?.ein === "wisch" ? 1 : nx?.ein === "wischl" ? -1 : 0, wx0 = ri * -0.85 * (1 - klemm(ab / 0.2)) ** 3 + ra * 0.75 * klemm(1 - rest / 0.13) ** 2.6;
@@ -120,7 +120,7 @@ export const DoppelSatz: React.FC<{ name: SatzName }> = ({ name }) => {
         const p = z - w.t; if (p < 0 || p > 0.6) continue; const e = Math.exp(-p * 10) * klemm(p / 0.015), a = w.g ? 1 : 0.35;
         vx += a * e * Math.sin(p * 108 + w.t) * 0.0042; vy += a * e * Math.sin(p * 91 + 1 + w.t) * 0.0058; vr += a * e * Math.sin(p * 77 + 2) * 0.0026;
         // Punch-Zoom: betonte Wörter reißen das ganze Bild kurz heran, auf einem Basstreffer noch kräftiger
-        if (w.g) { const voll = w.fx || d.bass.some((b) => Math.abs(b - w.t) < 0.07) ? 0.2 : 0.11; vz += voll * raus(klemm(p / 0.05), 3) * Math.exp(-Math.max(0, p - 0.05) * 11); }
+        if (w.g) { const voll = (w.fx && w.fx !== "tipp") || d.bass.some((b) => Math.abs(b - w.t) < 0.07) ? 0.2 : 0.11; vz += voll * raus(klemm(p / 0.05), 3) * Math.exp(-Math.max(0, p - 0.05) * 11); }
         if (w.fx === "zitter") { rgbW += 0.006 * Math.exp(-p * 6); gl += p < 0.3 ? 0.11 * (1 - p / 0.3) : 0; vz += 0.03 * e; }
         if (w.fx === "foto") weiss = Math.max(weiss, 0.75 * Math.exp(-p * 13), p > 0.17 ? 0.55 * Math.exp(-(p - 0.17) * 14) : 0);
         if (w.fx === "riss" && p > 0.28) { const pp = p - 0.28, f = Math.exp(-pp * 8); vx += f * Math.sin(pp * 100) * 0.007; vy += f * Math.sin(pp * 88 + 1) * 0.008; vz += 0.04 * f; }
@@ -130,7 +130,7 @@ export const DoppelSatz: React.FC<{ name: SatzName }> = ({ name }) => {
       const oz1 = o ? z - oAb : -1, fall = o?.auf ? 1 - raus(oz1 / 0.2, 1.6) : 0, feder = oz1 > 0 ? 1 - Math.exp(-oz1 * 15) * Math.cos(oz1 * 17) : 0, og = o ? o.h * (o.auf ? 1 : 0.5 + 0.5 * feder) : 1, druck = o?.auf ? stauch(oz1) * X.W[o.wort].h * 0.5 : 0;
       return {
         tz: [cam[0], cam[1], cam[2], S1], tc, cc: wort ? [wort.x, wort.y] : [0, 0], cw: [ew[0], ew[1], ew[2], ew[3]], neu: wort ? Math.exp(-Math.max(0, z - wort.t) * 11) : 0, kl: rgb(s.farbe ?? "#ffffff"),
-        oL: o ? [((o.x - cam[0]) * cam[2]) / B + 0.5, ((o.y + druck - fall * 900 - cam[1]) * cam[2]) / H + 0.5, (og * cam[2]) / H] : [0.5, 0.5, 1], od: o ? [FORM[o.n], 1] : [1, 1], oW: [o ? klemm(oz1 / 0.05) * (nx ? klemm(rest / 0.1) : 1) : 0, o ? (o.auf ? 0.25 * fall : -0.06 * Math.exp(-oz1 * 7) * Math.cos(oz1 * 14)) + 0.004 * Math.sin(z * 2.3) + 0.003 * pr : 0, 0],
+        oL: o ? [((o.x - cam[0]) * cam[2]) / B + 0.5, ((o.y + druck - fall * 900 - cam[1]) * cam[2]) / H + 0.5, (og * cam[2]) / H] : [0.5, 0.5, 1], od: o ? [FORM[o.n], 1] : [1, 1], oW: [o ? klemm(oz1 / 0.05) * (nx ? klemm(rest / 0.1) : 1) * klemm(((X.W[o.wort].bis ?? 1e9) - z) / 0.1) : 0, o ? (o.auf ? 0.25 * fall : -0.06 * Math.exp(-oz1 * 7) * Math.cos(oz1 * 14)) + 0.004 * Math.sin(z * 2.3) + 0.003 * pr : 0, 0],
         rgbW, kan: [1, 1, 1], gl, hw: [0, 0], wq: [wx0 + vx, vy, 1 + vz + 0.06 * Math.abs(wx0), vr], gr: [B, H], t: z, typ: s.typ, mos: weich(mos), rau: s.typ ? 3 : 6, hell: (s.hell ?? 1) * (0.95 + 0.17 * Math.exp(-seitT * 6)), versatz: Math.sin(z * 0.8) + fort,
         roll: s.k === "fassade" ? fort * 0.5 : s.k === "perlen" ? 0.24 + ab * 0.05 : 0.12 + fort * 0.06, rot: s.k === "fassade" ? 1 : -1, blitz: Math.max(weiss, s.ein === "blitz" && ab < 0.09 ? 0.6 * (1 - ab / 0.09) : s.ein === "mosaik" && !erst && ab < 0.06 ? 0.4 * (1 - ab / 0.06) : 0),
         l, r, ht, kw, fa: HOCH, gh: 1.75, gp: s.typ ? 2.6 : 1.9, hs: 0.05, ps: 0.045, pol: s.polizei ? [0, 0.5].map((v) => s.polizei! * Math.max(0, Math.cos(((z - ph) / takt - v) * 2 * Math.PI)) ** 1.6 * klemm(ab / 0.15) * klemm(rest / 0.12)) : [0, 0],
@@ -145,25 +145,27 @@ export const DoppelSatz: React.FC<{ name: SatzName }> = ({ name }) => {
     if ((E[1].rgbW as number) > 0.0006) { const alle = teile.splice(0).filter((_, m, x) => m % Math.max(1, Math.ceil(x.length / 5)) === 0); for (const x of alle) [-1, 0, 1].forEach((k, m) => { const q = x.wq as number[], v0 = k * (x.rgbW as number); teile.push({ ...x, wq: [q[0] + v0, q[1] + v0 * 0.35, q[2], q[3]], kan: [0, 1, 2].map((y) => (y === m ? 3 : 0)) }); }); }
     const buehne = (c: CanvasRenderingContext2D): void => { c.translate(B / 2, H / 2); c.scale(tc[2], tc[2]); c.translate(-tc[0], -tc[1]); };
     const zeichne = (c: CanvasRenderingContext2D, q: Wort, m: number, vorn: boolean): void => {
-      const schrift = q.g ? GROSS : KLEIN[s.art], [mb, mh] = mass(q.w, schrift), f = q.h / mh, p = t - q.t, [sx, sy, sr] = vorn ? [0, 0, 0] : stoss(X, m, t);
-      c.save(); c.translate(q.x + sx, q.y + sy); c.rotate(sr); c.fillStyle = q.g ? "#f00" : "#ff0"; c.font = schrift.replace("$", "400px"); c.textBaseline = "alphabetic"; c.textAlign = "left"; c.letterSpacing = q.g ? "6px" : "0px";
+      const schrift = q.g ? GROSS : KLEIN[s.art], [mb, mh] = mass(q.w, schrift), f = q.h / mh, p = t - q.t; if (q.bis !== undefined && t >= q.bis) return; const [sx, sy, sr] = vorn ? [0, 0, 0] : stoss(X, m, t);
+      c.save(); c.translate(q.x + sx, q.y + sy); c.rotate(sr); if (q.sy) c.scale(1, q.sy); if (q.luecke) c.globalAlpha = klemm((q.bis! - t) / 0.09); c.fillStyle = q.g ? "#f00" : "#ff0"; c.font = schrift.replace("$", "400px"); c.textBaseline = "alphabetic"; c.textAlign = "left"; c.letterSpacing = q.g ? "6px" : "0px";
       if (q.fx === "druck" && o) { const k = stauch(oz); c.translate(0, q.h / 2); c.scale(1 + k * 0.22, 1 - k * 0.5); c.translate(0, -q.h / 2); }
       if (q.fx === "leer") c.globalAlpha = 1 - 0.45 * weich((p - 0.25) / 0.5);
-      if (q.fx && ["welle", "tropf", "riss", "zitter"].includes(q.fx)) {
+      if (q.fx && ["welle", "tropf", "riss", "zitter", "tipp", "sinkt"].includes(q.fx)) {
         // Buchstaben einzeln: Welle im Ton, Tropfen, Riss mit dem Herz, Zittern
         const auf = q.fx === "riss" ? riss(oz) : 0, mitte = Math.ceil(q.w.length / 2);
         [...q.w].forEach((z, k) => {
+          if (q.fx === "tipp" && k > (p + 0.03) * 26) return;
           const x = (c.measureText(q.w.slice(0, k)).width - mb / 2) * f, lg = c.measureText(z).width * f; let dx = 0, dy = 0, dr = 0;
           if (q.fx === "welle") dy = -q.h * 0.13 * Math.max(0, Math.sin(p * 13 - k * 0.75)) * Math.exp(-p * 1.1) * weich(p / 0.12);
           if (q.fx === "tropf") { const v = klemm((p - 0.12 - ((k * 7) % 5) * 0.05) / 0.5); dy = q.h * 0.16 * weich(v) * (k % 2 ? 1 : 0.45); }
           if (q.fx === "zitter") { const e = 0.25 + 0.75 * Math.exp(-p * 3); dx = q.h * 0.022 * e * Math.sin(t * 97 + k * 2.4); dy = q.h * 0.028 * e * Math.sin(t * 83 + k * 4.1); dr = 0.02 * e * Math.sin(t * 71 + k * 3); }
+          if (q.fx === "sinkt") dy = q.h * 0.3 * weich((p - 0.1 - k * 0.05) / 0.5);
           if (auf) { const r = k < mitte ? -1 : 1; dx = r * auf * q.h * 0.16; dr = r * auf * 0.09; dy = auf * q.h * 0.05; }
           c.save(); c.translate(x + lg / 2 + dx, dy); c.rotate(dr); c.scale(f, f); c.fillText(z, -lg / 2 / f, mh / 2); c.restore();
         });
-      } else { c.scale(f, f); c.fillText(q.w, -mb / 2, mh / 2); }
+      } else { const text = q.fx === "zahl" && p < 0.42 ? String(Math.round((raus(klemm(p / 0.42), 3) * 50000) / 137) * 137).replace(/\B(?=(\d{3})+$)/g, ".") : q.w; c.scale(f, f); c.textAlign = "center"; c.fillText(text, 0, mh / 2); }
       c.restore();
     };
-    const fest: Maler = (c) => { buehne(c); X.W.forEach((q, m) => { if (m < j) zeichne(c, q, m, false); }); }, vorn: Maler = (c) => { if (!wort) return; buehne(c); zeichne(c, wort, j, true); };
+    const fest: Maler = (c) => { buehne(c); X.W.forEach((q, m) => { if (m < j && (q.bis === undefined || q.zeile === X.W[j].zeile)) zeichne(c, q, m, false); }); }, vorn: Maler = (c) => { if (!wort) return; buehne(c); zeichne(c, wort, j, true); };
     const nr = String(Math.min(n, Math.round(P.dauer * 60))).padStart(4, "0");
     return {
       bilder: { F: `doppel/${name}/f/${nr}.jpg`, M: `doppel/${name}/m/${nr}.jpg`, K: s.k === "fassade" ? "freierfall/fassade.jpg" : `doppel/${s.k ?? "lichter"}.jpg`, O: o && oz > -0.03 ? `doppel/${name}/o/${o.n}/${String(klemm(Math.round(oz * 60), 0, ANZAHL[o.n] - 1)).padStart(3, "0")}.webp` : "doppel/leer.webp" } as Record<string, string>,
@@ -179,6 +181,6 @@ export const DoppelSatz: React.FC<{ name: SatzName }> = ({ name }) => {
   );
 };
 /** Zahl der gerechneten Bilder je Gegenstand */
-const ANZAHL: Record<string, number> = { sanduhr: 108, wuerfel: 84, mikro: 96, krone: 76, herz: 104 };
+const ANZAHL: Record<string, number> = { sanduhr: 108, wuerfel: 84, mikro: 96, krone: 76, herz: 104, flugzeug: 90, eiffel: 80, rose: 96, parfum: 80, diamant: 80, fussball: 80 };
 /** Krone setzt auf: das Wort wird kurz zusammengedrückt und federt zurück */
 const stauch = (z: number): number => (z < 0.17 ? 0 : 0.42 * Math.exp(-(z - 0.17) * 9) * Math.cos((z - 0.17) * 24));

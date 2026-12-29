@@ -368,4 +368,6 @@ Effekte in `DoppelVier` (je Szene in `szenen.ts`): `frost` friert die Person ein
 
 Einstellungen je Satz (Farben, Ausschnitte, Übergang) stehen in `satzszenen.ts`. Zeitstempel einer Bildschirmaufnahme gehen über `zeiten: true` in `plan.json` und `zeiten.json` im Arbeitsordner an `zwischen.py` und `kopf.py`; `sprung` in `plan.json` setzt den Takt nach einem Schnitt in der Musik neu an. Gegenstände dazu in `sachen.py`: `mikro`, `krone`, `herz`, `wuerfel`.
 
+`DoppelSieben` (26,3 s) und `DoppelAcht` (64 s) nutzen dieselbe Komponente mit weniger Text: `einzel: true` in `satz.json` zeigt je Zeile nur ein Wort, das das ganze Doppelbild füllt; volle Sätze kommen nur ab und zu, manche Szenen haben keinen Text. Weitere Wirkungen: `tipp` (Buchstabe für Buchstabe), `zahl` (zählt hoch), `sinkt`. `folge` in `plan.json` ordnet Stellen der Aufnahme um oder zeigt sie in Zeitlupe, `sicht.py` misst die Bildausschnitte je Einstellung. Gegenstände: `flugzeug`, `eiffel`, `rose`, `parfum`, `diamant`, `fussball`.
+
 Aufnahmen, Lieder und Texte (`worte.json`, `satz.json`) liegen in `public/doppel/` und sind nicht im Repository.

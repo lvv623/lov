@@ -34,7 +34,11 @@ L, C = [], {}
 for j in range(round(P["dauer"] * 60) + 2):
     z = j / 60
     if P.get("zeiten"):
-        k, i = 0, int(np.interp(z, TAKT["zeiten"], np.arange(1, len(TAKT["zeiten"]) + 1)))
+        k, q = 0, z
+        if P.get("folge"):
+            k, (t0, q0, v) = [(k, x) for k, x in enumerate(P["folge"]) if x[0] <= z + 1e-6][-1]
+            q = q0 + (z - t0) * v
+        i = int(np.interp(q, TAKT["zeiten"], np.arange(1, len(TAKT["zeiten"]) + 1)))
     else:
         k, (t0, q0, v) = [(k, x) for k, x in enumerate(P["stuecke"]) if x[0] <= z + 1e-6][-1]
         i = int(q0 + (z - t0) * v)
@@ -52,5 +56,6 @@ while a < len(L):  # je Einstellung für sich glätten
     k = np.exp(-0.5 * (np.arange(-45, 46) / 15) ** 2)
     aus[a:e] = np.stack([np.convolve(np.pad(W[:, c], 45, mode="edge"), k / k.sum(), "valid") for c in (0, 1)], 1)
     a = e
+json.dump([round(j / 60, 4) for j in range(1, len(L)) if L[j][1] != L[j - 1][1]], open(f"{Z}/{NAME}/schnitte.json", "w"))
 json.dump(np.round(aus, 4).tolist(), open(f"{Z}/{NAME}/kopf.json", "w"))
 print(NAME, len(aus), aus[::90].round(2).tolist())

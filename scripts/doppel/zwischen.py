@@ -57,6 +57,9 @@ def lade(i):
 
 def bild(j):
     z = j / 60
+    if P.get("folge"):  # [ab, Zeit in der Aufnahme, Tempo]: andere Reihenfolge oder Zeitlupe
+        t0, q0, v = [x for x in P["folge"] if x[0] <= z + 1e-6][-1]
+        z = q0 + (z - t0) * v
     if P.get("zeiten"):
         f = float(np.interp(z, TAKT["zeiten"], np.arange(1, len(TAKT["zeiten"]) + 1)))
     else:
