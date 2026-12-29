@@ -23,7 +23,7 @@ def lies(q, j):
 def lage(a, e):
     """Zoom und feste Mitte (links, rechts, Höhe); ohne Mitte folgt das Bild der Person"""
     J = np.unique(np.linspace(a * 60 + 1, e * 60 - 2, 5).round().astype(int).clip(a * 60, ENDE * 60 - 2))
-    m = np.mean([x for x in (lies("m", j) for j in J) if x is not None], 0)
+    m = np.mean([x for x in (lies("m", int(j)) for j in J) if x is not None], 0)
     k, l, s, z = cv2.connectedComponentsWithStats((m > 0.5).astype(np.uint8))
     P = sorted((q for q in range(1, k) if s[q, 4] > 0.022 * B * H), key=lambda q: -s[q, 4])
     P = [q for q in P if s[q, 4] > 0.25 * s[P[0], 4]][:2]
@@ -35,7 +35,7 @@ def lage(a, e):
         hoch = s[P[0], 3] / H
         return [round(float(np.clip(hoch * 1.3, 0.66, 0.95)), 3)] if s[P[0], 2] < 0.75 * B else [0.96, [0.36, 0.64, 0.5]]
     # niemand zu sehen: die beiden Stellen mit den meisten Einzelheiten
-    f = np.mean([x for x in (lies("f", j) for j in J) if x is not None], 0)
+    f = np.mean([x for x in (lies("f", int(j)) for j in J) if x is not None], 0)
     d = np.abs(cv2.GaussianBlur(f, (0, 0), 1) - cv2.GaussianBlur(f, (0, 0), 6)).sum(0)
     d = np.convolve(d, np.ones(97) / 97, "same") + 1e-4
     x = np.linspace(0, 1, B)
