@@ -30,6 +30,10 @@ def kopf(i):
     return [float(np.mean(x)) / b, y / h]
 
 
+# Blitzlicht und Reißschwenks zählen Bild für Bild als Schnitt: Stücke unter 5 Bildern teilen sich einen Ausschnitt
+G = [0, *P["schnitte"], 10**6]
+lang = [b - a >= 5 for a, b in zip(G, G[1:])]
+SCHNITTE = [G[n] for n in range(1, len(lang)) if lang[n] or lang[n - 1]]
 L, C = [], {}
 for j in range(round(P["dauer"] * 60) + 2):
     z = j / 60
@@ -44,7 +48,7 @@ for j in range(round(P["dauer"] * 60) + 2):
         i = int(q0 + (z - t0) * v)
     if i not in C:
         C[i] = kopf(i)
-    L.append((C[i], (k, sum(i >= c for c in P["schnitte"]))))
+    L.append((C[i], (k, sum(i >= c for c in SCHNITTE))))
 aus = np.zeros((len(L), 2))
 a = 0
 while a < len(L):  # je Einstellung für sich glätten
