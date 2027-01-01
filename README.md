@@ -373,10 +373,10 @@ Einstellungen je Satz (Farben, Ausschnitte, Übergang) stehen in `satzszenen.ts`
 Aufnahmen, Lieder und Texte (`worte.json`, `satz.json`) liegen in `public/doppel/` und sind nicht im Repository.
 
 ## Edit-Studio (App)
-`app/` ist eine Seite, die Edits direkt im Browser rechnet: Clips und Musik wählen, einen von sieben Stilen aussuchen, Songtext einfügen und mittippen, MP4 speichern. Nichts wird hochgeladen.
+`app/` ist eine Seite, die Edits direkt im Browser rechnet: Clips und Musik wählen, einen von sieben Stilen aussuchen, Songtext heraushören lassen oder einfügen, MP4 speichern. Gerechnet wird auf dem Gerät. Nur beim Heraushören geht der Ton an ElevenLabs, mit einem Schlüssel, den man in der App eingibt und der auf dem Gerät bleibt.
 
 - `js/stile.js` Farben, Schriften und Shader je Stil, `js/plan.js` Ablauf aus Text, Takt und Schnitten, `js/motor.js` zeichnet ein Bild zu einer Zeit
-- `js/quelle.js` Clips, schwarze Ränder, Freistellung, `js/ton.js` Takterkennung, `js/export.js` MP4, `js/app.js` Oberfläche
+- `js/quelle.js` Clips, schwarze Ränder, Freistellung, `js/ton.js` Takterkennung, `js/hoeren.js` Songtext heraushören und in Zeilen teilen, `js/export.js` MP4, `js/app.js` Oberfläche
 - `dinge/` eigene 3D-Gegenstände als Bildbögen
 
 Als Handy-App liegt eine Kopie samt Bibliotheken im Ordner `studio/` des Zweigs `claude/fervent-ride-do045k`, aus dem GitHub Pages die Webseite baut: <https://lvv623.github.io/lov/studio/>. Nach Änderungen an `lib/`, `dinge/` oder `schriften/` die Zahl in `sw.js` erhöhen.

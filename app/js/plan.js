@@ -12,15 +12,23 @@ export const silben = (w) => Math.max(1, (w.toLowerCase().match(/[aeiouäöüy]+
 
 /** Text in Zeilen mit Wörtern; betonte Wörter werden vorgeschlagen. Zeiten wie [01:12.5] am Zeilenanfang werden übernommen */
 export const liesText = (text, alt = []) => {
-  const frei = [...alt];
+  const frei = [...alt], neu = new Set(text.split(/\r?\n/).map((z) => z.trim()));
   return text.split(/\r?\n/).map((z) => z.trim()).filter((z) => z && !/^\[(?!\d)[^\]]*\]$/.test(z) && !/^\d+$/.test(z) && !/-->/.test(z)).map((z) => {
     const m = z.match(/^\[(\d+):(\d+(?:[.,]\d+)?)\]\s*(.*)$/), roh = (m ? m[3] : z).replace(/^["„“]|["“”]$/g, ""), w = roh.split(/\s+/).filter(Boolean); if (!w.length) return null;
     const i = frei.findIndex((x) => x.roh === roh); if (i >= 0) { const x = frei.splice(i, 1)[0]; if (m) { x.t = +m[1] * 60 + parseFloat(m[2].replace(",", ".")); x.fest = true; } return x; }
+    if (!m) { const A = new Set(w.map(nackt)), k = frei.findIndex((x) => !neu.has(x.roh) && x.w.filter((q) => A.has(nackt(q.w))).length * 2 >= Math.max(x.w.length, w.length)); if (k >= 0) return aendere(frei.splice(k, 1)[0], roh); }
     return { roh, t: m ? +m[1] * 60 + parseFloat(m[2].replace(",", ".")) : 0, fest: !!m, w: betone(w) };
   }).filter(Boolean);
 };
-const betone = (w) => {
-  const wert = w.map((x, i) => { const n = nackt(x); return FUELL.has(n) || n.length < 3 ? 0 : n.length + (dingZu(x) ? 4 : 0) + (i === w.length - 1 ? 3 : 0) + (/^\p{Lu}/u.test(x) && i ? 2 : 0) + (x === x.toUpperCase() && n.length > 2 ? 6 : 0); });
+/** Wortlaut einer Zeile ändern, Zeiten und Betonung behalten */
+export const aendere = (z, roh) => {
+  const w = roh.split(/\s+/).filter(Boolean), alt = z.w, N = betone(w), gleich = w.length === alt.length, letzt = alt[alt.length - 1]?.o;
+  z.w = N.map((x, i) => { const a = gleich ? alt[i] : alt.find((q) => nackt(q.w) === nackt(x.w)); return { w: x.w, g: a ? a.g : gleich ? x.g : false, ...(letzt === undefined ? {} : { o: gleich ? alt[i].o : w.length > 1 ? (letzt * i) / (w.length - 1) : 0 }) }; });
+  if (!z.w.some((x) => x.g)) z.w = z.w.map((x, i) => ({ ...x, g: N[i].g })); z.roh = roh; return z;
+};
+/** dauer: wie lange jedes Wort gesungen wird; lang gehaltene Wörter werden eher groß */
+export const betone = (w, dauer) => {
+  const wert = w.map((x, i) => { const n = nackt(x); return FUELL.has(n) || n.length < 3 ? 0 : n.length + (dingZu(x) ? 4 : 0) + (i === w.length - 1 ? 3 : 0) + (/^\p{Lu}/u.test(x) && i ? 2 : 0) + (x === x.toUpperCase() && n.length > 2 ? 6 : 0) + (dauer ? Math.min(4, dauer[i] * 6) : 0); });
   const g = w.map(() => false), best = (a, b) => { let k = -1; for (let i = a; i < b; i++) if (wert[i] > 0 && (k < 0 || wert[i] >= wert[k])) k = i; if (k >= 0) g[k] = true; };
   if (w.length > 6) { best(0, w.length >> 1); best(w.length >> 1, w.length); } else best(0, w.length);
   if (!g.some(Boolean)) g[w.length - 1] = true;
@@ -39,6 +47,7 @@ export const verteileZeilen = (zeilen, von, bis, ton) => {
 const naechst = (L, x, d) => { let b = x, m = d; for (const q of L) { const e = Math.abs(q - x); if (e < m) { m = e; b = q; } if (q > x + d) break; } return b; };
 /** Wortzeiten innerhalb einer Zeile: nach Silben, auf hörbare Einsätze gezogen */
 const wortZeiten = (z, bis, ton) => {
+  if (z.w.every((w) => w.o !== undefined)) { let v = -1; return z.w.map((w) => (v = Math.max(z.t + w.o, v + 0.06))); }
   const s = z.w.map((w) => silben(w.w) + 0.35), sum = s.reduce((a, b) => a + b, 0), lang = Math.min((bis - z.t) * 0.9, sum * 0.27); let x = z.t, v = -1;
   return z.w.map((w, i) => { let t = i ? naechst(ton.einsatz, x, 0.07) : z.t; t = Math.max(t, v + 0.07); v = t; x += (lang * s[i]) / sum; return t; });
 };
@@ -49,7 +58,7 @@ export const bauePlan = (p, stil) => {
   let x = 0;
   Z.forEach((z, i) => {
     const ende = Math.min(von + D, Z[i + 1]?.t ?? 1e9) - von, T = wortZeiten(z, ende + von, ton).map((q) => q - von), ab = Math.max(x, T[0] - 0.08);
-    if (ab - x > 1.3) leer(x, ab); else if (szenen.length) szenen[szenen.length - 1].bis = ab; const a0 = ab - x > 1.3 || szenen.length ? ab : 0, letzt = T[T.length - 1], bis = ende - 0.08 - letzt > 2.6 ? letzt + 1.5 : ende - (Z[i + 1] ? 0.08 : 0);
+    if (ab - x > 1.3) leer(x, ab); else if (szenen.length) szenen[szenen.length - 1].bis = ab; const a0 = ab - x > 1.3 || szenen.length ? ab : 0, letzt = T[T.length - 1], schluss = z.l ? Math.max(letzt + 0.3, z.t - von + z.l) : 0, bis = schluss && ende - schluss > 1.4 ? schluss + 0.45 : ende - 0.08 - letzt > 2.6 ? letzt + 1.5 : ende - (Z[i + 1] ? 0.08 : 0);
     let hat = false; const W = z.w.map((w, k) => { const d = p.dingeAn && !hat ? dingZu(w.w) : undefined; if (d) hat = true; return { w: w.w, t: Math.max(0, T[k]), g: w.g || !!d, d, k }; });
     szenen.push({ ab: a0, bis: Math.max(bis, a0 + 0.3), W, polizei: z.w.some((w) => POLIZEI.test(nackt(w.w))) }); x = szenen[szenen.length - 1].bis;
   });
