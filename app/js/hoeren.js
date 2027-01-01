@@ -17,7 +17,7 @@ const meldung = (status, d) => {
   const s = d?.detail?.status ?? "", t = typeof d?.detail === "string" ? d.detail : d?.detail?.message ?? "";
   if (/missing_permissions/.test(s) || /permission/i.test(t)) return new Hoerfehler("Dieser Schlüssel darf keine Sprache erkennen. Schalte bei ElevenLabs unter API Keys für ihn „Speech to Text“ frei.", true);
   if (/quota|credit/i.test(s + t) || status === 402) return new Hoerfehler("Das Guthaben bei ElevenLabs ist aufgebraucht.");
-  if (status === 401 || status === 403) return new Hoerfehler("ElevenLabs nimmt diesen Schlüssel nicht an. Kopiere ihn noch einmal komplett.", true);
+  if (status === 401 || status === 403 || (status < 429 && /api.?key/i.test(s + t))) return new Hoerfehler("ElevenLabs nimmt diesen Schlüssel nicht an. Kopiere ihn noch einmal komplett.", true);
   if (status === 429) return new Hoerfehler("ElevenLabs ist gerade ausgelastet. Versuch es in einer Minute nochmal.");
   return new Hoerfehler(`ElevenLabs hat abgelehnt (${status}). ${t}`.trim());
 };
