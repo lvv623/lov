@@ -1,5 +1,7 @@
 # Reels mit Remotion
 
+Ein GPS-Tacho fürs Handy liegt in [`cockpit/`](cockpit/README.md).
+
 Unabhängig davon liegt in [`nahfunk/`](nahfunk/README.md) ein TETRA-Detektor für den Raspberry Pi mit Handy-App.
 
 | Komposition | Inhalt |

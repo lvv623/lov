@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Fahrt-Cockpit</title>
+<meta name="claude:search" content="Digitales Auto-Cockpit fürs Handy im sportlichen Look: großer GPS-Tacho mit rotem Zeiger und Streifen in Hellblau, Dunkelblau und Rot, Tempowarner, Sportanzeigen mit G-Kräften, geschätzter Leistung und Sprintzeit, Karte mit Fahrspur und festen Blitzern zum Nachschauen im Stand, dazu Fahrtenbuch und Spiegelanzeige. Mit Probefahrt ohne GPS.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cockpit">
+<meta name="theme-color" content="#08090b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="symbol.png">
+<link rel="icon" href="symbol.png">
+<link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <div id="led" aria-hidden="true"></div>
+  <div id="meldung" role="status" hidden></div>
+
+  <main id="tacho" class="seite">
+    <div class="uhr" id="u1"></div>
+    <div class="uhr quer" id="u2"></div>
+    <div class="mitte">
+      <button id="schild" aria-haspopup="dialog"><span id="schildzahl"></span><small id="schildart"></small></button>
+      <div class="werte" id="werte"></div>
+    </div>
+  </main>
+
+  <main id="sport" class="seite" hidden>
+    <section class="karte g"><h2>G-Kräfte</h2><div id="gfeld"></div>
+      <p><span>Spitze Gas <b id="gmax"></b></span><span>Bremse <b id="gmin"></b></span><span>Kurve <b id="gquer"></b></span></p></section>
+    <section class="karte ps"><h2>Leistung, geschätzt</h2>
+      <p class="gross"><b id="ps">0</b> PS</p><div class="balken"><i id="psbalken"></i></div><p><span>Spitze <b id="psmax"></b></span></p></section>
+    <section class="karte sprint"><h2>Messung</h2>
+      <div class="wahl" id="modus"></div>
+      <p class="gross"><b id="sprintzeit">0,0</b> s</p><p id="sprinttext"></p><p><span>Bestwert <b id="best"></b></span></p></section>
+    <section class="karte verlauf"><h2>Tempo, letzte 2 Minuten</h2><svg id="kurve" aria-hidden="true"></svg></section>
+  </main>
+
+  <main id="karte" class="seite" hidden>
+    <div id="land"></div>
+    <div class="kopf"><b id="ktempo">--</b><span>km/h</span></div>
+    <button id="zentrum">Zu mir</button>
+    <div class="fuss"><p id="blitzinfo" role="status"></p><button id="blitzer">Blitzer laden</button></div>
+  </main>
+
+  <main id="mehr" class="seite" hidden>
+    <h1>Optionen</h1>
+    <div id="optionen"></div>
+    <h2>Fahrtenbuch</h2>
+    <p id="fahrtleer">Noch keine Fahrt gespeichert. „Fahrt beenden“ legt sie hier ab.</p>
+    <ol id="fahrten"></ol>
+    <div class="knoepfe"><button id="ende">Fahrt beenden</button><button id="spiegel">HUD einschalten</button></div>
+    <h2>Gut zu wissen</h2>
+    <p>Die Karte zeigt nur feste Blitzer aus OpenStreetMap, und nur wenn du stehst. Blitzerwarner sind beim Fahren in Deutschland verboten (§ 23 Abs. 1c StVO). Die Daten können Lücken haben.</p>
+    <p>Messungen gehören auf abgesperrte Strecken. Leistung und Kurvenkraft sind aus GPS und Gewicht berechnet, also nur grob.</p>
+    <p>Dein Standort bleibt auf dem Handy. Ausnahmen: Karte, Blitzer und automatisches Limit fragen bei OpenStreetMap den Ausschnitt um dich herum ab.</p>
+  </main>
+
+  <nav aria-label="Ansichten"><button data-s="tacho">Tacho</button><button data-s="sport">Sport</button><button data-s="karte">Karte</button><button data-s="mehr">Mehr</button></nav>
+</div>
+
+<dialog id="wahl" aria-label="Tempolimit wählen"><h2>Limit</h2><div id="limits"></div><p>Auto holt das Limit aus OpenStreetMap. Es kann falsch oder veraltet sein, es gilt immer das Schild.</p><button id="zu">Schließen</button></dialog>
+<button id="hud" hidden aria-label="HUD beenden"><div id="hudzahl">0</div><small>Tippen zum Beenden</small></button>
+
+<section id="start">
+  <div class="m" aria-hidden="true"><i></i><i></i><i></i></div>
+  <h1>Fahrt-Cockpit</h1>
+  <button id="motor"><b>START</b>ENGINE<br>STOP</button>
+  <p id="fehler" role="alert" hidden></p>
+  <button id="probe">Probefahrt ohne GPS</button>
+  <p>Handy in die Halterung. Alles vor der Fahrt einstellen.</p>
+</section>
+<script src="leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
