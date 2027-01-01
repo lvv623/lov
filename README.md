@@ -379,4 +379,6 @@ Aufnahmen, Lieder und Texte (`worte.json`, `satz.json`) liegen in `public/doppel
 - `js/quelle.js` Clips, schwarze Ränder, Freistellung, `js/ton.js` Takterkennung, `js/export.js` MP4, `js/app.js` Oberfläche
 - `dinge/` eigene 3D-Gegenstände als Bildbögen
 
+Als Handy-App liegt eine Kopie samt Bibliotheken im Ordner `studio/` des Zweigs `claude/fervent-ride-do045k`, aus dem GitHub Pages die Webseite baut: <https://lvv623.github.io/lov/studio/>. Nach Änderungen an `lib/`, `dinge/` oder `schriften/` die Zahl in `sw.js` erhöhen.
+
 Start: `scripts/app-lib.sh` holt die Bibliotheken, danach `python3 -m http.server -d app`.

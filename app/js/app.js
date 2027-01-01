@@ -20,6 +20,7 @@ let merkZ = 0; const sichere = () => { clearTimeout(merkZ); merkZ = setTimeout((
 const sichereDateien = () => { const L = P.clips.filter((c) => c.file).map((c) => ({ id: c.id, file: c.file })), m = P.musikDatei, sum = L.reduce((a, c) => a + c.file.size, m?.size ?? 0); merke("dateien", sum < 600e6 ? { clips: L, musik: m ?? null } : null); };
 
 // ---------- Ton ----------
+try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch { /* ältere Geräte */ }
 let ak = null; const ton = () => (ak ??= new (window.AudioContext || window.webkitAudioContext)());
 const dekodiere = async (file) => {
   try { return await ton().decodeAudioData(await file.arrayBuffer()); } catch { /* zweiter Weg */ }
@@ -45,9 +46,10 @@ let planZ = 0; const baldPlan = () => { clearTimeout(planZ); planZ = setTimeout(
 const motor = new Motor($("bild")), geber = new Bildgeber(960); geber.zaehl = 0;
 const V = { an: false, t: 0, q: null, t0: 0, dreckig: true, els: [neuesVideo(), neuesVideo()], marke: ["", ""], sucht: false };
 const formatGroesse = (k) => { const [a, b] = FORMATE[Z.format], f = k / Math.min(a, b); return [a * f, b * f].map((x) => Math.round(x / 2) * 2); };
+V.els.forEach((v) => { v.className = "versteckt"; document.querySelector(".rahmen").append(v); });
 const passe = () => { const [w, h] = formatGroesse(matchMedia("(pointer:coarse)").matches ? 480 : 640); motor.groesse(w, h); document.documentElement.style.setProperty("--av", w / h); V.dreckig = true; };
 const schnittBei = (t) => Math.max(0, plan.schnitte.findLastIndex((s) => t >= s.ab));
-const stelle = (k, voraus) => { const s = plan.schnitte[k]; if (!s || s.c.demo) return null; const e = k % 2, v = V.els[e], m = s.c.id + "|" + k + "|" + s.s.toFixed(3); if (V.marke[e] !== m) { V.marke[e] = m; if (v.dataset.c !== s.c.id) { v.dataset.c = s.c.id; v.src = s.c.url; } v.pause(); v.currentTime = voraus ? s.s : s.s + Math.max(0, V.t - s.ab); } return v; };
+const stelle = (k, voraus) => { const s = plan.schnitte[k]; if (!s || s.c.demo) return null; const e = k % 2, v = V.els[e], m = s.c.id + "|" + k + "|" + s.s.toFixed(3); if (V.marke[e] !== m) { V.marke[e] = m; if (v.dataset.c !== s.c.id) { v.dataset.c = s.c.id; v.src = s.c.url; v.load(); } v.pause(); v.currentTime = voraus ? s.s : s.s + Math.max(0, V.t - s.ab); } return v; };
 const male = (t, k, v) => { const s = plan.schnitte[k], ct = Math.min(s.c.dauer - 0.04, s.s + Math.max(0, t - s.ab)); if (!s.c.demo && (!v || v.readyState < 2)) return geber.letzteAntwort; const q = geber.nimm(s.c, (c, w, h) => c.drawImage(v, 0, 0, w, h), k, s.c.demo ? ct : v.currentTime, V.an && geber.langsam && geber.zaehl++ % 2 === 1); return (geber.letzteAntwort = q); };
 const zeichne = (t, q) => { if (q) motor.zeichne(plan, stil(), t, q, Z.kraft); };
 const schleife = () => {
@@ -62,7 +64,7 @@ const standbild = async () => { V.sucht = true; try { const k = schnittBei(V.t),
 const zeigeZeit = () => { if (!V.an && document.activeElement !== $("lauf")) $("lauf").value = V.t; $("zeit").textContent = `${zt(V.t)} / ${zt(P.dauer ?? 0)}`; };
 const stopp = () => { V.an = false; try { V.q?.stop(); } catch { /* schon aus */ } V.q = null; V.els.forEach((v) => v.pause()); $("spielform").setAttribute("d", "M5 2l13 8-13 8z"); $("spiel").setAttribute("aria-label", "Abspielen"); };
 const klang = (ab) => { const q = ton().createBufferSource(); q.buffer = P.musik; q.connect(ak.destination); q.start(0.03 + ak.currentTime, ab); return q; };
-const spiele = (neu) => { if (!plan) return; if (V.an && !neu) { stopp(); V.dreckig = true; return; } stopp(); ton().resume(); if (V.t >= P.dauer - 0.05) V.t = 0; V.q = klang(P.start + V.t); V.t0 = ak.currentTime + 0.03 - V.t; V.an = true; $("spielform").setAttribute("d", "M3 2h5v16H3zM12 2h5v16h-5z"); $("spiel").setAttribute("aria-label", "Pause"); };
+const spiele = (neu) => { if (!plan) return; if (V.an && !neu) { stopp(); V.dreckig = true; return; } stopp(); ton().resume(); V.els.forEach((v) => v.src && v.play().catch(() => {})); if (V.t >= P.dauer - 0.05) V.t = 0; V.q = klang(P.start + V.t); V.t0 = ak.currentTime + 0.03 - V.t; V.an = true; $("spielform").setAttribute("d", "M3 2h5v16H3zM12 2h5v16h-5z"); $("spiel").setAttribute("aria-label", "Pause"); };
 $("spiel").onclick = () => spiele(); $("lauf").oninput = (e) => { const lief = V.an; if (lief) stopp(); V.t = +e.target.value; V.dreckig = true; };
 addEventListener("keydown", (e) => { if (e.code !== "Space" || /INPUT|TEXTAREA|BUTTON|SELECT|VIDEO/.test(e.target.tagName)) return; e.preventDefault(); if ($("tipp").hidden) spiele(); else tippe(); });
 
@@ -142,15 +144,25 @@ $("los").onclick = async () => {
 };
 $("stopp").onclick = () => { if (laufend) laufend.ab = true; $("laufttext").textContent = "Wird abgebrochen"; };
 $("sichern").onclick = async () => {
-  if (!ergebnis) return; const i = $("ergebnisinfo"); let d = null; if (window.claude?.use) d = await window.claude.use("downloads"); else { const a = document.createElement("a"); a.href = ergebnis.url; a.download = ergebnis.name; a.click(); return; }
+  if (!ergebnis) return; const i = $("ergebnisinfo"); let d = null;
+  if (window.claude?.use) d = await window.claude.use("downloads");
+  else { const f = new File([ergebnis.blob], ergebnis.name, { type: "video/mp4" }); if (matchMedia("(pointer:coarse)").matches && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); i.textContent = "Fertig. Gespeichert ist es, wenn du „Video sichern“ gewählt hast."; } catch (e) { i.textContent = e.name === "AbortError" ? "Nicht gespeichert. Tippe nochmal auf Video speichern." : "Teilen ging nicht. Halte den Finger auf das Video und wähle Sichern."; } return; } const a = document.createElement("a"); a.href = ergebnis.url; a.download = ergebnis.name; document.body.append(a); a.click(); a.remove(); return; }
   if (!d) { i.textContent = "Speichern geht in dieser Ansicht nicht. Öffne die App im Browser auf claude.ai."; return; } try { await d.save({ filename: ergebnis.name, data: ergebnis.blob }); i.textContent = "Gespeichert."; } catch (e) { i.textContent = { declined: "Nicht gespeichert. Du kannst es nochmal versuchen.", too_large: "Die Datei ist für dieses Gerät zu groß. Rechne sie in HD oder kürzer.", host_unavailable: "Diese App kann nichts speichern. Öffne das Studio im Browser auf claude.ai." }[e.code] ?? "Speichern hat nicht geklappt. Versuch es gleich nochmal."; }
 };
+
+// ---------- Als App auf den Home-Bildschirm ----------
+if (!window.claude && location.protocol.startsWith("http")) {
+  navigator.serviceWorker?.register("sw.js").catch(() => {}); let frage = null, zu = false; try { zu = localStorage.getItem("studio-holen") === "zu"; } catch { /* gesperrt */ }
+  const istApp = navigator.standalone || matchMedia("(display-mode: standalone)").matches, iphone = /iPhone|iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1); $("holnein").onclick = () => { $("holen").hidden = true; try { localStorage.setItem("studio-holen", "zu"); } catch { /* gesperrt */ } };
+  if (!istApp && !zu && iphone) { $("holtext").textContent = "Als App: unten auf Teilen tippen, dann „Zum Home-Bildschirm“."; $("holen").hidden = false; }
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); frage = e; if (zu) return; $("holtext").textContent = "Edit-Studio als App installieren?"; $("holja").hidden = false; $("holen").hidden = false; }); $("holja").onclick = async () => { $("holen").hidden = true; await frage?.prompt(); };
+}
 
 // ---------- Start ----------
 window.studio = { Z, P, V, motor, plan: () => plan, neuPlan, nimmClips, eigeneMusik, get ergebnis() { return ergebnis; }, segStand };
 (async () => {
   reiter("clips"); passe(); $("lyrics").value = BEISPIEL; P.zeilen = liesText(BEISPIEL); zeigeClips();
-  const schriften = Promise.all(["400 90px Anton", "400 90px 'Archivo Black'", "italic 500 90px 'Bodoni Moda'", "400 90px 'Great Vibes'", "700 90px 'Inter Tight'", "800 90px 'Inter Tight'", "700 90px Oxanium"].map((f) => document.fonts.load(f, "Aßü").catch(() => {}))); await Promise.race([schriften, new Promise((r) => setTimeout(r, 2500))]); schriften.then(() => { schriftenNeu(); if (plan) neuPlan(); });
+  const schriften = Promise.all(["400 90px Anton", "400 90px 'Archivo Black'", "italic 500 90px 'Bodoni Moda'", "400 90px 'Great Vibes'", "700 90px 'Inter Tight'", "800 90px 'Inter Tight'", "700 90px Oxanium"].map((f) => document.fonts.load(f, "Aßüşğ").catch(() => {}))); await Promise.race([schriften, new Promise((r) => setTimeout(r, 2500))]); schriften.then(() => { schriftenNeu(); if (plan) neuPlan(); });
   const d = await hole("dateien"), s = await hole("stand"); if (s) { Object.assign(Z, s.Z); for (const i of ["format", "laenge", "schnitt", "tempo", "quali", "fps"]) $(i).zeig(); $("kraft").value = Z.kraft; $("kraftwert").textContent = Math.round(Z.kraft * 100) + " %"; $("dinge").checked = Z.dinge; $("textan").checked = Z.textan; passe(); }
   if (d && (d.clips?.length || d.musik)) { const von = Z.tonVon; schnittSelbst = true; if (s) { $("lyrics").value = s.text; P.zeilen = s.zeilen ?? []; } if (d.clips.length) await nimmClips(d.clips.map((c) => c.file), d.clips.map((c) => c.id), true); P.musikDatei = d.musik; await nimmTon(von); beispiel = false; } else await nimmTon("demo");
   $("tempo").hidden = Z.schnitt !== "takt"; zeigeZeilen(); zeigeMusik(); neuPlan(); V.t = Math.min(4.6, P.dauer / 3); V.dreckig = true; schleife(); if (beispiel) sage("Beispiel. Wähl dein eigenes Video.", 6000); else sage("");

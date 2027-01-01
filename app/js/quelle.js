@@ -1,18 +1,20 @@
 // Clips laden, Bilder daraus holen, Person freistellen, Helligkeit und Lage der Person messen
 import { demoClip } from "./demo.js";
 const warte = (el, e, ms = 4000) => new Promise((ja) => { const f = () => { clearTimeout(z); el.removeEventListener(e, f); ja(true); }, z = setTimeout(() => { el.removeEventListener(e, f); ja(false); }, ms); el.addEventListener(e, f); });
-export const neuesVideo = (url) => { const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; if (url) v.src = url; return v; };
+export const neuesVideo = (url) => { const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; if (url) { v.src = url; v.load(); } return v; };
+/** iPhones laden Bilder erst nach einem kurzen Abspielen */
+const wecke = async (v) => { try { await Promise.race([v.play(), new Promise((r) => setTimeout(r, 900))]); } catch { /* Stromsparmodus */ } v.pause(); };
 export const spring = async (v, t) => { if (v.readyState < 1) await warte(v, "loadedmetadata"); const z = Math.min(Math.max(0, t), Math.max(0, (v.duration || 1e9) - 0.03)); if (Math.abs(v.currentTime - z) < 0.004 && v.readyState >= 2) return; const w = warte(v, "seeked"); v.currentTime = z; await w; if (v.readyState < 2) await warte(v, "loadeddata", 1500); };
 let zahl = 0;
 export const ladeClip = async (file) => {
-  const url = URL.createObjectURL(file), v = neuesVideo(url); if (v.readyState < 1) await warte(v, "loadedmetadata", 15000); if (!v.videoWidth) { URL.revokeObjectURL(url); throw new Error("kein Bild"); }
+  const url = URL.createObjectURL(file), v = neuesVideo(url); if (v.readyState < 1) await warte(v, "loadedmetadata", 15000); if (!v.videoWidth) { URL.revokeObjectURL(url); throw new Error("kein Bild"); } await wecke(v);
   let dauer = v.duration; if (!isFinite(dauer)) { v.currentTime = 1e7; await warte(v, "durationchange", 4000); dauer = isFinite(v.duration) ? v.duration : 10; }
   const c = { id: "c" + Date.now().toString(36) + zahl++, name: file.name, file, url, dauer, w: v.videoWidth, h: v.videoHeight, vw: v.videoWidth, vh: v.videoHeight, rand: [0, 0, 1, 1], gut: [], v }; await spring(v, Math.min(1, dauer / 3)); return c;
 };
 /** Clip ansehen: schwarze Ränder (Bildschirmaufnahmen) finden und helle, bewegte Stellen bewerten, damit keine leeren Bilder ins Edit kommen */
 export const bewerte = async (c) => {
   if (c.demo) return; const G = 96, n = Math.round(Math.min(20, Math.max(6, c.dauer / 1.5))), k = document.createElement("canvas"); k.width = k.height = G; const x = k.getContext("2d", { willReadFrequently: true }), v = neuesVideo(c.url), hell = new Float32Array(G * G), bilder = [];
-  for (let i = 0; i < n; i++) { const t = ((i + 0.5) / n) * c.dauer; await spring(v, t); x.drawImage(v, 0, 0, G, G); const d = x.getImageData(0, 0, G, G).data, h = new Float32Array(G * G); for (let j = 0; j < G * G; j++) { h[j] = (d[j * 4] * 0.3 + d[j * 4 + 1] * 0.59 + d[j * 4 + 2] * 0.11) / 255; if (h[j] > hell[j]) hell[j] = h[j]; } bilder.push([t, h]); }
+  for (let i = 0; i < n; i++) { const t = ((i + 0.5) / n) * c.dauer; if (!i) await wecke(v); await spring(v, t); x.drawImage(v, 0, 0, G, G); const d = x.getImageData(0, 0, G, G).data, h = new Float32Array(G * G); for (let j = 0; j < G * G; j++) { h[j] = (d[j * 4] * 0.3 + d[j * 4 + 1] * 0.59 + d[j * 4 + 2] * 0.11) / 255; if (h[j] > hell[j]) hell[j] = h[j]; } bilder.push([t, h]); }
   const voll = (i, quer) => { let z = 0; for (let j = 0; j < G; j++) if (hell[quer ? i * G + j : j * G + i] > 0.07) z++; return z / G > 0.3; }, kante = (quer) => { let a = 0, b = G - 1; while (a < G * 0.4 && !voll(a, quer)) a++; while (b > G * 0.6 && !voll(b, quer)) b--; return a >= G * 0.4 || b <= G * 0.6 ? [0, 1] : [a ? (a + 1) / G : 0, b < G - 1 ? b / G : 1]; };
   const [x0, x1] = kante(false), [y0, y1] = kante(true); c.rand = [x0, y0, x1, y1]; c.w = c.vw * (x1 - x0); c.h = c.vh * (y1 - y0);
   let alt = null; c.gut = bilder.map(([t, h]) => { let m = 0, s = 0, b = 0, z = 0; for (let j = 0; j < G * G; j++) { const X = (j % G) / G, Y = Math.floor(j / G) / G; if (X < x0 || X > x1 || Y < y0 || Y > y1) continue; z++; m += h[j]; s += h[j] * h[j]; if (alt) b += Math.abs(h[j] - alt[j]); } m /= z; s = Math.sqrt(Math.max(0, s / z - m * m)); alt = h; return [t, Math.min(1, m * 5) * Math.min(1, s * 7) + Math.min(0.3, b / z)]; });
