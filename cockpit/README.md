@@ -11,3 +11,5 @@ GPS-Tacho fürs Handy: Tempowarner, Sportanzeigen, Karte, Fahrtenbuch und HUD. R
 - Fahrten, Tankbuch und Parkplatz liegen nur im Browserspeicher des Handys. Die Adresssuche im Notfall nutzt `nominatim.openstreetmap.org`.
 - Bei jedem Update die Versionszahl in `sw.js` und `index.html` (`?v=`) erhöhen.
 - Parkregeln (Parkscheibe, Höchstdauer, Gebühr) kommen aus OpenStreetMap. Erinnert wird über eine Kalenderdatei, weil eine Web-App im Hintergrund nicht laufen darf.
+- Spritpreise: Tankerkönig, jeder Nutzer trägt seinen eigenen Schlüssel ein. Wetter: Open-Meteo, Warnungen werden aus der Vorhersage berechnet.
+- Rangliste: Firebase (Anonymous Auth und Firestore) über REST. Projekt-ID und Web-API-Schlüssel in `verbindung.js`, Regeln aus `firestore.rules` einspielen. Die Punkte rechnet jedes Handy selbst aus, Schummeln ist also möglich.

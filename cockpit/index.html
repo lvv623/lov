@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="symbol.png">
 <link rel="icon" href="symbol.png">
 <link rel="stylesheet" href="leaflet.css">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <div id="app">
@@ -52,7 +52,7 @@
   </main>
 
   <main id="auto" class="seite scroll" hidden>
-    <div class="wahl" id="teile"><button data-t="sprit">Sprit</button><button data-t="tank">Tankbuch</button><button data-t="park">Parken</button><button data-t="not">Notfall</button></div>
+    <div class="wahl" id="teile"><button data-t="sprit">Sprit</button><button data-t="tanken">Tanken</button><button data-t="tank">Tankbuch</button><button data-t="wetter">Wetter</button><button data-t="park">Parken</button><button data-t="not">Notfall</button><button data-t="unfall">Unfallbericht</button></div>
 
     <section id="t_sprit">
       <h1>Spritkosten</h1>
@@ -120,6 +120,60 @@
       <h2>Unfall oder Panne</h2>
       <ol class="liste"><li>Warnblinker an, Warnweste anziehen, aussteigen auf der sicheren Seite.</li><li>Auf der Autobahn sofort hinter die Leitplanke.</li><li>Warndreieck aufstellen: in der Stadt etwa 50 m, auf der Landstraße 100 m, auf der Autobahn 150 bis 200 m entfernt. Nur, wenn es sicher geht.</li><li>112 anrufen: Wo ist es? Was ist passiert? Wie viele Verletzte? Dann auf Rückfragen warten, nicht selbst auflegen.</li><li>Erste Hilfe leisten.</li></ol>
     </section>
+    <section id="t_tanken" hidden>
+      <h1>Tankstellen</h1>
+      <div class="wahl" id="g_sorte"></div><div class="wahl" id="g_nach"></div>
+      <div class="felder"><label>Umkreis<select id="g_umkreis"><option value="2">2 km</option><option value="5">5 km</option><option value="10">10 km</option><option value="25">25 km</option></select></label><button id="g_laden" class="haupt">Preise laden</button></div>
+      <p id="g_info" role="status"></p><ol id="g_liste"></ol>
+      <details id="g_hilfe"><summary>Dein Tankerkönig-Schlüssel</summary><p>Die Preise kommen von Tankerkönig. Dafür braucht jeder einen eigenen, kostenlosen Schlüssel. Hol ihn dir auf <a href="https://creativecommons.tankerkoenig.de" target="_blank" rel="noopener">creativecommons.tankerkoenig.de</a> und füge ihn hier ein.</p><div class="felder eins"><label>Schlüssel<input id="g_schluessel" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div></details>
+      <p class="quelle">Preise: <a href="https://creativecommons.tankerkoenig.de" target="_blank" rel="noopener">Tankerkönig</a>, MTS-K, CC BY 4.0. Nur Deutschland.</p>
+    </section>
+
+    <section id="t_wetter" hidden>
+      <h1>Wetter</h1>
+      <p class="summe"><b id="w_jetzt"></b><span id="w_text"></span></p>
+      <ul id="w_warnungen"></ul><h2>Nächste Stunden</h2><ol id="w_stunden"></ol>
+      <button id="w_neu">Neu laden</button>
+      <p class="quelle">Aus der Vorhersage berechnet, keine amtliche Warnung. Daten: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></p>
+    </section>
+
+    <section id="t_unfall" hidden>
+      <h1>Unfallbericht</h1>
+      <p>Bei Verletzten zuerst die <a href="tel:112">112</a> rufen. Schreib nur auf, was passiert ist, und gib keine Schuld zu.</p>
+      <button id="u_hier" class="haupt">Ort und Zeit eintragen</button><p id="u_info" role="status"></p>
+      <div class="felder" id="u_felder"></div>
+      <h2>Fotos</h2><p>Gesamte Unfallstelle, beide Kennzeichen, alle Schäden, Bremsspuren und Schilder.</p>
+      <div id="u_fotos"></div><label class="knopf foto">Fotos hinzufügen<input id="u_foto" type="file" accept="image/*" multiple></label>
+      <div class="knoepfe"><button id="u_teilen" class="haupt">Bericht teilen</button><button id="u_kopie">Text kopieren</button></div>
+      <button id="u_neu" class="voll">Neuer Bericht</button>
+      <p class="quelle">Liegt nur auf diesem Handy, bis du ihn teilst.</p>
+    </section>
+  </main>
+
+  <main id="fahrer" class="seite scroll" hidden>
+    <div class="wahl" id="fahrerteile"><button data-t="punkte">Punkte</button><button data-t="rueck">Rückblick</button><button data-t="liste">Rangliste</button></div>
+    <section id="f_punkte">
+      <h1 id="r_name"></h1><p class="summe"><b id="r_punkte"></b><span id="r_rang"></span></p><div class="balken"><i id="r_balken"></i></div>
+      <div class="werte" id="r_werte"></div>
+      <h2>Abzeichen</h2><ol id="abzeichen"></ol>
+      <h2>So gibt es Punkte</h2><p>10 Punkte pro Kilometer. Bei Note unter 1,5 gibt es die Hälfte dazu, ab 3,5 nur noch die Hälfte und ab 4,5 keine. Jedes Abzeichen bringt 100 Punkte. Tempo bringt nichts.</p>
+      <div class="felder eins"><label>Dein Name<input id="r_eingabe" maxlength="20" autocomplete="off"></label></div>
+    </section>
+    <section id="f_rueck" hidden>
+      <h1>Rückblick</h1><div class="wahl" id="k_art"></div>
+      <div class="blaettern"><button id="k_zurueck" aria-label="Davor">‹</button><b id="k_titel"></b><button id="k_vor" aria-label="Danach">›</button></div>
+      <svg id="k_tage" viewBox="0 0 340 134" role="img"></svg><div class="werte" id="k_werte"></div><p id="k_vergleich"></p>
+      <button id="k_bild" class="haupt">Als Bild teilen</button>
+    </section>
+    <section id="f_liste" hidden>
+      <h1>Rangliste</h1>
+      <p id="l_aus">Die Rangliste ist noch nicht eingerichtet. Deine Punkte zählen trotzdem schon.</p>
+      <div id="l_ohne" hidden><p>Gründe eine Gruppe und lade deine Freunde ein, oder tritt mit einem Code bei. Die Gruppe sieht deinen Namen, Punkte, Kilometer, Fahrstil-Note, Zahl der Fahrten und Abzeichen. Standort und Tempo bleiben auf deinem Handy.</p>
+        <button id="l_neu" class="haupt">Neue Gruppe</button><div class="felder eins"><label>Code von Freunden<input id="l_eingabe" autocomplete="off" autocapitalize="characters" spellcheck="false"></label></div><p id="l_fehler" role="alert" class="warn"></p><button id="l_rein" class="voll">Beitreten</button></div>
+      <div id="l_mit" hidden><div class="wahl" id="l_nach"></div><div class="wahl" id="l_zeit"></div><ol id="l_liste"></ol><p id="l_info" role="status"></p>
+        <button id="l_einladen" class="haupt">Freunde einladen</button><div class="knoepfe"><button id="l_frisch">Neu laden</button><button id="l_raus">Gruppe verlassen</button></div>
+        <p>Gruppencode: <b id="l_code"></b>. Fahrstil zählt ab 20 km.</p></div>
+    </section>
   </main>
 
   <main id="mehr" class="seite scroll" hidden>
@@ -130,24 +184,26 @@
     <h2>Einstellungen</h2>
     <div id="optionen"></div>
     <h2>Fahrtenbuch</h2>
-    <p id="fahrtleer">Noch keine Fahrt gespeichert. „Fahrt beenden“ legt sie hier ab.</p>
+    <p id="fahrtleer">Noch keine Fahrt gespeichert. „Fahrt beenden“ legt sie hier ab, nach 30 Minuten Pause passiert das von selbst.</p>
     <ol id="fahrten"></ol>
     <div class="knoepfe"><button id="ende">Fahrt beenden</button><button id="jetztbild">Fahrt als Bild</button><button id="spiegel">HUD einschalten</button></div>
     <h2>Gut zu wissen</h2>
     <p>Die Karte zeigt nur feste Blitzer aus OpenStreetMap, und nur wenn du stehst. Blitzerwarner sind beim Fahren in Deutschland verboten (§ 23 Abs. 1c StVO). Die Daten können Lücken haben.</p>
     <p>Messungen gehören auf abgesperrte Strecken. Leistung und Kurvenkraft sind aus GPS und Gewicht berechnet, also nur grob.</p>
-    <p>Fahrten, Tankbuch und Parkplatz liegen nur auf diesem Handy. Löschst du das Symbol oder die Websitedaten, sind sie weg.</p>
-    <p>Dein Standort bleibt auf dem Handy. Ausnahmen: Karte, Blitzer, automatisches Limit, Parkregeln und die Adresssuche im Notfall fragen bei OpenStreetMap nach.</p>
+    <p>Fahrten, Punkte, Tankbuch, Parkplatz und Unfallbericht liegen nur auf diesem Handy. Löschst du das Symbol oder die Websitedaten, sind sie weg.</p>
+    <p>Dein Standort bleibt auf dem Handy. Ausnahmen: Karte, Blitzer, automatisches Limit, Parkregeln und die Adresssuche fragen bei OpenStreetMap nach, das Wetter bei Open-Meteo und die Spritpreise bei Tankerkönig. In der Rangliste steht nie dein Standort.</p>
   </main>
 
-  <nav aria-label="Ansichten"><button data-s="tacho">Tacho</button><button data-s="sport">Sport</button><button data-s="karte">Karte</button><button data-s="auto">Auto</button><button data-s="mehr">Mehr</button></nav>
+  <nav aria-label="Ansichten"><button data-s="tacho">Tacho</button><button data-s="sport">Sport</button><button data-s="karte">Karte</button><button data-s="auto">Auto</button><button data-s="fahrer">Profil</button><button data-s="mehr">Mehr</button></nav>
 </div>
 
 <dialog id="wahl" aria-label="Tempolimit wählen"><h2>Limit</h2><div id="limits"></div><p>Auto holt das Limit aus OpenStreetMap. Es kann falsch oder veraltet sein, es gilt immer das Schild.</p><button id="zu">Schließen</button></dialog>
 <dialog id="parkdialog" aria-label="Hast du geparkt?"><h2>Hast du hier geparkt?</h2><p id="f_text"></p><div class="knoepfe"><button id="f_ja" class="haupt">Ja, Uhr starten</button><button id="f_nein">Nein</button></div></dialog>
 <dialog id="bilddialog" aria-label="Fahrt als Bild"><h2>Fahrt als Bild</h2><img id="bildvorschau" alt="Vorschau deiner Fahrt">
+  <div id="b_fahrtopt">
   <label class="haken"><input id="b_privat" type="checkbox" checked> Anfang und Ende der Strecke weglassen, damit man deine Adresse nicht sieht</label>
   <label class="haken"><input id="b_max" type="checkbox"> Höchsttempo zeigen</label>
+  </div>
   <p id="b_hinweis" role="status">Oder Bild gedrückt halten und sichern.</p>
   <div class="knoepfe"><button id="b_teilen" class="haupt">Teilen</button><button id="b_zu">Schließen</button></div></dialog>
 <button id="hud" hidden aria-label="HUD beenden"><div id="hudzahl">0</div><small>Tippen zum Beenden</small></button>
@@ -156,6 +212,7 @@
   <div class="m" aria-hidden="true"><i></i><i></i><i></i></div>
   <h1>Fahrt-Cockpit</h1>
   <p class="by">by Matthias</p>
+  <label id="namefeld">Dein Name<input id="name" maxlength="20" autocomplete="off"></label>
   <button id="motor"><b>START</b>ENGINE<br>STOP</button>
   <p id="fehler" role="alert" hidden></p>
   <div class="neben"><button id="probe">Probefahrt ohne GPS</button><button id="sos">Notfall</button></div>
@@ -163,6 +220,7 @@
 </section>
 <div id="intro" hidden><div class="strahl"><i></i><i></i><i></i></div><div class="schrift"><b>Fahrt-Cockpit</b><em>by Matthias</em></div></div>
 <script src="leaflet.js"></script>
-<script src="app.js?v=3"></script>
+<script src="verbindung.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

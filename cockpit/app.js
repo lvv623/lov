@@ -8,11 +8,13 @@ const klemme = (x, a, b) => Math.min(b, Math.max(a, x));
 const neu = (art, t, klasse) => { const e = document.createElement(art); if (t != null) e.textContent = t; if (klasse) e.className = klasse; return e; };
 
 /* ---------- Einstellungen ---------- */
-const opt = { ton: true, toleranz: 3, vorwarnung: true, design: 'm', eigen: '#00e5a8', intro: true, parken: true, max: 260, gewicht: 1600, ...hole('opt', {}) };
+const opt = { ton: true, toleranz: 3, vorwarnung: true, design: 'm', eigen: '#00e5a8', intro: true, parken: true, modus: 'auto', wetter: true, max: 260, gewicht: 1600, ...hole('opt', {}) };
 const OPTIONEN = [
   ['ton', 'Warnton', 'Piept, wenn du zu schnell bist'],
   ['toleranz', 'Alarm ab', 'So weit über dem Limit', { 0: 'sofort', 3: '+3 km/h', 5: '+5 km/h', 10: '+10 km/h' }],
   ['vorwarnung', 'Leuchtleiste', 'Füllt sich kurz vor dem Limit'],
+  ['modus', 'Tag und Nacht', 'Automatisch nach Sonnenstand', { auto: 'Automatisch', tag: 'Tag', nacht: 'Nacht' }],
+  ['wetter', 'Wetterwarnung', 'Glätte, Sturm, Gewitter, Nebel'],
   ['parken', 'Parkregel erkennen', 'Fragt nach 2 Minuten Stillstand'],
   ['intro', 'Startanimation', 'Mit Motorsound beim Start'],
   ['max', 'Tacho bis', null, { 180: '180 km/h', 260: '260 km/h', 330: '330 km/h' }],
@@ -48,8 +50,8 @@ function baueInstrumente() {
   instrument(1, opt.max, opt.max === 180 ? 5 : 10, opt.max === 330 ? 30 : 20, 10, 'km/h', 'Tacho');
   instrument(2, 400, 10, 50, 10, 'PS, geschätzt', 'Leistung');
 }
-$('gfeld').innerHTML = `<svg viewBox="-150 -104 300 208" role="img" aria-label="G-Kräfte"><g fill="none" stroke="#3a3f47"><circle r="96"/><circle r="64"/><circle r="32"/><path d="M-96 0H96M0 -96V96"/></g>
-  <g font-size="10" style="--ziffer:#a3a8b0"><text x="122" y="4">Kurve</text><text x="-122" y="4">Kurve</text><text x="52" y="-90">Gas</text><text x="58" y="98">Bremse</text><text x="39" y="-4">0,3</text><text x="71" y="-4">0,6</text></g>
+$('gfeld').innerHTML = `<svg viewBox="-150 -104 300 208" role="img" aria-label="G-Kräfte"><g fill="none" stroke="var(--rahmen)"><circle r="96"/><circle r="64"/><circle r="32"/><path d="M-96 0H96M0 -96V96"/></g>
+  <g font-size="10" style="--ziffer:var(--zart)"><text x="122" y="4">Kurve</text><text x="-122" y="4">Kurve</text><text x="52" y="-90">Gas</text><text x="58" y="98">Bremse</text><text x="39" y="-4">0,3</text><text x="71" y="-4">0,6</text></g>
   <polyline id="gspur" fill="none" stroke="var(--hell)" stroke-width="3" stroke-linejoin="round" opacity=".55"/><circle id="gball" r="9" fill="#ee2737" stroke="#fff" stroke-width="2.500"/></svg>`;
 $('led').innerHTML = Array.from({ length: 15 }, (_, i) => `<i style="--i:${i};--c:var(--${i < 5 ? 'hell' : i < 10 ? 'blau' : 'rot'})"></i>`).join('');
 const leds = [...$('led').children];
@@ -82,6 +84,7 @@ const winkel = d => ((d + 540) % 360) - 180;
 
 function messwert(kmh, t, ort = {}) {
   if (kmh < 2) kmh = 0;
+  if (!demo) { if (kmh > 8) alteFahrt(); if (kmh) fahrt.ende = Date.now(); }
   const dt = letzte ? (t - letzte.t) / 1000 : 0, ms = kmh / 3.6;
   if (dt > 0 && dt < 5) {
     const b = (kmh - letzte.v) / 3.6 / dt;
@@ -309,6 +312,7 @@ function bild(jetzt) {
 
   if (jetzt - sekunde > 500) { sekunde = jetzt; langsam(jetzt, signal); }
 }
+let modusTakt = 0;
 function langsam(jetzt, signal) {
   text('w_weg', komma(fahrt.weg)); text('w_dauer', dauer(fahrt.zeit)); text('w_schnitt', schnitt(fahrt)); text('w_max', Math.round(fahrt.max));
   text('w_hoehe', m.hoehe == null ? '--' : Math.round(m.hoehe));
@@ -326,8 +330,9 @@ function langsam(jetzt, signal) {
   if (!demo && laeuft) merke('fahrt', fahrt);
   if (!$('auto').hidden) zeigeAuto();
   pruefeParkschein();
-  if (laeuft) erkenneParken();
-  const t = demo ? 'Probefahrt, kein echtes Tempo' : laeuft && !zuletzt ? 'Suche GPS, am besten unter freiem Himmel' : laeuft && !signal ? 'GPS-Signal weg' : '';
+  if (laeuft) { erkenneParken(); holeWetter(); }
+  if (++modusTakt % 60 === 1) setzeModus();
+  const t = demo ? 'Probefahrt, kein echtes Tempo' : laeuft && !zuletzt ? 'Suche GPS, am besten unter freiem Himmel' : laeuft && !signal ? 'GPS-Signal weg' : aktuellerHinweis(jetzt);
   $('meldung').hidden = !t || !$('mehr').hidden; text('meldung', t);
   if (!$('karte').hidden && !kacheln && kachelFehler) { kachelFehler = 0; if (!blitzer) text('blitzinfo', vorschau() ? 'Kartenbilder sind in dieser Vorschau gesperrt. Die echte Karte kommt über deine GitHub-Adresse.' : 'Karte lädt nicht. Prüf deine Internetverbindung.'); }
 }
@@ -337,7 +342,7 @@ function maleKurve(jetzt) {
   const top = Math.max(60, Math.ceil(Math.max(0, ...verlauf.map(x => x[1])) / 20) * 20), y = v => h - 3 - v / top * (h - 8), x = t => 32 + (b - 32) * (1 - (jetzt - t) / 120000);
   s.setAttribute('viewBox', `0 0 ${b} ${h}`);
   const p = verlauf.map(([t, v]) => `${x(t).toFixed(1)} ${y(v).toFixed(1)}`).join('L');
-  s.innerHTML = `<path d="M32 ${y(top)}H${b}M32 ${y(top / 2)}H${b}M32 ${y(0)}H${b}" stroke="#2b2f35"/><g font-size="12" style="--ziffer:#a3a8b0"><text x="13" y="${y(top) + 9}">${top}</text><text x="13" y="${y(0)}">0</text></g>${p ? `<path d="M${p}" fill="none" stroke="var(--hell)" stroke-width="3" stroke-linejoin="round"/>` : ''}`;
+  s.innerHTML = `<path d="M32 ${y(top)}H${b}M32 ${y(top / 2)}H${b}M32 ${y(0)}H${b}" stroke="var(--rahmen)"/><g font-size="12" style="--ziffer:var(--zart)"><text x="13" y="${y(top) + 9}">${top}</text><text x="13" y="${y(0)}">0</text></g>${p ? `<path d="M${p}" fill="none" stroke="var(--hell)" stroke-width="3" stroke-linejoin="round"/>` : ''}`;
 }
 
 /* ---------- Bedienung ---------- */
@@ -349,6 +354,7 @@ function zeige(seite) {
   if (seite === 'karte') { baueKarte(); karte?.invalidateSize(); karteNeu(); blitzStand = ''; zeigeBlitzer(); }
   if (seite === 'mehr') zeigeFahrten();
   if (seite === 'auto') zeigeTeil(teil);
+  if (seite === 'fahrer') zeigeProfil();
   sekunde = 0;
 }
 document.querySelector('nav').onclick = e => { const s = e.target.dataset.s; if (s) zeige(s); };
@@ -375,7 +381,7 @@ function zeigeOptionen() {
     const z = neu('div', null, 'opt'), l = z.appendChild(neu('label', name));
     l.htmlFor = 'o_' + k; if (hilfe) l.append(neu('small', hilfe));
     let e;
-    const setze = w => { opt[k] = w; merke('opt', opt); if (k === 'max') { baueInstrumente(); zeigeLimit(); } };
+    const setze = w => { opt[k] = w; merke('opt', opt); setzeModus(); if (k === 'max') { baueInstrumente(); zeigeLimit(); } };
     if (auswahl) {
       e = neu('select'); for (const [w, t] of Object.entries(auswahl)) { const o = e.appendChild(neu('option', t)); o.value = w; }
       e.value = opt[k]; e.onchange = () => setze(typeof opt[k] === 'number' ? +e.value : e.value);
@@ -398,15 +404,21 @@ function zeigeFahrten() {
   }));
 }
 function ausduennen(p, n) { const s = Math.ceil(p.length / n); return p.filter((_, i) => i % s === 0 || i === p.length - 1); }
-$('ende').onclick = () => {
+function beendeFahrt() {
   const kurz = fahrt.weg <= .1;
   if (!demo && !kurz) {
-    fahrten = [{ ...fahrt, start: fahrt.start || Date.now(), spur: ausduennen(spur, 300).map(p => p.map(x => +x.toFixed(5))) }, ...fahrten].slice(0, 100);
-    fahrten.forEach((f, i) => { if (i >= 30) delete f.spur; });   // Platz sparen: Strecke nur bei den letzten 30
-    merke('fahrten', fahrten);
+    const f = { ...fahrt, start: fahrt.start || Date.now(), spur: ausduennen(spur, 300).map(p => p.map(x => +x.toFixed(5))) };
+    f.punkte = punkteFuer(f); fahrten = [f, ...fahrten].slice(0, 1000);
+    fahrten.forEach((x, i) => { if (i >= 30) delete x.spur; });   // Platz sparen: Strecke nur bei den letzten 30
+    merke('fahrten', fahrten); zaehle(profil.stat, f); pruefeAbzeichen(); sende();
   }
   fahrt = leer(); spitze = { gas: 0, bremse: 0, quer: 0, ps: 0 }; spur.length = 0; linie?.setLatLngs([]);
   if (!demo) { merke('fahrt', fahrt); merke('spur', []); }
+  return kurz;
+}
+function alteFahrt() { if (fahrt.ende && Date.now() - fahrt.ende > 1800000) beendeFahrt(); }
+$('ende').onclick = () => {
+  const kurz = beendeFahrt();
   zeigeFahrten(); text('ende', demo ? 'Nicht gespeichert, Demo' : kurz ? 'Zu kurz' : 'Gespeichert'); setTimeout(() => text('ende', 'Fahrt beenden'), 1800);
 };
 $('jetztbild').onclick = () => oeffneBild({ ...fahrt, start: fahrt.start || Date.now() }, spur.slice());
@@ -472,7 +484,7 @@ function kappe(p, meter) {                            // Anfang und Ende abschne
   return p.length ? p.filter(x => luft(x, p[0]) > meter && luft(x, p[p.length - 1]) > meter) : p;
 }
 async function maleBild() {
-  const { f, spur: voll, probe } = bildFahrt, privat = $('b_privat').checked, strecke = privat ? kappe(voll, 400) : voll;
+  const { f, spur: voll = [], probe, rueck } = bildFahrt, privat = $('b_privat').checked, strecke = privat ? kappe(voll, 400) : voll;
   try { await Promise.all([document.fonts.load('50px Marker'), document.fonts.ready]); } catch {}
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
   const x = c.getContext('2d'), d = design(opt.design), farben = opt.design === 'rgb' ? ['#ff2222', '#ffbb00', '#22ee44', '#11ddee', '#3366ff', '#ee33ff'] : [d[1], d[2], d[3]];
@@ -481,6 +493,8 @@ async function maleBild() {
   x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
   const schreibe = (t, px, py, schrift, farbe = '#fff', aus = 'left') => { x.font = schrift; x.fillStyle = farbe; x.textAlign = aus; x.fillText(t, px, py); };
   farben.forEach((w, i) => { const b = 936 / farben.length; x.fillStyle = w; x.beginPath(); x.moveTo(80 + i * b, 250); x.lineTo(80 + (i + 1) * b, 250); x.lineTo(68 + (i + 1) * b, 284); x.lineTo(68 + i * b, 284); x.fill(); });
+  if (rueck) maleRueck(x, rueck, farben, schreibe, H);
+  else {
   schreibe(probe ? 'Probefahrt' : 'Meine Fahrt', 72, 420, `italic 700 104px ${H}`);
   schreibe(new Date(f.start).toLocaleDateString('de', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), 74, 486, `400 40px ${H}`, '#a3a8b0');
   if (strecke.length > 2) {
@@ -501,6 +515,7 @@ async function maleBild() {
   if (n) felder.push([komma(n), 'Fahrstil-Note']);
   if ($('b_max').checked) felder.push([Math.round(f.max) + ' km/h', 'Höchsttempo']);
   felder.forEach(([w, t], i) => { const a = i % 2 ? 580 : 74, b = 1350 + Math.floor(i / 2) * 145; schreibe(w, a, b, `italic 700 76px ${H}`); schreibe(t, a, b + 46, `400 34px ${H}`, '#a3a8b0'); });
+  }
   schreibe('Fahrt-Cockpit', 74, 1790, `italic 700 44px ${H}`); schreibe('by Matthias', 1006, 1790, '48px Marker,cursive', farben[0], 'right');
   return new Promise(r => c.toBlob(r, 'image/png'));
 }
@@ -514,7 +529,7 @@ async function neuesBild() {
   $('b_teilen').disabled = !geht;
   text('b_hinweis', geht ? 'Oder Bild gedrückt halten und sichern.' : 'Bild gedrückt halten und sichern.');
 }
-function oeffneBild(f, s) { bildFahrt = { f, spur: s, probe: demo && f.start >= demoStart }; $('b_max').checked = false; $('b_privat').checked = true; $('bilddialog').showModal(); neuesBild(); }
+function oeffneBild(f, s) { bildFahrt = { f, spur: s, probe: demo && f.start >= demoStart }; $('b_fahrtopt').hidden = false; $('b_max').checked = false; $('b_privat').checked = true; $('bilddialog').showModal(); neuesBild(); }
 $('b_privat').onchange = $('b_max').onchange = neuesBild;
 $('b_zu').onclick = () => $('bilddialog').close();
 $('b_teilen').onclick = () => navigator.share({ files: [bildDatei] }).catch(e => { if (e.name !== 'AbortError') text('b_hinweis', 'Teilen geht hier nicht. Bild gedrückt halten und sichern.'); });
@@ -526,6 +541,8 @@ function zeigeTeil(t) {
   for (const b of $('teile').children) { const an = b.dataset.t === t; b.setAttribute('aria-pressed', an); $('t_' + b.dataset.t).hidden = !an; }
   if (t === 'tank') zeigeTank();
   if (t === 'park') zeigeDauer();
+  if (t === 'tanken') zeigeTanken();
+  if (t === 'wetter') { zeigeWetter(); holeWetter(); }
   rechne(); zeigeAuto();
 }
 $('teile').onclick = e => { if (e.target.dataset.t) { zeigeTeil(e.target.dataset.t); $('auto').scrollTop = 0; } };
@@ -586,7 +603,7 @@ $('tankform').onsubmit = ev => {
   const e = { id: Date.now(), datum: $('k_datum').value, km: Math.round(zahl($('k_km').value.replace(/\./g, ''))), liter: zahl($('k_liter').value), preis: zahl($('k_preis').value), voll: $('k_voll').checked };
   const f = !e.datum ? 'Wähle ein Datum.' : !(e.km > 0) ? 'Trag den Kilometerstand ein.' : tank.some(x => x.km === e.km) ? 'Diesen Kilometerstand gibt es schon.' : !(e.liter > 0 && e.liter < 300) ? 'Trag die Liter ein, zum Beispiel 42,5.' : !(e.preis > .2 && e.preis < 10) ? 'Trag den Literpreis ein, zum Beispiel 1,799.' : '';
   $('k_fehler').hidden = !f; text('k_fehler', f); if (f) return;
-  tank.push(e); geloescht = null; merke('tank', tank); setzeSprit('preis', komma(e.preis, 3));
+  tank.push(e); geloescht = null; merke('tank', tank); pruefeAbzeichen(); setzeSprit('preis', komma(e.preis, 3));
   for (const k of ['km', 'liter', 'preis']) $('k_' + k).value = '';
   $('k_datum').value = heute(); $('k_voll').checked = true; document.activeElement?.blur(); zeigeTank();
 };
@@ -743,16 +760,16 @@ $('o_nummer').value = eigene;
 function zeigeNummer(w) { const n = w.replace(/[^\d+]/g, ''); $('o_eigen').hidden = n.length < 3; $('o_eigen').href = 'tel:' + n; $('o_eigen').firstElementChild.textContent = w; }
 $('o_nummer').oninput = e => { merke('nummer', e.target.value); zeigeNummer(e.target.value); }; zeigeNummer(eigene);
 const ortstext = () => `${m.la.toFixed(5)}, ${m.lo.toFixed(5)}`;
+async function sucheAdresse() {
+  const a = (await json(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=de&lat=${m.la.toFixed(5)}&lon=${m.lo.toFixed(5)}`)).address ?? {};
+  const strasse = [a.road, a.house_number].filter(Boolean).join(' '), stadt = [a.postcode, a.city ?? a.town ?? a.village ?? a.municipality].filter(Boolean).join(' ');
+  return [strasse, stadt].filter(Boolean).join(', ');
+}
 $('o_suche').onclick = async e => {
   const b = e.currentTarget;
   if (demo || m.la == null) { text('o_adresse', 'Dafür braucht die App echtes GPS.'); return; }
   b.disabled = true; text('o_adresse', 'Suche Adresse');
-  try {
-    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=de&lat=${m.la.toFixed(5)}&lon=${m.lo.toFixed(5)}`);
-    if (!r.ok) throw Error(r.status);
-    const a = (await r.json()).address ?? {}, strasse = [a.road, a.house_number].filter(Boolean).join(' '), stadt = [a.postcode, a.city ?? a.town ?? a.village ?? a.municipality].filter(Boolean).join(' ');
-    text('o_adresse', [strasse, stadt].filter(Boolean).join(', ') || 'Keine Adresse gefunden. Gib die Zahlen oben durch.');
-  } catch { text('o_adresse', 'Adresse nicht gefunden. Gib die Zahlen oben durch.'); }
+  text('o_adresse', await sucheAdresse().catch(() => '') || 'Adresse nicht gefunden. Gib die Zahlen oben durch.');
   b.disabled = false;
 };
 $('o_teilen').onclick = e => {
@@ -794,6 +811,320 @@ function zeigeAuto() {
   }
 }
 
+/* ---------- Tag und Nacht ---------- */
+function sonneHoch(la, lo, t = Date.now()) {          // Sonnenhöhe in Grad
+  const d = t / 86400000 - 10957.5, g = (357.529 + .98560028 * d) * R, l = (280.459 + .98564736 * d + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * R, e = 23.439 * R;
+  const ra = Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l)), dek = Math.asin(Math.sin(e) * Math.sin(l)), h = (18.697374558 + 24.06570982441908 * d) * 15 * R + lo * R - ra;
+  return Math.asin(Math.sin(la * R) * Math.sin(dek) + Math.cos(la * R) * Math.cos(dek) * Math.cos(h)) / R;
+}
+function setzeModus() {
+  const h = new Date().getHours(), tag = opt.modus === 'tag' || opt.modus === 'auto' && (m.la != null ? sonneHoch(m.la, m.lo) > -2 : h >= 7 && h < 19);
+  document.body.classList.toggle('tag', tag);
+}
+
+/* ---------- Kurze Hinweise oben ---------- */
+const hinweise = [];
+let hinweisBis = 0;
+function hinweis(t) { if (!hinweise.includes(t)) hinweise.push(t); }
+function aktuellerHinweis(jetzt) {
+  if (hinweisBis && jetzt > hinweisBis) { hinweise.shift(); hinweisBis = 0; }
+  if (hinweise.length && !hinweisBis) hinweisBis = jetzt + 9000;
+  return hinweise[0] ?? '';
+}
+
+/* ---------- Wetter von Open-Meteo ---------- */
+let wetter = null, wetterZeit = -Infinity, wetterOrt = null, wetterLaeuft = false, wetterFehler = false, gewarnt = {};
+const WETTERWORT = c => c === 0 ? 'Klar' : c <= 2 ? 'Leicht bewölkt' : c === 3 ? 'Bedeckt' : c === 45 || c === 48 ? 'Nebel' : [56, 57, 66, 67].includes(c) ? 'Gefrierender Regen' : c <= 55 ? 'Nieselregen' : c <= 65 ? 'Regen' : c <= 77 ? 'Schnee' : c <= 82 ? 'Regenschauer' : c <= 86 ? 'Schneeschauer' : 'Gewitter';
+function wetterWarnungen(s) {                         // s: { t, r, c, b, w } = Temperatur, Regen mm, Code, Böen, Sicht m
+  const w = [];
+  if ([56, 57, 66, 67].includes(s.c) || s.t <= 1 && (s.r > 0 || [45, 48].includes(s.c))) w.push('Glättegefahr');
+  else if (s.t <= 3) w.push('Frost, Glätte möglich');
+  if (s.c >= 95) w.push('Gewitter');
+  if (s.c >= 71 && s.c <= 77 || s.c === 85 || s.c === 86) w.push('Schnee');
+  if (s.r >= 5 || [65, 82].includes(s.c)) w.push('Starkregen, Aquaplaning möglich');
+  if (s.b >= 60) w.push(s.b >= 90 ? 'Schwerer Sturm' : 'Sturmböen');
+  if ([45, 48].includes(s.c) || s.w != null && s.w < 500) w.push('Nebel');
+  return w;
+}
+async function holeWetter(sofort) {
+  if (demo || m.la == null || wetterLaeuft) return;
+  const alt = performance.now() - wetterZeit, weit = wetterOrt ? Math.hypot(...versatz(wetterOrt[0], wetterOrt[1], m.la, m.lo)) : Infinity;
+  if (!sofort && (alt < 60000 || alt < 900000 && weit < 15000)) return;
+  wetterLaeuft = true; wetterZeit = performance.now();
+  const ort = [m.la, m.lo], s = new AbortController(), uhr = setTimeout(() => s.abort(), 15000);
+  try {
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${m.la.toFixed(2)}&longitude=${m.lo.toFixed(2)}&hourly=temperature_2m,precipitation,weather_code,wind_gusts_10m,visibility&forecast_hours=7&timezone=auto`, { signal: s.signal });
+    if (!r.ok) throw Error(r.status);
+    const h = (await r.json()).hourly;
+    wetter = h.time.map((z, i) => ({ zeit: z.slice(11, 16), t: h.temperature_2m[i], r: h.precipitation[i] ?? 0, c: h.weather_code[i], b: h.wind_gusts_10m[i] ?? 0, w: h.visibility?.[i] ?? null }));
+    wetterOrt = ort; wetterFehler = false;
+    if (opt.wetter) for (const w of wetterWarnungen(wetter[0])) if (!(Date.now() - gewarnt[w] < 7200000)) { gewarnt[w] = Date.now(); hinweis(`${w}, ${Math.round(wetter[0].t)} °C`); piep(660); piep(880, .2); }
+  } catch { wetterFehler = true; } finally { clearTimeout(uhr); wetterLaeuft = false; if (teil === 'wetter') zeigeWetter(); }
+}
+function zeigeWetter() {
+  const w = wetter?.[0];
+  text('w_jetzt', w ? Math.round(w.t) + ' °C' : '--');
+  text('w_text', w ? `${WETTERWORT(w.c)}, Böen ${Math.round(w.b)} km/h` : demo ? 'In der Probefahrt gibt es kein echtes Wetter.' : wetterFehler ? 'Wetter konnte nicht geladen werden.' : 'Lädt, sobald GPS da ist.');
+  const warn = [];
+  for (const s of wetter ?? []) for (const x of wetterWarnungen(s)) if (!warn.some(y => y[0] === x)) warn.push([x, s === w ? 'jetzt' : 'ab ' + s.zeit + ' Uhr']);
+  $('w_warnungen').replaceChildren(...(warn.length ? warn.map(([x, z]) => neu('li', `${x}, ${z}`)) : w ? [neu('li', 'Keine Gefahr in den nächsten 6 Stunden', 'gut')] : []));
+  $('w_stunden').replaceChildren(...(wetter ?? []).map(s => { const l = neu('li'); l.append(neu('b', s.zeit), neu('span', WETTERWORT(s.c)), neu('span', s.r ? komma(s.r) + ' mm' : ''), neu('b', Math.round(s.t) + '°')); return l; }));
+}
+$('w_neu').onclick = () => holeWetter(true);
+
+/* ---------- Tankstellen von Tankerkönig ---------- */
+const SORTEN = { e5: 'Super E5', e10: 'Super E10', diesel: 'Diesel' };
+const tanken = { sorte: 'e5', umkreis: 5, nach: 'preis', schluessel: '', ...hole('tanken', {}) };
+let stationen = null, stationZeit = -Infinity, stationOrt = null;
+$('g_schluessel').value = tanken.schluessel;
+$('g_schluessel').onchange = e => { tanken.schluessel = e.target.value.trim(); merke('tanken', tanken); stationZeit = -Infinity; zeigeTanken(); };
+$('g_umkreis').value = tanken.umkreis;
+$('g_umkreis').onchange = e => { tanken.umkreis = +e.target.value; merke('tanken', tanken); stationZeit = -Infinity; };
+const preis = p => p.toFixed(3).replace('.', ',') + ' €';
+function wahlKnoepfe(id, auswahl, jetzt, setze) {
+  $(id).replaceChildren(...Object.entries(auswahl).map(([k, n]) => { const b = neu('button', n); b.setAttribute('aria-pressed', k === jetzt); b.onclick = () => setze(k); return b; }));
+}
+function zeigeTanken() {
+  wahlKnoepfe('g_sorte', SORTEN, tanken.sorte, k => { tanken.sorte = k; merke('tanken', tanken); zeigeTanken(); });
+  wahlKnoepfe('g_nach', { preis: 'Günstigste', weit: 'Nächste' }, tanken.nach, k => { tanken.nach = k; merke('tanken', tanken); zeigeTanken(); });
+  $('g_hilfe').open = !tanken.schluessel;
+  const liste = (stationen ?? []).filter(s => s[tanken.sorte] > 0).sort((a, b) => b.isOpen - a.isOpen || (tanken.nach === 'preis' ? a[tanken.sorte] - b[tanken.sorte] || a.dist - b.dist : a.dist - b.dist));
+  if (stationen) text('g_info', liste.length ? `${liste.length} Tankstellen mit ${SORTEN[tanken.sorte]}, Stand ${uhrzeit(stationen.zeit)} Uhr` : 'Keine Tankstelle mit dieser Sorte gefunden. Nimm einen größeren Umkreis.');
+  $('g_liste').replaceChildren(...liste.slice(0, 40).map(s => {
+    const li = neu('li', null, s.isOpen ? '' : 'zu'), a = neu('a', 'Route', 'knopf'), b = neu('button', 'In Rechner');
+    a.href = `https://maps.apple.com/?daddr=${+s.lat},${+s.lng}`; a.target = '_blank'; a.rel = 'noopener';
+    b.onclick = () => { setzeSprit('preis', komma(s[tanken.sorte], 3)); b.textContent = 'Übernommen'; };
+    const d = neu('div'); d.append(neu('b', s.brand || s.name), neu('small', `${s.street ?? ''} ${s.houseNumber ?? ''}, ${s.place ?? ''}`.replace(/\s+/g, ' ').replace(' ,', ',')), neu('small', `${komma(+s.dist)} km entfernt${s.isOpen ? '' : ', geschlossen'}`));
+    li.append(d, neu('b', preis(s[tanken.sorte]), 'preis'), a, b); return li;
+  }));
+}
+$('g_laden').onclick = async () => {
+  if (demo || m.la == null) return text('g_info', 'Dafür braucht die App echtes GPS.');
+  if (!/^[0-9a-f-]{36}$/i.test(tanken.schluessel)) { $('g_hilfe').open = true; return text('g_info', 'Trag zuerst deinen Tankerkönig-Schlüssel ein.'); }
+  if (performance.now() - stationZeit < 60000 && Math.hypot(...versatz(stationOrt[0], stationOrt[1], m.la, m.lo)) < 2000) return text('g_info', 'Die Preise sind noch keine Minute alt.');
+  $('g_laden').disabled = true; text('g_info', 'Lade Preise');
+  const ort = [m.la, m.lo];
+  try {
+    const r = await fetch('https://creativecommons.tankerkoenig.de/json/list.php?' + new URLSearchParams({ lat: m.la.toFixed(4), lng: m.lo.toFixed(4), rad: tanken.umkreis, sort: 'dist', type: 'all', apikey: tanken.schluessel })), j = await r.json();
+    if (!j.ok) throw Error('api');
+    stationen = j.stations ?? []; stationen.zeit = Date.now(); stationZeit = performance.now(); stationOrt = ort; zeigeTanken();
+  } catch (e) { text('g_info', e.message === 'api' ? 'Tankerkönig hat die Abfrage abgelehnt. Prüf deinen Schlüssel.' : 'Preise konnten nicht geladen werden. Versuch es später noch einmal.'); }
+  $('g_laden').disabled = false;
+};
+
+/* ---------- Profil, Punkte, Abzeichen ---------- */
+const profil = { name: '', abz: {}, gruppe: '', stat: null, ...hole('profil', {}) };
+const merkeProfil = () => merke('profil', profil);
+function punkteFuer(f) {                              // 10 Punkte pro km, ruhig fahren zählt mehr
+  const n = note(f);
+  return n == null ? 0 : Math.round(f.weg * 10 * (n < 1.5 ? 1.5 : n < 2.5 ? 1.2 : n < 3.5 ? 1 : n < 4.5 ? .5 : 0));
+}
+function zaehle(s, f) {
+  const n = note(f);
+  s.km += f.weg; s.fahrten++; s.punkte += f.punkte ?? punkteFuer(f); s.laengste = Math.max(s.laengste, f.weg);
+  if (n == null) return;
+  s.noteKm += f.weg; s.noteSumme += n * f.weg;
+  if (n <= 1.5) { s.sauber++; s.serie++; s.besteSerie = Math.max(s.besteSerie, s.serie); if (f.weg >= 5) s.butter++; } else s.serie = 0;
+  if (f.weg >= 20 && !f.bremse && !f.gas && !f.kurve) s.ohneRuck++;
+}
+if (!profil.stat) { profil.stat = { km: 0, fahrten: 0, punkte: 0, laengste: 0, noteKm: 0, noteSumme: 0, sauber: 0, serie: 0, besteSerie: 0, butter: 0, ohneRuck: 0 }; for (const f of [...fahrten].reverse()) zaehle(profil.stat, f); }
+const ABZEICHEN = [
+  ['Erste Fahrt', '1 Fahrt speichern', s => s.fahrten, 1], ['Stammfahrer', '25 Fahrten', s => s.fahrten, 25], ['Dauergast', '100 Fahrten', s => s.fahrten, 100],
+  ['Warmgefahren', '100 km gesamt', s => s.km, 100], ['Vielfahrer', '1000 km gesamt', s => s.km, 1000], ['Einmal durch Europa', '5000 km gesamt', s => s.km, 5000],
+  ['Langstrecke', '100 km in einer Fahrt', s => s.laengste, 100], ['Butterweich', 'Note 1,5 oder besser auf 5 km', s => s.butter, 1], ['Ruhige Hand', '10 Fahrten mit Note 1,5 oder besser', s => s.sauber, 10],
+  ['Serie', '5 saubere Fahrten am Stück', s => s.besteSerie, 5], ['Ohne Ruck', '20 km ohne hartes Manöver', s => s.ohneRuck, 1], ['Buchhalter', '5 Einträge im Tankbuch', () => tank.length, 5],
+];
+function pruefeAbzeichen(still) {
+  for (const [n, , wert, ziel] of ABZEICHEN) if (!profil.abz[n] && wert(profil.stat) >= ziel) { profil.abz[n] = Date.now(); if (!still) { hinweis(`Neues Abzeichen: ${n}, +100 Punkte`); piep(880); piep(1175, .15); piep(1568, .3); } }
+  merkeProfil();
+}
+const gesamtPunkte = () => profil.stat.punkte + 100 * Object.keys(profil.abz).length;
+const RAENGE = [[0, 'Fahrschüler'], [500, 'Anfänger'], [2000, 'Fahrer'], [6000, 'Routinier'], [15000, 'Profi'], [40000, 'Meister'], [100000, 'Legende']];
+const ganz = x => Math.round(x).toLocaleString('de');
+const schnittNote = () => profil.stat.noteKm ? profil.stat.noteSumme / profil.stat.noteKm : null;
+let fahrerTeil = 'punkte';
+function zeigeProfil() {
+  for (const b of $('fahrerteile').children) { const an = b.dataset.t === fahrerTeil; b.setAttribute('aria-pressed', an); $('f_' + b.dataset.t).hidden = !an; }
+  const p = gesamtPunkte(), i = RAENGE.findLastIndex(r => p >= r[0]), n = RAENGE[i + 1], s = profil.stat, no = schnittNote();
+  text('r_name', profil.name || 'Fahrer'); text('r_punkte', ganz(p)); text('r_rang', RAENGE[i][1] + (n ? `, noch ${ganz(n[0] - p)} Punkte bis ${n[1]}` : ''));
+  $('r_balken').style.transform = `scaleX(${n ? ((p - RAENGE[i][0]) / (n[0] - RAENGE[i][0])).toFixed(3) : 1})`;
+  $('r_werte').replaceChildren(...[['Kilometer', ganz(s.km)], ['Fahrten', ganz(s.fahrten)], ['Fahrstil', no ? komma(no) : '--']].map(([a, b]) => { const d = neu('div'); d.append(neu('span', a), neu('b', b)); return d; }));
+  $('abzeichen').replaceChildren(...ABZEICHEN.map(([a, h, wert, ziel]) => {
+    const da = profil.abz[a], li = neu('li', null, da ? 'da' : ''), w = Math.min(ziel, wert(s));
+    li.append(neu('i'), neu('b', a), neu('small', da ? h : `${h} (${ganz(Math.floor(w))} von ${ganz(ziel)})`)); return li;
+  }));
+  if (fahrerTeil === 'rueck') zeigeRueck();
+  if (fahrerTeil === 'liste') { zeigeGruppe(); holeListe(); }
+}
+$('fahrerteile').onclick = e => { if (e.target.dataset.t) { fahrerTeil = e.target.dataset.t; zeigeProfil(); $('fahrer').scrollTop = 0; } };
+const putze = n => n.replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
+function setzeName(n) { n = putze(n); if (!n) return false; profil.name = n; merkeProfil(); $('name').value = $('r_eingabe').value = n; sende(); return true; }
+$('name').value = $('r_eingabe').value = profil.name;
+$('namefeld').hidden = !!profil.name;
+$('r_eingabe').onchange = e => { if (!setzeName(e.target.value)) e.target.value = profil.name; zeigeProfil(); };
+
+/* ---------- Rückblick: Woche und Monat ---------- */
+let rueckArt = 'woche', rueckVor = 0;
+function zeitraum(art, vor) {
+  const d = new Date(); d.setHours(0, 0, 0, 0);
+  if (art === 'woche') { d.setDate(d.getDate() - (d.getDay() + 6) % 7 - 7 * vor); const e = new Date(d); e.setDate(e.getDate() + 7); return [d, e]; }
+  d.setDate(1); d.setMonth(d.getMonth() - vor); const e = new Date(d); e.setMonth(e.getMonth() + 1); return [d, e];
+}
+const tagKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function bilanz(art, vor) {
+  const [von, bis] = zeitraum(art, vor), f = fahrten.filter(x => x.start >= +von && x.start < +bis), tage = [];
+  for (const d = new Date(von); d < bis; d.setDate(d.getDate() + 1)) tage.push({ d: new Date(d), km: 0 });
+  let km = 0, zeit = 0, punkte = 0, nk = 0, ns = 0, lang = 0, beste = null;
+  for (const x of f) {
+    const n = note(x), t = tage.find(y => tagKey(y.d) === tagKey(new Date(x.start)));
+    km += x.weg; zeit += x.zeit; punkte += x.punkte ?? punkteFuer(x); lang = Math.max(lang, x.weg); if (t) t.km += x.weg;
+    if (n != null) { nk += x.weg; ns += n * x.weg; beste = beste == null ? n : Math.min(beste, n); }
+  }
+  const kurz = { day: 'numeric', month: 'short' };
+  const titel = art === 'monat' ? von.toLocaleDateString('de', { month: 'long', year: 'numeric' }) : `${von.toLocaleDateString('de', kurz)} bis ${new Date(bis - 43200000).toLocaleDateString('de', kurz)}`;
+  return { art, titel, von, zahl: f.length, km, zeit, punkte, note: nk ? ns / nk : null, lang, beste, tage };
+}
+function rueckWerte(b) { return [[komma(b.km) + ' km', 'Strecke'], [String(b.zahl), 'Fahrten'], [dauer(b.zeit) + ' h', 'Fahrzeit'], [ganz(b.punkte), 'Punkte'], [b.note ? komma(b.note) : '--', 'Fahrstil'], [komma(b.lang) + ' km', 'Längste Fahrt']]; }
+function zeigeRueck() {
+  wahlKnoepfe('k_art', { woche: 'Woche', monat: 'Monat' }, rueckArt, k => { rueckArt = k; rueckVor = 0; zeigeRueck(); });
+  const b = bilanz(rueckArt, rueckVor), v = bilanz(rueckArt, rueckVor + 1), wort = rueckArt === 'woche' ? 'Woche' : 'Monat';
+  text('k_titel', b.titel); $('k_vor').disabled = rueckVor === 0;
+  $('k_werte').replaceChildren(...rueckWerte(b).map(([w, n]) => { const d = neu('div'); d.append(neu('span', n), neu('b', w)); return d; }));
+  const u = b.km - v.km;
+  text('k_vergleich', !b.zahl ? 'In dieser Zeit ist keine Fahrt gespeichert.' : !v.zahl ? '' : `${komma(Math.abs(u))} km ${u >= 0 ? 'mehr' : 'weniger'} als ${rueckArt === 'woche' ? 'in der Woche' : 'im Monat'} davor.`);
+  const hoch = Math.max(1, ...b.tage.map(t => t.km)), br = 340 / b.tage.length;
+  $('k_tage').setAttribute('aria-label', `Kilometer pro Tag, ${wort}`);
+  $('k_tage').innerHTML = b.tage.map((t, i) => { const h = t.km / hoch * 92, x = i * br; return `<rect x="${x + br * .14}" y="${112 - Math.max(2, h)}" width="${br * .72}" height="${Math.max(2, h)}" rx="2" fill="var(--${t.km ? 'hell' : 'hoch'})"/>` + (rueckArt === 'woche' ? `<text x="${x + br / 2}" y="129" font-size="12">${t.d.toLocaleDateString('de', { weekday: 'short' }).slice(0, 2)}</text>${t.km ? `<text x="${x + br / 2}" y="${106 - h}" font-size="12">${t.km < 10 ? komma(t.km) : Math.round(t.km)}</text>` : ''}` : (i % 7 === 0 ? `<text x="${x + br / 2}" y="129" font-size="12">${i + 1}.</text>` : '')); }).join('');
+  $('k_bild').disabled = !b.zahl;
+}
+$('k_zurueck').onclick = () => { rueckVor++; zeigeRueck(); };
+$('k_vor').onclick = () => { rueckVor = Math.max(0, rueckVor - 1); zeigeRueck(); };
+$('k_bild').onclick = () => { bildFahrt = { rueck: bilanz(rueckArt, rueckVor) }; $('b_fahrtopt').hidden = true; $('bilddialog').showModal(); neuesBild(); };
+function maleRueck(x, b, farben, schreibe, H) {
+  schreibe(b.art === 'woche' ? 'Meine Woche' : 'Mein Monat', 72, 420, `italic 700 104px ${H}`); schreibe(b.titel, 74, 486, `400 40px ${H}`, '#a3a8b0');
+  const hoch = Math.max(1, ...b.tage.map(t => t.km)), br = 936 / b.tage.length, v = x.createLinearGradient(72, 0, 1008, 0); farben.forEach((w, i) => v.addColorStop(i / (farben.length - 1), w));
+  b.tage.forEach((t, i) => { const h = Math.max(6, t.km / hoch * 520); x.fillStyle = t.km ? v : '#2b2f35'; x.fillRect(72 + i * br + br * .12, 1120 - h, br * .76, h); if (b.art === 'woche') schreibe(t.d.toLocaleDateString('de', { weekday: 'short' }).slice(0, 2), 72 + (i + .5) * br, 1170, `400 34px ${H}`, '#a3a8b0', 'center'); });
+  rueckWerte(b).forEach(([w, t], i) => { const a = i % 2 ? 580 : 74, c = 1330 + Math.floor(i / 2) * 145; schreibe(w, a, c, `italic 700 76px ${H}`); schreibe(t, a, c + 46, `400 34px ${H}`, '#a3a8b0'); });
+}
+
+/* ---------- Rangliste über Firestore ---------- */
+const netzAn = () => !!(VERBINDUNG.projekt && VERBINDUNG.schluessel);
+let konto = hole('konto', null), marke1 = null, liste = null, listeZeit = -Infinity, listeArt = 'monat', listeNach = 'punkte', sendeUhr = 0;
+async function json(url, o) { const r = await fetch(url, o); if (!r.ok) { const f = Error('http'); f.status = r.status; throw f; } return r.json(); }
+async function anmelden() {                           // anonymes Konto, ohne E-Mail
+  if (marke1 && marke1.bis > Date.now() + 60000) return marke1.token;
+  const k = '?key=' + encodeURIComponent(VERBINDUNG.schluessel);
+  if (konto) {
+    try {
+      const j = await json('https://securetoken.googleapis.com/v1/token' + k, { method: 'POST', body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: konto.frisch }) });
+      konto.frisch = j.refresh_token; merke('konto', konto); marke1 = { token: j.id_token, bis: Date.now() + j.expires_in * 1000 }; return marke1.token;
+    } catch (e) { if (e.status !== 400) throw e; konto = null; }
+  }
+  const j = await json('https://identitytoolkit.googleapis.com/v1/accounts:signUp' + k, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"returnSecureToken":true}' });
+  konto = { uid: j.localId, frisch: j.refreshToken }; merke('konto', konto); marke1 = { token: j.idToken, bis: Date.now() + j.expiresIn * 1000 }; return marke1.token;
+}
+async function speicher(g, zusatz, o = {}) {
+  const t = await anmelden();
+  return json(`https://firestore.googleapis.com/v1/projects/${encodeURIComponent(VERBINDUNG.projekt)}/databases/(default)/documents/gruppen/${g}/fahrer${zusatz ? '/' + konto.uid : '?pageSize=100'}`, { ...o, headers: { authorization: 'Bearer ' + t, 'content-type': 'application/json' } });
+}
+function meinEintrag() {
+  const w = bilanz('woche', 0), mo = bilanz('monat', 0), r = x => Math.round(x * 10) / 10;
+  return { name: profil.name, punkte: gesamtPunkte(), km: r(profil.stat.km), note: profil.stat.noteKm >= 20 ? r(schnittNote()) : 0, fahrten: profil.stat.fahrten, abz: Object.keys(profil.abz).length, wKey: tagKey(w.von), wPunkte: w.punkte, wKm: r(w.km), mKey: tagKey(mo.von).slice(0, 7), mPunkte: mo.punkte, mKm: r(mo.km) };
+}
+const eintragFelder = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'string' ? { stringValue: v } : { doubleValue: v }]));
+const ausFeldern = d => ({ id: d.name.split('/').pop(), ...Object.fromEntries(Object.entries(d.fields ?? {}).map(([k, v]) => [k, 'stringValue' in v ? v.stringValue : Number(v.doubleValue ?? v.integerValue ?? 0)])) });
+const schreibeEintrag = g => speicher(g, true, { method: 'PATCH', body: JSON.stringify({ fields: eintragFelder(meinEintrag()) }) });
+function sende() { if (!netzAn() || !profil.gruppe || demo) return; clearTimeout(sendeUhr); sendeUhr = setTimeout(() => schreibeEintrag(profil.gruppe).then(() => { listeZeit = -Infinity; }).catch(() => {}), 1500); }
+async function holeListe(sofort) {
+  if (!netzAn() || !profil.gruppe || demo || !sofort && performance.now() - listeZeit < 30000) return;
+  listeZeit = performance.now(); text('l_info', 'Lade Rangliste');
+  try { await schreibeEintrag(profil.gruppe); liste = ((await speicher(profil.gruppe, false)).documents ?? []).map(ausFeldern); text('l_info', `Stand ${uhrzeit(Date.now())} Uhr`); }
+  catch (e) { text('l_info', e.status === 403 ? 'Zugriff verweigert. Die Regeln bei Firebase stimmen noch nicht.' : 'Rangliste konnte nicht geladen werden.'); }
+  zeigeListe();
+}
+function zeigeGruppe() {
+  $('l_aus').hidden = netzAn(); $('l_ohne').hidden = !netzAn() || !!profil.gruppe; $('l_mit').hidden = !netzAn() || !profil.gruppe;
+  text('l_code', profil.gruppe); zeigeListe();
+}
+function zeigeListe() {
+  wahlKnoepfe('l_zeit', { woche: 'Woche', monat: 'Monat', gesamt: 'Gesamt' }, listeArt, k => { listeArt = k; zeigeListe(); });
+  wahlKnoepfe('l_nach', { punkte: 'Punkte', km: 'Kilometer', note: 'Fahrstil' }, listeNach, k => { listeNach = k; if (k === 'note') listeArt = 'gesamt'; zeigeListe(); });
+  $('l_zeit').hidden = listeNach === 'note';
+  const e = meinEintrag(), wert = f => listeNach === 'note' ? f.note : listeArt === 'gesamt' ? f[listeNach] : listeArt === 'woche' ? (f.wKey === e.wKey ? f[listeNach === 'km' ? 'wKm' : 'wPunkte'] : 0) : f.mKey === e.mKey ? f[listeNach === 'km' ? 'mKm' : 'mPunkte'] : 0;
+  const alle = (liste ?? []).map(f => ({ f, w: wert(f) || 0 })).sort((a, b) => listeNach === 'note' ? (a.w || 9) - (b.w || 9) : b.w - a.w);
+  $('l_liste').replaceChildren(...alle.map(({ f, w }) => {
+    const li = neu('li', null, f.id === konto?.uid ? 'ich1' : ''), platz = 1 + alle.filter(x => listeNach === 'note' ? (x.w || 9) < (w || 9) : x.w > w).length;
+    li.append(neu('b', platz + '.'), neu('span', String(f.name ?? '').slice(0, 20) + (f.id === konto?.uid ? ' (du)' : '')), neu('b', listeNach === 'note' ? (w ? komma(w) : '--') : listeNach === 'km' ? komma(w) + ' km' : ganz(w)), neu('small', `${f.abz || 0} Abzeichen, ${f.fahrten || 0} Fahrten`)); return li;
+  }));
+}
+const codeAus = t => (String(t).toUpperCase().match(/(?:GRUPPE=|^)\s*([A-Z2-9]{10})\s*$/) ?? [])[1] ?? '';
+function trittBei(c) { profil.gruppe = c; merkeProfil(); liste = null; listeZeit = -Infinity; zeigeProfil(); }
+$('l_neu').onclick = () => { const z = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; trittBei([...crypto.getRandomValues(new Uint8Array(10))].map(x => z[x % 32]).join('')); };
+$('l_rein').onclick = () => { const c = codeAus($('l_eingabe').value); text('l_fehler', c ? '' : 'Der Code hat 10 Buchstaben und Ziffern.'); if (c) trittBei(c); };
+$('l_einladen').onclick = e => {
+  const b = e.currentTarget, t = `Fahr mit in meiner Rangliste im Fahrt-Cockpit: ${location.origin}${location.pathname}#gruppe=${profil.gruppe}\nGruppencode: ${profil.gruppe}`;
+  if (navigator.share) navigator.share({ text: t }).catch(f => { if (f.name !== 'AbortError') kopiere(t, b); }); else kopiere(t, b);
+};
+$('l_frisch').onclick = () => holeListe(true);
+function zweimal(id, frage, tun) {                    // erst fragen, beim zweiten Tippen ausführen
+  const b = $(id), alt = b.textContent; let uhr = 0;
+  b.onclick = () => { if (uhr) { clearTimeout(uhr); uhr = 0; b.textContent = alt; tun(); } else { b.textContent = frage; uhr = setTimeout(() => { uhr = 0; b.textContent = alt; }, 4000); } };
+}
+zweimal('l_raus', 'Wirklich verlassen?', async () => {
+  try { clearTimeout(sendeUhr); await speicher(profil.gruppe, true, { method: 'DELETE' }); trittBei(''); } catch { text('l_info', 'Konnte deinen Eintrag nicht löschen. Versuch es mit Internet noch einmal.'); }
+});
+{ const c = codeAus(location.hash); if (c && c !== profil.gruppe) { $('l_eingabe').value = c; fahrerTeil = 'liste'; hinweis('Einladung erkannt: Tippe unten auf Profil'); } }
+
+/* ---------- Unfallbericht ---------- */
+const UNFALL = [['datum', 'Datum', 'date'], ['uhr', 'Uhrzeit', 'time'], ['ort', 'Ort', 'text', 1], ['verletzte', 'Verletzte? Wer?', 'text', 1],
+  ['polizei', 'Polizei, Dienststelle', 'text'], ['akte', 'Aktenzeichen', 'text'],
+  ['name', 'Name des anderen Fahrers', 'text', 1], ['tel', 'Telefon', 'tel'], ['kennzeichen', 'Kennzeichen', 'text'], ['anschrift', 'Anschrift', 'text', 1], ['versicherung', 'Versicherung', 'text'], ['vnr', 'Versicherungsnummer', 'text'],
+  ['zeugen', 'Zeugen mit Telefon', 'area', 1], ['schaden', 'Schäden an beiden Autos', 'area', 1], ['hergang', 'Was ist passiert? Nur Fakten', 'area', 1]];
+let unfall = hole('unfall', {}), fotos = [];
+const fotoLager = new Promise(r => { try { const q = indexedDB.open('cockpit', 1); q.onupgradeneeded = () => q.result.createObjectStore('fotos', { keyPath: 'id' }); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch { r(null); } });
+const lager = (modus, tun) => fotoLager.then(db => db && new Promise((r, x) => { const t = db.transaction('fotos', modus), q = tun(t.objectStore('fotos')); t.oncomplete = () => r(q.result); t.onerror = t.onabort = () => x(t.error); }));
+lager('readonly', s => s.getAll()).then(f => { fotos = f ?? []; zeigeFotos(); }).catch(() => {});
+$('u_felder').replaceChildren(...UNFALL.map(([k, n, art, breit]) => {
+  const l = neu('label', n, breit ? 'breit' : ''), e = neu(art === 'area' ? 'textarea' : 'input'); if (art !== 'area') e.type = art; else e.rows = 3;
+  e.id = 'u_' + k; e.autocomplete = 'off'; e.value = unfall[k] ?? ''; e.oninput = () => { unfall[k] = e.value; merke('unfall', unfall); }; l.append(e); return l;
+}));
+function unfallSetze(k, w) { unfall[k] = w; $('u_' + k).value = w; merke('unfall', unfall); }
+$('u_hier').onclick = async () => {
+  const d = new Date(); unfallSetze('datum', tagKey(d)); unfallSetze('uhr', d.toTimeString().slice(0, 5));
+  if (demo || m.la == null) return text('u_info', 'Datum und Uhrzeit eingetragen. Für den Ort braucht die App echtes GPS.');
+  const roh = ortstext(); unfallSetze('ort', roh); text('u_info', 'Suche Adresse');
+  const a = await sucheAdresse().catch(() => ''); if (a && unfall.ort === roh) unfallSetze('ort', `${a} (${roh})`);
+  text('u_info', a ? 'Ort, Datum und Uhrzeit eingetragen.' : 'Eingetragen. Die Adresse war nicht zu finden, die Koordinaten stehen drin.');
+};
+async function verkleinere(datei) {
+  const u = URL.createObjectURL(datei), b = new Image(); b.src = u;
+  try { await b.decode(); } finally { URL.revokeObjectURL(u); }
+  const s = Math.min(1, 1800 / Math.max(b.naturalWidth, b.naturalHeight)), c = document.createElement('canvas'); c.width = b.naturalWidth * s; c.height = b.naturalHeight * s;
+  c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); return new Promise(r => c.toBlob(r, 'image/jpeg', .85));
+}
+$('u_foto').onchange = async e => {
+  const d = [...e.target.files]; e.target.value = ''; text('u_info', 'Speichere Fotos'); let fehlt = 0;
+  for (const x of d) try { const daten = await (await verkleinere(x)).arrayBuffer(), f = { id: Date.now() + Math.random(), daten }; await lager('readwrite', s => s.put(f)); fotos.push(f); } catch { fehlt++; }
+  text('u_info', fehlt ? `${fehlt} Foto konnte nicht gespeichert werden. Mach es mit der Kamera-App.` : 'Fotos gespeichert.'); zeigeFotos();
+};
+let fotoUrls = [];
+function zeigeFotos() {
+  fotoUrls.forEach(u => URL.revokeObjectURL(u)); fotoUrls = [];
+  $('u_fotos').replaceChildren(...fotos.map((f, i) => {
+    const d = neu('div'), b = neu('img'), x = neu('button', 'Löschen'), u = URL.createObjectURL(new Blob([f.daten], { type: 'image/jpeg' })); fotoUrls.push(u); b.src = u; b.alt = 'Unfallfoto ' + (i + 1);
+    let sicher = false; x.onclick = async () => { if (!sicher) { sicher = true; x.textContent = 'Sicher?'; setTimeout(() => { sicher = false; x.textContent = 'Löschen'; }, 4000); return; } fotos = fotos.filter(y => y !== f); await lager('readwrite', s => s.delete(f.id)).catch(() => {}); zeigeFotos(); };
+    d.append(b, x); return d;
+  }));
+}
+const unfallText = () => 'Unfallbericht\n\n' + UNFALL.filter(([k]) => unfall[k]).map(([k, n, art]) => `${n}: ${art === 'date' ? unfall[k].split('-').reverse().join('.') : unfall[k]}`).join('\n');
+$('u_teilen').onclick = async e => {
+  const b = e.currentTarget, files = [new File([unfallText()], 'unfallbericht.txt', { type: 'text/plain' }), ...fotos.map((f, i) => new File([f.daten], `unfall-${i + 1}.jpg`, { type: 'image/jpeg' }))];
+  try { if (navigator.canShare?.({ files })) return await navigator.share({ files }); if (navigator.share) return await navigator.share({ text: unfallText() }); } catch (f) { if (f.name === 'AbortError') return; }
+  kopiere(unfallText(), b);
+};
+$('u_kopie').onclick = e => kopiere(unfallText(), e.currentTarget);
+zweimal('u_neu', 'Alles löschen?', async () => { unfall = {}; merke('unfall', unfall); for (const [k] of UNFALL) $('u_' + k).value = ''; fotos = []; await lager('readwrite', s => s.clear()).catch(() => {}); zeigeFotos(); text('u_info', 'Bericht geleert.'); });
+
 /* ---------- Bildschirm anlassen ---------- */
 let wach = null;
 async function haltWach() {
@@ -817,6 +1148,7 @@ function fehler(t) { $('intro').hidden = true; text('fehler', t); $('fehler').hi
 let wache = null;
 const starte = ohneIntro => {
   $('fehler').hidden = true;
+  if (!ohneIntro && !profil.name && !setzeName($('name').value)) { $('name').focus(); return fehler('Gib zuerst deinen Namen ein.'); }
   if (!navigator.geolocation) return fehler('Dieser Browser hat kein GPS.');
   los(ohneIntro);
   if (wache != null) navigator.geolocation.clearWatch(wache);
@@ -843,6 +1175,8 @@ $('probe').onclick = () => {
   tick(); setInterval(tick, 500);
 };
 
+if (!demo) alteFahrt();
+pruefeAbzeichen(true); setzeModus();
 setzeDesign(); baueInstrumente(); zeigeLimit(); zeigeOptionen(); zeigeModi(); zeige('tacho'); requestAnimationFrame(bild);
 if ('serviceWorker' in navigator && location.hostname.endsWith('github.io')) navigator.serviceWorker.register('sw.js').catch(() => {});
 }

@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // Wer den Gruppencode kennt, darf die Gruppe lesen. Schreiben darf jeder nur den eigenen Eintrag.
+    match /gruppen/{gruppe}/fahrer/{uid} {
+      function zahl(x, hoch) { return x is number && x >= 0 && x <= hoch; }
+      function gueltig(d) {
+        return d.keys().hasOnly(['name','punkte','km','note','fahrten','abz','wKey','wPunkte','wKm','mKey','mPunkte','mKm'])
+          && d.name is string && d.name.size() >= 1 && d.name.size() <= 20
+          && zahl(d.punkte, 100000000) && zahl(d.km, 5000000) && zahl(d.note, 6) && zahl(d.fahrten, 1000000) && zahl(d.abz, 100)
+          && d.wKey is string && d.wKey.size() <= 10 && zahl(d.wPunkte, 1000000) && zahl(d.wKm, 50000)
+          && d.mKey is string && d.mKey.size() <= 10 && zahl(d.mPunkte, 5000000) && zahl(d.mKm, 200000);
+      }
+      allow read: if request.auth != null && gruppe.size() == 10;
+      allow create, update: if request.auth != null && request.auth.uid == uid && gruppe.size() == 10 && gueltig(request.resource.data);
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
