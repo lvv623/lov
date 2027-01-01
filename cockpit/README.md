@@ -7,3 +7,6 @@ GPS-Tacho fürs Handy: Tempowarner, Sportanzeigen, Karte, Fahrtenbuch und HUD. R
 - Limit „Auto“ und feste Blitzer kommen von `overpass-api.de`, Kartenbilder von `tile.openstreetmap.org`.
 - Blitzer werden absichtlich nur im Stand angezeigt (§ 23 Abs. 1c StVO).
 - Leistung und Kurvenkraft sind aus GPS und Gewicht geschätzt.
+- Fahrstil-Note: zählt harte Brems-, Gas- und Kurvenmanöver je 10 km und die Zeit über dem Limit, Ergebnis von 1,0 bis 6,0 ab 1 km.
+- Fahrten, Tankbuch und Parkplatz liegen nur im Browserspeicher des Handys. Die Adresssuche im Notfall nutzt `nominatim.openstreetmap.org`.
+- Bei jedem Update die Versionszahl in `sw.js` und `index.html` (`?v=`) erhöhen.

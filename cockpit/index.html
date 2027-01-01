@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Fahrt-Cockpit</title>
-<meta name="claude:search" content="Digitales Auto-Cockpit fürs Handy im sportlichen Look: großer GPS-Tacho mit rotem Zeiger und Streifen in Hellblau, Dunkelblau und Rot, Tempowarner, Sportanzeigen mit G-Kräften, geschätzter Leistung und Sprintzeit, Karte mit Fahrspur und festen Blitzern zum Nachschauen im Stand, dazu Fahrtenbuch und Spiegelanzeige. Mit Probefahrt ohne GPS.">
+<meta name="claude:search" content="Digitales Auto-Cockpit fürs Handy im sportlichen Look: großer GPS-Tacho mit rotem Zeiger und Streifen in Hellblau, Dunkelblau und Rot, Tempowarner, Sportanzeigen mit G-Kräften, geschätzter Leistung und Sprintzeit, Karte mit Fahrspur und festen Blitzern zum Nachschauen im Stand, dazu Fahrstil-Note, Fahrt als Bild, Spritrechner, Tankbuch, Parkplatz-Merker, Notfall-Seite und RGB-Designs. Mit Probefahrt ohne GPS.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="symbol.png">
 <link rel="icon" href="symbol.png">
 <link rel="stylesheet" href="leaflet.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <div id="app">
@@ -30,7 +30,7 @@
     </div>
   </main>
 
-  <main id="sport" class="seite" hidden>
+  <main id="sport" class="seite scroll" hidden>
     <section class="karte g"><h2>G-Kräfte</h2><div id="gfeld"></div>
       <p><span>Spitze Gas <b id="gmax"></b></span><span>Bremse <b id="gmin"></b></span><span>Kurve <b id="gquer"></b></span></p></section>
     <section class="karte ps"><h2>Leistung, geschätzt</h2>
@@ -38,6 +38,9 @@
     <section class="karte sprint"><h2>Messung</h2>
       <div class="wahl" id="modus"></div>
       <p class="gross"><b id="sprintzeit">0,0</b> s</p><p id="sprinttext"></p><p><span>Bestwert <b id="best"></b></span></p></section>
+    <section class="karte note"><h2>Fahrstil-Note</h2>
+      <p class="gross"><b id="note">--</b> <span id="notetext"></span></p>
+      <p><span>Hart gebremst <b id="n_bremse"></b></span><span>Hart beschleunigt <b id="n_gas"></b></span><span>Kurve zu schnell <b id="n_kurve"></b></span><span>Zu schnell <b id="n_tempo"></b></span></p></section>
     <section class="karte verlauf"><h2>Tempo, letzte 2 Minuten</h2><svg id="kurve" aria-hidden="true"></svg></section>
   </main>
 
@@ -48,34 +51,110 @@
     <div class="fuss"><p id="blitzinfo" role="status"></p><button id="blitzer">Blitzer laden</button></div>
   </main>
 
-  <main id="mehr" class="seite" hidden>
+  <main id="auto" class="seite scroll" hidden>
+    <div class="wahl" id="teile"><button data-t="sprit">Sprit</button><button data-t="tank">Tankbuch</button><button data-t="park">Parken</button><button data-t="not">Notfall</button></div>
+
+    <section id="t_sprit">
+      <h1>Spritkosten</h1>
+      <p class="summe"><b id="s_kosten">0,00 €</b><span id="s_info"></span></p>
+      <div class="felder">
+        <label>Strecke in km<input id="s_km" inputmode="decimal" autocomplete="off"></label>
+        <label>Verbrauch, l auf 100 km<input id="s_verbrauch" inputmode="decimal" autocomplete="off"></label>
+        <label>Preis, € pro Liter<input id="s_preis" inputmode="decimal" autocomplete="off"></label>
+        <label>Personen<input id="s_personen" inputmode="numeric" autocomplete="off"></label>
+      </div>
+      <div class="knoepfe"><button id="s_zurueck" aria-pressed="false">Hin und zurück</button><button id="s_fahrt">Aktuelle Fahrt</button></div>
+      <p id="s_echt" hidden></p><button id="s_nimm" hidden>Echten Verbrauch übernehmen</button>
+      <h2>Diese Fahrt</h2><p id="s_jetzt"></p>
+    </section>
+
+    <section id="t_tank" hidden>
+      <h1>Tankbuch</h1>
+      <div class="werte" id="tankwerte"></div>
+      <form id="tankform" novalidate>
+        <div class="felder">
+          <label>Datum<input id="k_datum" type="date"></label>
+          <label>Kilometerstand<input id="k_km" inputmode="numeric" autocomplete="off"></label>
+          <label>Liter<input id="k_liter" inputmode="decimal" autocomplete="off"></label>
+          <label>Preis, € pro Liter<input id="k_preis" inputmode="decimal" autocomplete="off"></label>
+        </div>
+        <label class="haken"><input id="k_voll" type="checkbox" checked> Vollgetankt</label>
+        <p id="k_fehler" role="alert" class="warn" hidden></p>
+        <button class="haupt">Eintragen</button>
+      </form>
+      <p id="k_weg" role="status" hidden>Eintrag gelöscht. <button id="k_undo">Rückgängig</button></p>
+      <ol id="tankliste"></ol>
+      <p id="tankleer">Trag jede Tankfüllung ein. Ab der zweiten vollen Füllung siehst du deinen echten Verbrauch.</p>
+      <button id="k_kopie" hidden>Tankbuch kopieren</button>
+    </section>
+
+    <section id="t_park" hidden>
+      <h1>Parkplatz</h1>
+      <div id="p_leer"><p>Nach dem Parken antippen. Später zeigt dir die App, wo dein Auto steht.</p><button id="p_merken" class="haupt">Hier geparkt</button></div>
+      <div id="p_da" hidden>
+        <div class="parken"><svg viewBox="-60 -60 120 120" aria-hidden="true"><circle r="56" fill="none" stroke="#3a3f47" stroke-width="3"/><path id="p_pfeil" d="M0 -40L26 32L0 18L-26 32z" fill="var(--hell)"/></svg><p class="summe"><b id="p_weit"></b><span id="p_info"></span></p></div>
+        <div class="felder"><label>Notiz, zum Beispiel Etage<input id="p_notiz" maxlength="80" autocomplete="off"></label><label>Parkschein bis<input id="p_bis" type="time"></label></div>
+        <p id="p_uhr" role="status" class="warn"></p>
+        <div class="knoepfe"><a id="p_apple" class="knopf" target="_blank" rel="noopener">Apple Karten</a><a id="p_google" class="knopf" target="_blank" rel="noopener">Google Maps</a></div>
+        <div class="knoepfe"><button id="p_karte">Auf Karte zeigen</button><button id="p_loeschen">Bin zurück</button></div>
+      </div>
+      <p id="p_fehler" role="alert" class="warn" hidden></p>
+    </section>
+
+    <section id="t_not" hidden>
+      <h1>Notfall</h1>
+      <a class="notruf" href="tel:112"><b>112</b><span>Rettungsdienst und Feuerwehr</span></a>
+      <h2>Hier bin ich</h2>
+      <p class="ort" id="o_ort"></p><p id="o_info"></p><p id="o_adresse" role="status"></p>
+      <div class="knoepfe"><button id="o_suche">Adresse suchen</button><button id="o_teilen">Standort teilen</button></div>
+      <h2>Weitere Nummern</h2>
+      <div class="nummern"><a href="tel:110"><b>110</b><span>Polizei</span></a><a href="tel:+498920204000"><b>089 20 20 40 00</b><span>ADAC Pannenhilfe</span></a><a href="tel:08006683663"><b>0800 668 36 63</b><span>Notruf der Autoversicherer</span></a><a id="o_eigen" hidden><b></b><span>Deine Nummer</span></a></div>
+      <div class="felder eins"><label>Eigene Nummer, zum Beispiel Versicherung<input id="o_nummer" type="tel" autocomplete="off"></label></div>
+      <h2>Unfall oder Panne</h2>
+      <ol class="liste"><li>Warnblinker an, Warnweste anziehen, aussteigen auf der sicheren Seite.</li><li>Auf der Autobahn sofort hinter die Leitplanke.</li><li>Warndreieck aufstellen: in der Stadt etwa 50 m, auf der Landstraße 100 m, auf der Autobahn 150 bis 200 m entfernt. Nur, wenn es sicher geht.</li><li>112 anrufen: Wo ist es? Was ist passiert? Wie viele Verletzte? Dann auf Rückfragen warten, nicht selbst auflegen.</li><li>Erste Hilfe leisten.</li></ol>
+    </section>
+  </main>
+
+  <main id="mehr" class="seite scroll" hidden>
     <h1>Optionen</h1>
+    <h2>Design</h2>
+    <div id="designs"></div>
+    <label class="opt" id="eigenfarbe" hidden>Deine Farbe<input id="farbwahl" type="color"></label>
+    <h2>Einstellungen</h2>
     <div id="optionen"></div>
     <h2>Fahrtenbuch</h2>
     <p id="fahrtleer">Noch keine Fahrt gespeichert. „Fahrt beenden“ legt sie hier ab.</p>
     <ol id="fahrten"></ol>
-    <div class="knoepfe"><button id="ende">Fahrt beenden</button><button id="spiegel">HUD einschalten</button></div>
+    <div class="knoepfe"><button id="ende">Fahrt beenden</button><button id="jetztbild">Fahrt als Bild</button><button id="spiegel">HUD einschalten</button></div>
     <h2>Gut zu wissen</h2>
     <p>Die Karte zeigt nur feste Blitzer aus OpenStreetMap, und nur wenn du stehst. Blitzerwarner sind beim Fahren in Deutschland verboten (§ 23 Abs. 1c StVO). Die Daten können Lücken haben.</p>
     <p>Messungen gehören auf abgesperrte Strecken. Leistung und Kurvenkraft sind aus GPS und Gewicht berechnet, also nur grob.</p>
-    <p>Dein Standort bleibt auf dem Handy. Ausnahmen: Karte, Blitzer und automatisches Limit fragen bei OpenStreetMap den Ausschnitt um dich herum ab.</p>
+    <p>Fahrten, Tankbuch und Parkplatz liegen nur auf diesem Handy. Löschst du das Symbol oder die Websitedaten, sind sie weg.</p>
+    <p>Dein Standort bleibt auf dem Handy. Ausnahmen: Karte, Blitzer, automatisches Limit und die Adresssuche im Notfall fragen bei OpenStreetMap nach.</p>
   </main>
 
-  <nav aria-label="Ansichten"><button data-s="tacho">Tacho</button><button data-s="sport">Sport</button><button data-s="karte">Karte</button><button data-s="mehr">Mehr</button></nav>
+  <nav aria-label="Ansichten"><button data-s="tacho">Tacho</button><button data-s="sport">Sport</button><button data-s="karte">Karte</button><button data-s="auto">Auto</button><button data-s="mehr">Mehr</button></nav>
 </div>
 
 <dialog id="wahl" aria-label="Tempolimit wählen"><h2>Limit</h2><div id="limits"></div><p>Auto holt das Limit aus OpenStreetMap. Es kann falsch oder veraltet sein, es gilt immer das Schild.</p><button id="zu">Schließen</button></dialog>
+<dialog id="bilddialog" aria-label="Fahrt als Bild"><h2>Fahrt als Bild</h2><img id="bildvorschau" alt="Vorschau deiner Fahrt">
+  <label class="haken"><input id="b_privat" type="checkbox" checked> Anfang und Ende der Strecke weglassen, damit man deine Adresse nicht sieht</label>
+  <label class="haken"><input id="b_max" type="checkbox"> Höchsttempo zeigen</label>
+  <p id="b_hinweis" role="status">Oder Bild gedrückt halten und sichern.</p>
+  <div class="knoepfe"><button id="b_teilen" class="haupt">Teilen</button><button id="b_zu">Schließen</button></div></dialog>
 <button id="hud" hidden aria-label="HUD beenden"><div id="hudzahl">0</div><small>Tippen zum Beenden</small></button>
 
 <section id="start">
   <div class="m" aria-hidden="true"><i></i><i></i><i></i></div>
   <h1>Fahrt-Cockpit</h1>
+  <p class="by">by Matthias</p>
   <button id="motor"><b>START</b>ENGINE<br>STOP</button>
   <p id="fehler" role="alert" hidden></p>
-  <button id="probe">Probefahrt ohne GPS</button>
+  <div class="neben"><button id="probe">Probefahrt ohne GPS</button><button id="sos">Notfall</button></div>
   <p>Handy in die Halterung. Alles vor der Fahrt einstellen.</p>
 </section>
+<div id="intro" hidden><div class="strahl"><i></i><i></i><i></i></div><div class="schrift"><b>Fahrt-Cockpit</b><em>by Matthias</em></div></div>
 <script src="leaflet.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

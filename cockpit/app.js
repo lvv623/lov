@@ -8,12 +8,12 @@ const klemme = (x, a, b) => Math.min(b, Math.max(a, x));
 const neu = (art, t, klasse) => { const e = document.createElement(art); if (t != null) e.textContent = t; if (klasse) e.className = klasse; return e; };
 
 /* ---------- Einstellungen ---------- */
-const opt = { ton: true, toleranz: 3, vorwarnung: true, farbe: 'weiss', max: 260, gewicht: 1600, ...hole('opt', {}) };
+const opt = { ton: true, toleranz: 3, vorwarnung: true, design: 'm', eigen: '#00e5a8', intro: true, max: 260, gewicht: 1600, ...hole('opt', {}) };
 const OPTIONEN = [
   ['ton', 'Warnton', 'Piept, wenn du zu schnell bist'],
   ['toleranz', 'Alarm ab', 'So weit über dem Limit', { 0: 'sofort', 3: '+3 km/h', 5: '+5 km/h', 10: '+10 km/h' }],
   ['vorwarnung', 'Leuchtleiste', 'Füllt sich kurz vor dem Limit'],
-  ['farbe', 'Beleuchtung', 'Farbe der Skalen', { weiss: 'Weiß', amber: 'Bernstein', blau: 'Hellblau' }],
+  ['intro', 'Startanimation', 'Mit Motorsound beim Start'],
   ['max', 'Tacho bis', null, { 180: '180 km/h', 260: '260 km/h', 330: '330 km/h' }],
   ['gewicht', 'Gewicht mit Insassen', 'Für die geschätzte Leistung', Object.fromEntries([1000, 1200, 1400, 1600, 1800, 2000, 2300].map(k => [k, k + ' kg']))],
 ];
@@ -32,7 +32,7 @@ function instrument(n, max, fein, grob, g, einheit, titel) {
     s += `<path class="strich" d="M0 -90V${lang ? -80 : -85}" stroke-width="${lang ? 2.2 : .8}" transform="rotate(${w})"/>`;
     if (lang) { const [x, y] = punkt(w, 69); s += `<text class="n" x="${x}" y="${y + g * .35}" font-size="${g}">${v}</text>`; }
   }
-  $('u' + n).innerHTML = `<svg viewBox="-101 -101 202 202" role="img" aria-label="${titel}"><defs>
+  $('u' + n).innerHTML = `<div class="rund"><div class="ring"></div><svg viewBox="-101 -101 202 202" role="img" aria-label="${titel}"><defs>
     <linearGradient id="c${n}" x2="0" y2="1"><stop stop-color="#e9ecef"/><stop offset=".4" stop-color="#4b5057"/><stop offset=".62" stop-color="#26292e"/><stop offset="1" stop-color="#9aa0a8"/></linearGradient>
     <radialGradient id="f${n}"><stop offset=".3" stop-color="#17191d"/><stop offset="1" stop-color="#060708"/></radialGradient>
     <linearGradient id="n${n}" x2="0" y2="1"><stop stop-color="#ff2a1f"/><stop offset=".62" stop-color="#ff2a1f"/><stop offset=".7" stop-color="#ff2a1f" stop-opacity="0"/></linearGradient></defs>
@@ -41,7 +41,7 @@ function instrument(n, max, fein, grob, g, einheit, titel) {
     <g id="n_${n}" transform="rotate(-135)"><path d="M-3.200 0L-1 -90H1L3.200 0z" fill="url(#n${n})"/></g>
     <circle r="43" fill="#0a0b0d" stroke="#2b2f35"/>
     <text class="d" id="z${n}" y="13" font-size="42">0</text><text class="k" y="27">${einheit}</text>
-    <g transform="translate(-10 -35) skewX(-18)"><path fill="#6cb8e8" d="M0 0h7v4H0z"/><path fill="#2561bd" d="M7 0h7v4H7z"/><path fill="#ee2737" d="M14 0h7v4h-7z"/></g></svg>`;
+    <g transform="translate(-10 -35) skewX(-18)"><path fill="var(--hell)" d="M0 0h7v4H0z"/><path fill="var(--blau)" d="M7 0h7v4H7z"/><path fill="var(--rot)" d="M14 0h7v4h-7z"/></g></svg></div>`;
 }
 function baueInstrumente() {
   instrument(1, opt.max, opt.max === 180 ? 5 : 10, opt.max === 330 ? 30 : 20, 10, 'km/h', 'Tacho');
@@ -49,18 +49,19 @@ function baueInstrumente() {
 }
 $('gfeld').innerHTML = `<svg viewBox="-150 -104 300 208" role="img" aria-label="G-Kräfte"><g fill="none" stroke="#3a3f47"><circle r="96"/><circle r="64"/><circle r="32"/><path d="M-96 0H96M0 -96V96"/></g>
   <g font-size="10" style="--ziffer:#a3a8b0"><text x="122" y="4">Kurve</text><text x="-122" y="4">Kurve</text><text x="52" y="-90">Gas</text><text x="58" y="98">Bremse</text><text x="39" y="-4">0,3</text><text x="71" y="-4">0,6</text></g>
-  <polyline id="gspur" fill="none" stroke="#6cb8e8" stroke-width="3" stroke-linejoin="round" opacity=".55"/><circle id="gball" r="9" fill="#ee2737" stroke="#fff" stroke-width="2.500"/></svg>`;
-$('led').innerHTML = Array.from({ length: 15 }, (_, i) => `<i style="--c:var(--${i < 5 ? 'hell' : i < 10 ? 'blau' : 'rot'})"></i>`).join('');
+  <polyline id="gspur" fill="none" stroke="var(--hell)" stroke-width="3" stroke-linejoin="round" opacity=".55"/><circle id="gball" r="9" fill="#ee2737" stroke="#fff" stroke-width="2.500"/></svg>`;
+$('led').innerHTML = Array.from({ length: 15 }, (_, i) => `<i style="--i:${i};--c:var(--${i < 5 ? 'hell' : i < 10 ? 'blau' : 'rot'})"></i>`).join('');
 const leds = [...$('led').children];
 
 /* ---------- Zustand ---------- */
-const leer = () => ({ weg: 0, zeit: 0, max: 0, start: 0 });
+const leer = () => ({ weg: 0, zeit: 0, max: 0, start: 0, bremse: 0, gas: 0, kurve: 0, zuviel: 0 });
 let fahrt = { ...leer(), ...hole('fahrt', {}) };
-const m = { v: 0, laengs: 0, quer: 0, ps: 0, la: null, lo: null, kurs: null, hoehe: null };   // letzter Messwert
+const m = { v: 0, laengs: 0, quer: 0, ps: 0, la: null, lo: null, kurs: null, hoehe: null, genau: null };   // letzter Messwert
 const a = { v: 0, laengs: 0, quer: 0, ps: 0 };                                               // gleitende Anzeige
 let spitze = { gas: 0, bremse: 0, quer: 0, ps: 0 };
-let letzte = null, zuletzt = 0, laeuft = false, demo = false, alarm = false, schwenk = 0;
-const verlauf = [], gspur = [], spur = [];
+let demoStart = 0, letzte = null, zuletzt = 0, laeuft = false, demo = false, alarm = false, schwenk = 0;
+const verlauf = [], gspur = [], spur = hole('spur', []);
+let spurZeit = 0;
 
 /* ---------- Ton ---------- */
 let audio = null, naechster = 0;
@@ -93,12 +94,14 @@ function messwert(kmh, t, ort = {}) {
     if (kmh && !fahrt.start) fahrt.start = Date.now();
     spitze.gas = Math.max(spitze.gas, m.laengs); spitze.bremse = Math.max(spitze.bremse, -m.laengs);
     spitze.quer = Math.max(spitze.quer, Math.abs(m.quer)); spitze.ps = Math.max(spitze.ps, m.ps);
+    fahrstil(dt, kmh);
     sprint(letzte.v, kmh, letzte.t, t);
   }
   fahrt.max = Math.max(fahrt.max, kmh);
   m.v = kmh;
   if (ort.la != null) { m.la = ort.la; m.lo = ort.lo; }
   if (ort.hoehe != null) m.hoehe = ort.hoehe;
+  if (ort.genau != null) m.genau = ort.genau;
   if (ort.kurs != null && kmh > 5) m.kurs = ort.kurs;
   letzte = { t, v: kmh, kurs: ort.kurs ?? null };
   zuletzt = performance.now();
@@ -122,8 +125,25 @@ function position(p) {
     }
   }
   fix = { la, lo, t };
-  messwert((v ?? 0) * 3.6, t, { la, lo, kurs, hoehe: altitude });
+  messwert((v ?? 0) * 3.6, t, { la, lo, kurs, hoehe: altitude, genau: accuracy });
 }
+
+/* ---------- Fahrstil-Note ---------- */
+const hart = { bremse: false, gas: false, kurve: false };
+function fahrstil(dt, kmh) {                          // zählt jedes harte Manöver einmal
+  const jetzt = { bremse: -m.laengs, gas: m.laengs, kurve: Math.abs(m.quer) }, ab = { bremse: .32, gas: .28, kurve: .38 };
+  for (const k in hart) {
+    if (!hart[k] && jetzt[k] > ab[k]) { hart[k] = true; fahrt[k]++; } else if (jetzt[k] < ab[k] * .6) hart[k] = false;
+  }
+  const l = limit();
+  if (l && kmh > l + Math.max(3, opt.toleranz)) fahrt.zuviel += dt;
+}
+function note(f) {                                    // Schulnote 1,0 bis 6,0, erst ab 1 km
+  if (!(f.weg >= 1) || f.bremse == null) return null;
+  const abzug = (f.bremse * 6 + f.gas * 5 + f.kurve * 5) * 10 / Math.max(5, f.weg) + 60 * f.zuviel / Math.max(60, f.zeit);
+  return klemme(1 + abzug / 20, 1, 6);
+}
+const notenwort = n => n < 1.5 ? 'Sehr gut, butterweich' : n < 2.5 ? 'Gut, schön ruhig' : n < 3.5 ? 'Befriedigend' : n < 4.5 ? 'Ausreichend, fahr ruhiger' : 'Fahr vorausschauender';
 
 /* ---------- Sprint und Bremsweg ---------- */
 const MODI = { '0–50': [0, 50], '0–100': [0, 100], '100–0': [100, 0] };
@@ -202,16 +222,17 @@ function baueKarte() {
   karte.attributionControl.setPrefix(false);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende' })
     .on('tileload', () => { kacheln++; }).on('tileerror', () => { kachelFehler++; }).addTo(karte);
-  linie = L.polyline(spur, { color: '#6cb8e8', weight: 6 }).addTo(karte);
+  linie = L.polyline(spur, { color: design(opt.design)[1], weight: 6 }).addTo(karte);
   ich = L.marker([0, 0], { icon: L.divIcon({ className: 'ich', iconSize: [40, 40], html: '<svg width="40" height="40" viewBox="-20 -20 40 40"><path d="M0 -18L13 15L0 8L-13 15z" fill="#ee2737" stroke="#fff" stroke-width="2.500" stroke-linejoin="round"/></svg>' }), interactive: false });
   blitzEbene = L.layerGroup().addTo(karte);
   karte.on('dragstart', () => { folgen = false; });
-  karteNeu(); zeigeBlitzer();
+  karteNeu(); zeigeBlitzer(); zeigeParkmarke();
 }
 function karteNeu() {
   if (m.la == null) return;
   const e = spur[spur.length - 1];
-  if (!e || Math.hypot(...versatz(e[0], e[1], m.la, m.lo)) > 12) { spur.push([m.la, m.lo]); if (spur.length > 5000) spur.shift(); linie?.setLatLngs(spur); }
+  if (!e || Math.hypot(...versatz(e[0], e[1], m.la, m.lo)) > 12) { spur.push([m.la, m.lo]); if (spur.length > 5000) spur.shift(); linie?.setLatLngs(spur);
+    if (!demo && performance.now() - spurZeit > 10000) { spurZeit = performance.now(); merke('spur', spur.map(p => p.map(x => +x.toFixed(5)))); } }
   if (!karte) return;
   ich.setLatLng([m.la, m.lo]); if (!karte.hasLayer(ich)) ich.addTo(karte);
   const svg = ich.getElement()?.firstChild; if (svg) svg.style.transform = `rotate(${m.kurs ?? 0}deg)`;
@@ -298,8 +319,12 @@ function langsam(jetzt, signal) {
     text('sprinttext', lauf ? 'läuft' : ergebnis ? 'in ' + Math.round(ergebnis.weg) + ' m' : modus === '100–0' ? 'ab 100 bremsen' : m.v ? 'erst anhalten' : 'bereit');
     $('gspur').setAttribute('points', gspur.map(([x, y]) => `${(-x * 101).toFixed(1)},${(-y * 101).toFixed(1)}`).join(' '));
     maleKurve(jetzt);
+    const n = note(fahrt); text('note', n ? komma(n) : '--'); text('notetext', n ? notenwort(n) : 'kommt nach 1 km');
+    text('n_bremse', fahrt.bremse + '×'); text('n_gas', fahrt.gas + '×'); text('n_kurve', fahrt.kurve + '×'); text('n_tempo', Math.round(fahrt.zuviel) + ' s');
   }
   if (!demo && laeuft) merke('fahrt', fahrt);
+  if (!$('auto').hidden) zeigeAuto();
+  pruefeParkschein();
   const t = demo ? 'Probefahrt, kein echtes Tempo' : laeuft && !zuletzt ? 'Suche GPS, am besten unter freiem Himmel' : laeuft && !signal ? 'GPS-Signal weg' : '';
   $('meldung').hidden = !t || !$('mehr').hidden; text('meldung', t);
   if (!$('karte').hidden && !kacheln && kachelFehler) { kachelFehler = 0; if (!blitzer) text('blitzinfo', vorschau() ? 'Kartenbilder sind in dieser Vorschau gesperrt. Die echte Karte kommt über deine GitHub-Adresse.' : 'Karte lädt nicht. Prüf deine Internetverbindung.'); }
@@ -310,7 +335,7 @@ function maleKurve(jetzt) {
   const top = Math.max(60, Math.ceil(Math.max(0, ...verlauf.map(x => x[1])) / 20) * 20), y = v => h - 3 - v / top * (h - 8), x = t => 32 + (b - 32) * (1 - (jetzt - t) / 120000);
   s.setAttribute('viewBox', `0 0 ${b} ${h}`);
   const p = verlauf.map(([t, v]) => `${x(t).toFixed(1)} ${y(v).toFixed(1)}`).join('L');
-  s.innerHTML = `<path d="M32 ${y(top)}H${b}M32 ${y(top / 2)}H${b}M32 ${y(0)}H${b}" stroke="#2b2f35"/><g font-size="12" style="--ziffer:#a3a8b0"><text x="13" y="${y(top) + 9}">${top}</text><text x="13" y="${y(0)}">0</text></g>${p ? `<path d="M${p}" fill="none" stroke="#6cb8e8" stroke-width="3" stroke-linejoin="round"/>` : ''}`;
+  s.innerHTML = `<path d="M32 ${y(top)}H${b}M32 ${y(top / 2)}H${b}M32 ${y(0)}H${b}" stroke="#2b2f35"/><g font-size="12" style="--ziffer:#a3a8b0"><text x="13" y="${y(top) + 9}">${top}</text><text x="13" y="${y(0)}">0</text></g>${p ? `<path d="M${p}" fill="none" stroke="var(--hell)" stroke-width="3" stroke-linejoin="round"/>` : ''}`;
 }
 
 /* ---------- Bedienung ---------- */
@@ -321,6 +346,7 @@ function zeige(seite) {
   }
   if (seite === 'karte') { baueKarte(); karte?.invalidateSize(); karteNeu(); blitzStand = ''; zeigeBlitzer(); }
   if (seite === 'mehr') zeigeFahrten();
+  if (seite === 'auto') zeigeTeil(teil);
   sekunde = 0;
 }
 document.querySelector('nav').onclick = e => { const s = e.target.dataset.s; if (s) zeige(s); };
@@ -343,12 +369,11 @@ $('zu').onclick = () => $('wahl').close();
 $('wahl').onclick = e => { if (e.target === $('wahl')) $('wahl').close(); };
 
 function zeigeOptionen() {
-  document.body.dataset.farbe = opt.farbe;
   $('optionen').replaceChildren(...OPTIONEN.map(([k, name, hilfe, auswahl]) => {
     const z = neu('div', null, 'opt'), l = z.appendChild(neu('label', name));
     l.htmlFor = 'o_' + k; if (hilfe) l.append(neu('small', hilfe));
     let e;
-    const setze = w => { opt[k] = w; merke('opt', opt); if (k === 'max') { baueInstrumente(); zeigeLimit(); } document.body.dataset.farbe = opt.farbe; };
+    const setze = w => { opt[k] = w; merke('opt', opt); if (k === 'max') { baueInstrumente(); zeigeLimit(); } };
     if (auswahl) {
       e = neu('select'); for (const [w, t] of Object.entries(auswahl)) { const o = e.appendChild(neu('option', t)); o.value = w; }
       e.value = opt[k]; e.onchange = () => setze(typeof opt[k] === 'number' ? +e.value : e.value);
@@ -363,20 +388,291 @@ let fahrten = hole('fahrten', []);
 function zeigeFahrten() {
   $('fahrtleer').hidden = fahrten.length > 0;
   $('fahrten').replaceChildren(...fahrten.map(f => {
-    const li = neu('li'), d = new Date(f.start);
+    const li = neu('li'), d = new Date(f.start), n = note(f), k = kosten(f.weg);
+    const b = neu('button', 'Bild'); b.onclick = () => oeffneBild(f, f.spur ?? []);
     li.append(neu('b', d.toLocaleDateString('de', { weekday: 'short', day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString('de', { hour: '2-digit', minute: '2-digit' })),
-      neu('b', komma(f.weg) + ' km'), neu('small', `${dauer(f.zeit)} h, Schnitt ${schnitt(f)}, max ${Math.round(f.max)} km/h`));
+      neu('b', komma(f.weg) + ' km'), neu('small', `${dauer(f.zeit)} h, Schnitt ${schnitt(f)}, max ${Math.round(f.max)} km/h` + (n ? `, Note ${komma(n)}` : '') + (k ? `, ${euro(k)}` : '')), b);
     return li;
   }));
 }
+function ausduennen(p, n) { const s = Math.ceil(p.length / n); return p.filter((_, i) => i % s === 0 || i === p.length - 1); }
 $('ende').onclick = () => {
-  if (!demo && fahrt.weg > .1) { fahrten = [{ ...fahrt, start: fahrt.start || Date.now() }, ...fahrten].slice(0, 100); merke('fahrten', fahrten); }
+  const kurz = fahrt.weg <= .1;
+  if (!demo && !kurz) {
+    fahrten = [{ ...fahrt, start: fahrt.start || Date.now(), spur: ausduennen(spur, 300).map(p => p.map(x => +x.toFixed(5))) }, ...fahrten].slice(0, 100);
+    fahrten.forEach((f, i) => { if (i >= 30) delete f.spur; });   // Platz sparen: Strecke nur bei den letzten 30
+    merke('fahrten', fahrten);
+  }
   fahrt = leer(); spitze = { gas: 0, bremse: 0, quer: 0, ps: 0 }; spur.length = 0; linie?.setLatLngs([]);
-  if (!demo) merke('fahrt', fahrt);
-  zeigeFahrten(); text('ende', 'Beendet'); setTimeout(() => text('ende', 'Fahrt beenden'), 1800);
+  if (!demo) { merke('fahrt', fahrt); merke('spur', []); }
+  zeigeFahrten(); text('ende', demo ? 'Nicht gespeichert, Demo' : kurz ? 'Zu kurz' : 'Gespeichert'); setTimeout(() => text('ende', 'Fahrt beenden'), 1800);
 };
+$('jetztbild').onclick = () => oeffneBild({ ...fahrt, start: fahrt.start || Date.now() }, spur.slice());
 $('spiegel').onclick = () => { $('hud').hidden = false; };
 $('hud').onclick = () => { $('hud').hidden = true; };
+
+/* ---------- Designs ---------- */
+const REGENBOGEN = 'conic-gradient(#f22,#fb0,#2e4,#1de,#36f,#e3f,#f22)';
+const DESIGNS = {
+  m: ['M-Farben', '#6cb8e8', '#2561bd', '#ee2737', '#f4f5f6', 'conic-gradient(#6cb8e8 0 30%,#2561bd 36% 63%,#ee2737 70% 94%,#6cb8e8)'],
+  rgb: ['RGB', '#1de0ee', '#8b5cff', '#ff3d6e', '#f4f5f6', REGENBOGEN],
+  neon: ['Neon', '#ff4fd8', '#8a3ffc', '#19e3ff', '#ffd9f7', 'conic-gradient(#ff4fd8,#8a3ffc,#19e3ff,#ff4fd8)'],
+  e90: ['E90 Orange', '#ff9a3d', '#ff6a1a', '#ff3b1f', '#ff8433', 'linear-gradient(#ff8433,#ff4a12)'],
+  rot: ['Rot', '#ff6b6b', '#e0202e', '#ff2a1f', '#ffe3e3', 'linear-gradient(#ff3b3b,#8d0613)'],
+  gift: ['Giftgrün', '#8dff3a', '#28c940', '#ffe600', '#eaffdc', 'linear-gradient(#a6ff3d,#0fa83a)'],
+  eis: ['Eisblau', '#9be8ff', '#3aa0ff', '#ffffff', '#dff6ff', 'linear-gradient(#c8f4ff,#1c7dff)'],
+  atmen: ['Eigene', null, null, null, '#f4f5f6', null],
+};
+function design(k) {
+  const d = DESIGNS[k] ?? DESIGNS.m;
+  return d[1] ? d : [d[0], opt.eigen, opt.eigen, opt.eigen, d[4], opt.eigen];
+}
+function setzeDesign() {
+  if (!DESIGNS[opt.design]) opt.design = 'm';
+  const [, hell, blau, rot, ziffer, ring] = design(opt.design), s = document.documentElement.style;
+  for (const [n, w] of Object.entries({ hell, blau, rot, ziffer, ring })) s.setProperty('--' + n, w);
+  document.body.dataset.design = opt.design;
+  linie?.setStyle({ color: hell });
+  $('eigenfarbe').hidden = opt.design !== 'atmen'; $('farbwahl').value = opt.eigen;
+  $('designs').replaceChildren(...Object.keys(DESIGNS).map(k => {
+    const b = neu('button'), i = b.appendChild(neu('i')), d = design(k); i.style.setProperty('--p', d[5].startsWith('#') ? `linear-gradient(${d[5]},${d[5]})` : d[5]);
+    b.append(d[0]); b.setAttribute('aria-pressed', k === opt.design);
+    b.onclick = () => { opt.design = k; merke('opt', opt); setzeDesign(); };
+    return b;
+  }));
+}
+$('farbwahl').oninput = e => { opt.eigen = e.target.value; merke('opt', opt); setzeDesign(); };
+
+/* ---------- Motorsound beim Start ---------- */
+function motorklang() {
+  if (!opt.ton || !audio) return;
+  const spiele = () => {
+    const t = audio.currentTime + .05, aus = audio.createGain(), filter = audio.createBiquadFilter();
+    filter.type = 'lowpass'; filter.Q.value = 3; filter.connect(aus).connect(audio.destination);
+    aus.gain.setValueAtTime(0, t);
+    for (let i = 0; i < 5; i++) { aus.gain.linearRampToValueAtTime(.16, t + i * .13 + .03); aus.gain.linearRampToValueAtTime(.03, t + i * .13 + .12); }   // Anlasser
+    aus.gain.linearRampToValueAtTime(.26, t + .8); aus.gain.linearRampToValueAtTime(.16, t + 1.9); aus.gain.linearRampToValueAtTime(0, t + 3.5);
+    filter.frequency.setValueAtTime(350, t); filter.frequency.setValueAtTime(350, t + .68); filter.frequency.linearRampToValueAtTime(1900, t + 1.05); filter.frequency.linearRampToValueAtTime(420, t + 2);
+    for (const [mal, typ] of [[1, 'sawtooth'], [1.012, 'sawtooth'], [.5, 'square'], [1.5, 'sawtooth']]) {
+      const o = audio.createOscillator(); o.type = typ;
+      o.frequency.setValueAtTime(62 * mal, t); o.frequency.setValueAtTime(62 * mal, t + .66);
+      o.frequency.exponentialRampToValueAtTime(250 * mal, t + 1.05); o.frequency.exponentialRampToValueAtTime(82 * mal, t + 2.1);
+      o.connect(filter); o.start(t); o.stop(t + 3.6);
+    }
+  };
+  audio.state === 'running' ? spiele() : audio.resume().then(spiele).catch(() => {});
+}
+
+/* ---------- Fahrt als Bild ---------- */
+let bildFahrt = null, bildDatei = null, bildUrl = '';
+function kappe(p, meter) {                            // Anfang und Ende abschneiden
+  const luft = (a, b) => Math.hypot(...versatz(a[0], a[1], b[0], b[1]));
+  return p.length ? p.filter(x => luft(x, p[0]) > meter && luft(x, p[p.length - 1]) > meter) : p;
+}
+async function maleBild() {
+  const { f, spur: voll, probe } = bildFahrt, privat = $('b_privat').checked, strecke = privat ? kappe(voll, 400) : voll;
+  try { await Promise.all([document.fonts.load('50px Marker'), document.fonts.ready]); } catch {}
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
+  const x = c.getContext('2d'), d = design(opt.design), farben = opt.design === 'rgb' ? ['#ff2222', '#ffbb00', '#22ee44', '#11ddee', '#3366ff', '#ee33ff'] : [d[1], d[2], d[3]];
+  const H = '"Helvetica Neue",Helvetica,Arial,sans-serif';
+  const g = x.createRadialGradient(540, 800, 100, 540, 800, 1200); g.addColorStop(0, '#1d2026'); g.addColorStop(1, '#060708');
+  x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
+  const schreibe = (t, px, py, schrift, farbe = '#fff', aus = 'left') => { x.font = schrift; x.fillStyle = farbe; x.textAlign = aus; x.fillText(t, px, py); };
+  farben.forEach((w, i) => { const b = 936 / farben.length; x.fillStyle = w; x.beginPath(); x.moveTo(80 + i * b, 250); x.lineTo(80 + (i + 1) * b, 250); x.lineTo(68 + (i + 1) * b, 284); x.lineTo(68 + i * b, 284); x.fill(); });
+  schreibe(probe ? 'Probefahrt' : 'Meine Fahrt', 72, 420, `italic 700 104px ${H}`);
+  schreibe(new Date(f.start).toLocaleDateString('de', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), 74, 486, `400 40px ${H}`, '#a3a8b0');
+  if (strecke.length > 2) {
+    const la0 = strecke[0][0], lo0 = strecke[0][1], p = strecke.map(q => versatz(la0, lo0, q[0], q[1]));
+    const xs = p.map(q => q[0]), ys = p.map(q => q[1]), x1 = Math.min(...xs), x2 = Math.max(...xs), y1 = Math.min(...ys), y2 = Math.max(...ys);
+    const s = Math.min(860 / Math.max(1, x2 - x1), 640 / Math.max(1, y2 - y1)), q = p.map(([a, b]) => [540 + (a - (x1 + x2) / 2) * s, 880 - (b - (y1 + y2) / 2) * s]);
+    const v = x.createLinearGradient(110, 560, 970, 1200); farben.forEach((w, i) => v.addColorStop(i / (farben.length - 1), w));
+    x.lineJoin = x.lineCap = 'round'; x.strokeStyle = v;
+    for (const [dick, a] of [[46, .12], [28, .2], [13, 1]]) { x.lineWidth = dick; x.globalAlpha = a; x.beginPath(); q.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.stroke(); }
+    x.globalAlpha = 1;
+    for (const [a, b] of [q[0], q[q.length - 1]]) { x.fillStyle = '#fff'; x.beginPath(); x.arc(a, b, 17, 0, 7); x.fill(); }
+  } else {                                            // keine Strecke: Kilometer als großes Instrument
+    x.lineWidth = 26; x.lineCap = 'round';
+    farben.forEach((w, i) => { const a = Math.PI * .75, t = Math.PI * 1.5 / farben.length; x.strokeStyle = w; x.beginPath(); x.arc(540, 880, 300, a + i * t + .05, a + (i + 1) * t - .05); x.stroke(); });
+    schreibe(komma(f.weg), 540, 930, `italic 700 190px ${H}`, '#fff', 'center'); schreibe('km', 540, 1010, `400 50px ${H}`, '#a3a8b0', 'center');
+  }
+  const n = note(f), felder = [[komma(f.weg) + ' km', 'Strecke'], [dauer(f.zeit) + ' h', 'Fahrzeit'], [schnitt(f) + ' km/h', 'Schnitt']];
+  if (n) felder.push([komma(n), 'Fahrstil-Note']);
+  if ($('b_max').checked) felder.push([Math.round(f.max) + ' km/h', 'Höchsttempo']);
+  felder.forEach(([w, t], i) => { const a = i % 2 ? 580 : 74, b = 1350 + Math.floor(i / 2) * 145; schreibe(w, a, b, `italic 700 76px ${H}`); schreibe(t, a, b + 46, `400 34px ${H}`, '#a3a8b0'); });
+  schreibe('Fahrt-Cockpit', 74, 1790, `italic 700 44px ${H}`); schreibe('by Matthias', 1006, 1790, '48px Marker,cursive', farben[0], 'right');
+  return new Promise(r => c.toBlob(r, 'image/png'));
+}
+async function neuesBild() {
+  $('b_teilen').disabled = true;
+  const blob = await maleBild(); if (!blob) return;
+  bildDatei = new File([blob], 'fahrt.png', { type: 'image/png' });
+  if (bildUrl) URL.revokeObjectURL(bildUrl);
+  $('bildvorschau').src = bildUrl = URL.createObjectURL(blob);
+  let geht = false; try { geht = !!navigator.canShare?.({ files: [bildDatei] }); } catch {}
+  $('b_teilen').disabled = !geht;
+  text('b_hinweis', geht ? 'Oder Bild gedrückt halten und sichern.' : 'Bild gedrückt halten und sichern.');
+}
+function oeffneBild(f, s) { bildFahrt = { f, spur: s, probe: demo && f.start >= demoStart }; $('b_max').checked = false; $('b_privat').checked = true; $('bilddialog').showModal(); neuesBild(); }
+$('b_privat').onchange = $('b_max').onchange = neuesBild;
+$('b_zu').onclick = () => $('bilddialog').close();
+$('b_teilen').onclick = () => navigator.share({ files: [bildDatei] }).catch(e => { if (e.name !== 'AbortError') text('b_hinweis', 'Teilen geht hier nicht. Bild gedrückt halten und sichern.'); });
+
+/* ---------- Auto: Sprit, Tankbuch, Parken, Notfall ---------- */
+let teil = 'sprit';
+function zeigeTeil(t) {
+  teil = t;
+  for (const b of $('teile').children) { const an = b.dataset.t === t; b.setAttribute('aria-pressed', an); $('t_' + b.dataset.t).hidden = !an; }
+  if (t === 'tank') zeigeTank();
+  rechne(); zeigeAuto();
+}
+$('teile').onclick = e => { if (e.target.dataset.t) { zeigeTeil(e.target.dataset.t); $('auto').scrollTop = 0; } };
+const zahl = w => { const s = String(w).trim().replace(/\s/g, ''), x = Number(s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : s); return s && Number.isFinite(x) ? x : NaN; };
+const euro = x => x.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d)(?=.*,))/g, '.') + ' €';
+
+const sprit = { km: '', verbrauch: '', preis: '', personen: '1', zurueck: false, ...hole('sprit', {}) };
+function kosten(km) { const v = zahl(sprit.verbrauch), p = zahl(sprit.preis); return v > 0 && p > 0 ? km * v / 100 * p : null; }
+for (const k of ['km', 'verbrauch', 'preis', 'personen']) {
+  $('s_' + k).value = sprit[k];
+  $('s_' + k).oninput = e => { sprit[k] = e.target.value; merke('sprit', sprit); rechne(); };
+}
+function setzeSprit(k, w) { sprit[k] = w; $('s_' + k).value = w; merke('sprit', sprit); rechne(); }
+function rechne() {
+  const km = zahl(sprit.km) * (sprit.zurueck ? 2 : 1), k = kosten(km), n = Math.max(1, Math.floor(zahl(sprit.personen)) || 1);
+  $('s_zurueck').setAttribute('aria-pressed', sprit.zurueck);
+  text('s_kosten', km > 0 && k != null ? euro(k) : '0,00 €');
+  text('s_info', km > 0 && k != null ? `${komma(km * zahl(sprit.verbrauch) / 100)} Liter für ${komma(km)} km` + (n > 1 ? `, ${euro(k / n)} pro Person` : '') : 'Trag Strecke, Verbrauch und Preis ein.');
+  const e = tankAuswertung().schnitt;
+  $('s_echt').hidden = $('s_nimm').hidden = !e; if (e) text('s_echt', `Laut Tankbuch verbrauchst du ${komma(e)} l auf 100 km.`);
+}
+$('s_zurueck').onclick = () => { sprit.zurueck = !sprit.zurueck; merke('sprit', sprit); rechne(); };
+$('s_fahrt').onclick = () => setzeSprit('km', komma(fahrt.weg));
+$('s_nimm').onclick = () => setzeSprit('verbrauch', komma(tankAuswertung().schnitt));
+
+/* Tankbuch: Verbrauch immer von voll bis voll */
+let tank = hole('tank', []), geloescht = null;
+function tankAuswertung() {
+  const s = [...tank].sort((a, b) => a.km - b.km), werte = new Map();
+  let voll = null, liter = 0, l = 0, km = 0;
+  for (const e of s) {
+    if (voll) liter += e.liter;
+    if (e.voll) { if (voll && e.km > voll.km) { werte.set(e.id, liter / (e.km - voll.km) * 100); l += liter; km += e.km - voll.km; } voll = e; liter = 0; }
+  }
+  return { werte, schnitt: km ? l / km * 100 : null, letzte: s[s.length - 1] };
+}
+const heute = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function zeigeTank() {
+  const { werte, schnitt: v, letzte: l } = tankAuswertung(), monat = heute().slice(0, 7), summe = a => a.reduce((s, e) => s + e.liter * e.preis, 0);
+  if (!$('k_datum').value) $('k_datum').value = heute();
+  $('tankwerte').replaceChildren(...[['Verbrauch', v ? komma(v) : '--', 'l/100 km'], ['Dieser Monat', euro(summe(tank.filter(e => e.datum.startsWith(monat)))), ''], ['Gesamt', euro(summe(tank)), '']].map(([n, w, e]) => {
+    const d = neu('div'); d.append(neu('span', n), neu('b', w), ' ', neu('small', e)); return d;
+  }));
+  $('tankleer').hidden = tank.length > 1; $('k_kopie').hidden = !tank.length; $('k_weg').hidden = !geloescht;
+  $('k_km').placeholder = l ? 'zuletzt ' + l.km : '';
+  $('tankliste').replaceChildren(...[...tank].sort((a, b) => b.km - a.km).map(e => {
+    const li = neu('li'), b = neu('button', 'Löschen'), w = werte.get(e.id);
+    b.setAttribute('aria-label', 'Eintrag bei ' + e.km + ' km löschen');
+    b.onclick = () => { geloescht = e; tank = tank.filter(x => x !== e); merke('tank', tank); zeigeTank(); };
+    li.append(neu('b', e.datum.split('-').reverse().join('.')), neu('b', euro(e.liter * e.preis)), b,
+      neu('small', `${e.km.toLocaleString('de')} km, ${komma(e.liter, 2)} l zu ${komma(e.preis, 3)} €` + (w ? `, ${komma(w)} l/100 km` : e.voll ? '' : ', nicht voll')));
+    return li;
+  }));
+}
+$('k_undo').onclick = () => { if (geloescht) tank.push(geloescht); geloescht = null; merke('tank', tank); zeigeTank(); };
+$('tankform').onsubmit = ev => {
+  ev.preventDefault();
+  const e = { id: Date.now(), datum: $('k_datum').value, km: Math.round(zahl($('k_km').value.replace(/\./g, ''))), liter: zahl($('k_liter').value), preis: zahl($('k_preis').value), voll: $('k_voll').checked };
+  const f = !e.datum ? 'Wähle ein Datum.' : !(e.km > 0) ? 'Trag den Kilometerstand ein.' : tank.some(x => x.km === e.km) ? 'Diesen Kilometerstand gibt es schon.' : !(e.liter > 0 && e.liter < 300) ? 'Trag die Liter ein, zum Beispiel 42,5.' : !(e.preis > .2 && e.preis < 10) ? 'Trag den Literpreis ein, zum Beispiel 1,799.' : '';
+  $('k_fehler').hidden = !f; text('k_fehler', f); if (f) return;
+  tank.push(e); geloescht = null; merke('tank', tank); setzeSprit('preis', komma(e.preis, 3));
+  for (const k of ['km', 'liter', 'preis']) $('k_' + k).value = '';
+  $('k_datum').value = heute(); $('k_voll').checked = true; document.activeElement?.blur(); zeigeTank();
+};
+async function kopiere(t, knopf) {
+  const alt = knopf.textContent; let ok = true;
+  try { await navigator.clipboard.writeText(t); } catch { ok = false; }
+  knopf.textContent = ok ? 'Kopiert' : 'Kopieren nicht erlaubt'; setTimeout(() => { knopf.textContent = alt; }, 1800);
+}
+$('k_kopie').onclick = e => kopiere('Datum;Kilometerstand;Liter;Euro pro Liter;voll\n' + [...tank].sort((a, b) => a.km - b.km).map(x => [x.datum, x.km, komma(x.liter, 2), komma(x.preis, 3), x.voll ? 'ja' : 'nein'].join(';')).join('\n'), e.currentTarget);
+
+/* Parkplatz */
+let parkplatz = hole('park', null), marke = null, scheinGemeldet = false;
+const merkePark = () => { if (!demo) merke('park', parkplatz); };
+const frisch = s => m.la != null && zuletzt && performance.now() - zuletzt < s * 1000;
+const himmel = g => ['Norden', 'Nordosten', 'Osten', 'Südosten', 'Süden', 'Südwesten', 'Westen', 'Nordwesten'][Math.round(g / 45) % 8];
+$('p_merken').onclick = () => {
+  const ok = frisch(60); $('p_fehler').hidden = ok; text('p_fehler', ok ? '' : 'Noch kein GPS. Geh kurz ins Freie und versuch es noch einmal.');
+  if (!ok) return;
+  parkplatz = { la: m.la, lo: m.lo, genau: m.genau, zeit: Date.now(), notiz: '', bis: '' }; scheinGemeldet = false;
+  merkePark(); $('p_notiz').value = $('p_bis').value = ''; zeigeParkmarke(); zeigeAuto();
+};
+$('p_notiz').value = parkplatz?.notiz ?? ''; $('p_bis').value = parkplatz?.bis ? new Date(parkplatz.bis).toTimeString().slice(0, 5) : '';
+$('p_notiz').oninput = e => { parkplatz.notiz = e.target.value; merkePark(); };
+$('p_bis').onchange = e => {
+  const [h, min] = e.target.value.split(':').map(Number);
+  if (e.target.value) { const d = new Date(); d.setHours(h, min, 0, 0); if (d < Date.now()) d.setDate(d.getDate() + 1); parkplatz.bis = +d; } else parkplatz.bis = '';
+  scheinGemeldet = false; merkePark(); zeigeAuto();
+};
+$('p_loeschen').onclick = () => { parkplatz = null; merkePark(); zeigeParkmarke(); zeigeAuto(); };
+$('p_karte').onclick = () => { folgen = false; zeige('karte'); karte?.setView([parkplatz.la, parkplatz.lo], 17); };
+function zeigeParkmarke() {
+  marke?.remove(); marke = null;
+  if (karte && parkplatz) marke = L.marker([parkplatz.la, parkplatz.lo], { icon: L.divIcon({ className: 'pmarke', iconSize: [34, 34], html: 'P' }) }).bindPopup('Hier steht dein Auto').addTo(karte);
+}
+function pruefeParkschein() {
+  if (!parkplatz?.bis || scheinGemeldet || parkplatz.bis - Date.now() > 600000) return;
+  scheinGemeldet = true; piep(880); piep(1100, .2); piep(1320, .4);
+}
+
+/* Notfall */
+const eigene = hole('nummer', '');
+$('o_nummer').value = eigene;
+function zeigeNummer(w) { const n = w.replace(/[^\d+]/g, ''); $('o_eigen').hidden = n.length < 3; $('o_eigen').href = 'tel:' + n; $('o_eigen').firstElementChild.textContent = w; }
+$('o_nummer').oninput = e => { merke('nummer', e.target.value); zeigeNummer(e.target.value); }; zeigeNummer(eigene);
+const ortstext = () => `${m.la.toFixed(5)}, ${m.lo.toFixed(5)}`;
+$('o_suche').onclick = async e => {
+  const b = e.currentTarget;
+  if (demo || m.la == null) { text('o_adresse', 'Dafür braucht die App echtes GPS.'); return; }
+  b.disabled = true; text('o_adresse', 'Suche Adresse');
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=de&lat=${m.la.toFixed(5)}&lon=${m.lo.toFixed(5)}`);
+    if (!r.ok) throw Error(r.status);
+    const a = (await r.json()).address ?? {}, strasse = [a.road, a.house_number].filter(Boolean).join(' '), stadt = [a.postcode, a.city ?? a.town ?? a.village ?? a.municipality].filter(Boolean).join(' ');
+    text('o_adresse', [strasse, stadt].filter(Boolean).join(', ') || 'Keine Adresse gefunden. Gib die Zahlen oben durch.');
+  } catch { text('o_adresse', 'Adresse nicht gefunden. Gib die Zahlen oben durch.'); }
+  b.disabled = false;
+};
+$('o_teilen').onclick = e => {
+  if (demo || m.la == null) { text('o_adresse', 'Dafür braucht die App echtes GPS.'); return; }
+  const t = `Ich bin hier: ${ortstext()} https://maps.google.com/?q=${m.la.toFixed(5)},${m.lo.toFixed(5)}`, b = e.currentTarget;
+  if (navigator.share) navigator.share({ text: t }).catch(f => { if (f.name !== 'AbortError') kopiere(t, b); }); else kopiere(t, b);
+};
+
+/* Wird zweimal pro Sekunde aufgerufen, solange die Seite offen ist */
+function zeigeAuto() {
+  if (teil === 'sprit') {
+    const k = kosten(fahrt.weg);
+    text('s_jetzt', k == null ? 'Trag oben Verbrauch und Preis ein, dann siehst du hier laufend die Kosten.' : `${komma(fahrt.weg)} km gefahren, bisher etwa ${euro(k)}.`);
+  }
+  if (teil === 'park') {
+    $('p_leer').hidden = !!parkplatz; $('p_da').hidden = !parkplatz;
+    if (parkplatz) {
+      const [x, y] = m.la == null ? [0, 0] : versatz(m.la, m.lo, parkplatz.la, parkplatz.lo), weit = Math.hypot(x, y), g = (Math.atan2(x, y) / R + 360) % 360, da = frisch(30);
+      text('p_weit', !da ? '--' : weit < 1000 ? Math.round(weit) + ' m' : komma(weit / 1000) + ' km');
+      text('p_info', (!da ? 'Warte auf GPS.' : weit < 15 ? 'Du bist da.' : `Luftlinie Richtung ${himmel(g)}. Oben im Kreis ist Norden.`) + ` Geparkt um ${new Date(parkplatz.zeit).toLocaleTimeString('de', { hour: '2-digit', minute: '2-digit' })} Uhr` + (parkplatz.genau ? `, auf ${Math.round(parkplatz.genau)} m genau.` : '.'));
+      $('p_pfeil').setAttribute('transform', `rotate(${Math.round(g)})`);
+      const ziel = `${parkplatz.la.toFixed(6)},${parkplatz.lo.toFixed(6)}`;
+      $('p_apple').href = `https://maps.apple.com/?daddr=${ziel}&dirflg=w`; $('p_google').href = `https://www.google.com/maps/dir/?api=1&destination=${ziel}&travelmode=walking`;
+      const min = parkplatz.bis ? Math.ceil((parkplatz.bis - Date.now()) / 60000) : null;
+      text('p_uhr', min == null ? '' : min <= 0 ? 'Parkschein ist abgelaufen.' : min >= 60 ? `Parkschein läuft noch ${Math.floor(min / 60)} h ${min % 60} min.` : `Parkschein läuft noch ${min} min.`);
+    }
+  }
+  if (teil === 'not') {
+    const alt = Math.round((performance.now() - zuletzt) / 1000);
+    text('o_ort', demo ? 'Kein echter Standort' : m.la == null ? 'Standort noch unbekannt' : ortstext());
+    text('o_info', demo ? 'Die Probefahrt ist erfunden. Starte die App mit GPS.' : m.la == null ? 'GPS sucht noch. Warte nicht darauf, ruf an.' :
+      `Breite, Länge. Auf ${Math.round(m.genau ?? 0)} m genau${alt > 10 ? `, vor ${alt < 120 ? alt + ' Sekunden' : Math.round(alt / 60) + ' Minuten'} gemessen` : ''}.` + (m.kurs != null ? ` Zuletzt gefahren Richtung ${himmel(m.kurs)}.` : ''));
+  }
+}
 
 /* ---------- Bildschirm anlassen ---------- */
 let wach = null;
@@ -388,16 +684,21 @@ async function haltWach() {
 document.addEventListener('visibilitychange', haltWach);
 
 /* ---------- Starten ---------- */
-function los() {
+function los(ohneIntro) {
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; audio ??= new AudioContext(); audio.resume(); } catch {}
-  $('start').hidden = true; laeuft = true; schwenk = performance.now(); haltWach();
+  $('start').hidden = true; laeuft = true; haltWach();
+  if (!opt.intro || ohneIntro) { schwenk = performance.now(); return; }
+  const i = $('intro'); i.hidden = false; motorklang();
+  const weg = () => { if (i.hidden) return; i.hidden = true; clearTimeout(uhr); schwenk = performance.now(); };
+  const uhr = setTimeout(weg, matchMedia('(prefers-reduced-motion:reduce)').matches ? 1700 : 3800);
+  i.onclick = weg;
 }
-function fehler(t) { text('fehler', t); $('fehler').hidden = false; $('start').hidden = false; laeuft = false; }
+function fehler(t) { $('intro').hidden = true; text('fehler', t); $('fehler').hidden = false; $('start').hidden = false; laeuft = false; }
 let wache = null;
-$('motor').onclick = () => {
+const starte = ohneIntro => {
   $('fehler').hidden = true;
   if (!navigator.geolocation) return fehler('Dieser Browser hat kein GPS.');
-  los();
+  los(ohneIntro);
   if (wache != null) navigator.geolocation.clearWatch(wache);
   wache = navigator.geolocation.watchPosition(position, e => {
     if (e.code !== 1) return;                         // kein Empfang: weiter suchen
@@ -405,8 +706,10 @@ $('motor').onclick = () => {
       : 'GPS ist nicht erlaubt. iPhone: Einstellungen, Datenschutz, Ortungsdienste, Safari-Websites auf „Beim Verwenden“. Dann neu laden.');
   }, { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 });
 };
+$('motor').onclick = () => starte(false);
+$('sos').onclick = () => { teil = 'not'; zeige('auto'); if (vorschau()) { $('start').hidden = true; } else starte(true); };
 $('probe').onclick = () => {
-  demo = true; fahrt = leer(); letzte = null; if (limitWahl === 'auto') setzeAuto(50);
+  demo = true; demoStart = Date.now(); fahrt = leer(); spur.length = 0; letzte = null; parkplatz = null; if (limitWahl === 'auto') setzeAuto(50);
   los();
   const P = [[0, 0], [3, 0], [9, 48], [14, 50], [17, 62], [22, 61], [25, 47], [31, 49], [35, 0], [44, 0]], t0 = performance.now();
   let la = 48.1755, lo = 11.5518, kurs = 40, alt = 0;
@@ -420,6 +723,6 @@ $('probe').onclick = () => {
   tick(); setInterval(tick, 500);
 };
 
-baueInstrumente(); zeigeLimit(); zeigeOptionen(); zeigeModi(); zeige('tacho'); requestAnimationFrame(bild);
+setzeDesign(); baueInstrumente(); zeigeLimit(); zeigeOptionen(); zeigeModi(); zeige('tacho'); requestAnimationFrame(bild);
 if ('serviceWorker' in navigator && location.hostname.endsWith('github.io')) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
