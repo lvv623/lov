@@ -17,6 +17,7 @@ Unabhängig davon liegt in [`nahfunk/`](nahfunk/README.md) ein TETRA-Detektor f�
 | `Touch` | Lyrics-Edit mit räumlicher Schrift und 3D-Gegenständen (Ball, Presse, Pistole, Waage, Schere …) |
 | `Sera` | Lyrics-Video in Schwarz-Weiß: Wörter auf die Silbe, Wischer nach rechts, plötzliche Zooms |
 | `Fliegen` | Lyrics-Edit aus einem Realfilm: freigestellte Figur, räumliche Halle, Schrift hinter der Figur |
+| `Nahfunk` | Erklärvideo zum Detektor in `nahfunk/`, eigener Einstieg: `npx remotion render src/nahfunk/index.ts Nahfunk out/nahfunk.mp4` |
 | `AnimatedObjectDemo` | Alle 14 Einblendungen der Komponente `AnimatedObject` |
 | `ClayTest` | Testbild aller Clay-Posen und Gegenstände |
 | `BlackRed` | „Toxische Liebe“ im Stil black-red |

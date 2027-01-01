@@ -1,0 +1,318 @@
+[
+ {
+  "id": "start",
+  "von": 0.0,
+  "saetze": [
+   {
+    "text": "So baust du dir Nahfunk: einen TETRA-Detektor fürs Handy.",
+    "von": 0.45,
+    "bis": 3.427
+   },
+   {
+    "text": "Er zeigt, wenn in deiner Nähe ein Funkgerät sendet.",
+    "von": 3.707,
+    "bis": 6.078
+   },
+   {
+    "text": "Ich zeige dir alles, von den Teilen bis ins Auto.",
+    "von": 6.358,
+    "bis": 8.71
+   }
+  ],
+  "bis": 9.259705215419503
+ },
+ {
+  "id": "teile",
+  "von": 9.259705215419503,
+  "saetze": [
+   {
+    "text": "Du brauchst einen Raspberry Pi 5 mit Netzteil,",
+    "von": 9.71,
+    "bis": 12.107
+   },
+   {
+    "text": "eine microSD-Karte,",
+    "von": 12.387,
+    "bis": 13.694
+   },
+   {
+    "text": "den Empfänger, einen Airspy Mini,",
+    "von": 13.974,
+    "bis": 15.735
+   },
+   {
+    "text": "und eine Antenne für 380 bis 400 Megahertz.",
+    "von": 16.015,
+    "bis": 19.328
+   }
+  ],
+  "bis": 19.87795918367347
+ },
+ {
+  "id": "karte",
+  "von": 19.87795918367347,
+  "saetze": [
+   {
+    "text": "Steck die Karte in den Computer und öffne den Raspberry Pi Imager.",
+    "von": 20.328,
+    "bis": 24.072
+   },
+   {
+    "text": "Wähle den Pi 5, das System OS Lite und deine Karte.",
+    "von": 24.352,
+    "bis": 27.455
+   },
+   {
+    "text": "Achtung: Alles auf der Karte wird gelöscht.",
+    "von": 27.735,
+    "bis": 29.907
+   }
+  ],
+  "bis": 30.457142857142863
+ },
+ {
+  "id": "einstellungen",
+  "von": 30.457142857142863,
+  "saetze": [
+   {
+    "text": "Jetzt die Einstellungen. Der Name ist: nahfunk.",
+    "von": 30.907,
+    "bis": 33.752
+   },
+   {
+    "text": "Trag Benutzer, Passwort und dein WLAN ein.",
+    "von": 34.032,
+    "bis": 36.61
+   },
+   {
+    "text": "Dann SSH einschalten und die Karte schreiben.",
+    "von": 36.89,
+    "bis": 39.502
+   }
+  ],
+  "bis": 40.05199546485261
+ },
+ {
+  "id": "einstecken",
+  "von": 40.05199546485261,
+  "saetze": [
+   {
+    "text": "Ist die Karte fertig, kommt sie in den Pi.",
+    "von": 40.502,
+    "bis": 42.523
+   },
+   {
+    "text": "Der Schlitz ist auf der Unterseite, gegenüber den USB-Anschlüssen.",
+    "von": 42.803,
+    "bis": 46.529
+   }
+  ],
+  "bis": 47.078911564625855
+ },
+ {
+  "id": "anschliessen",
+  "von": 47.078911564625855,
+  "saetze": [
+   {
+    "text": "Schraub die Antenne an den Empfänger.",
+    "von": 47.529,
+    "bis": 49.061
+   },
+   {
+    "text": "Steck den Empfänger in einen blauen USB-Anschluss.",
+    "von": 49.341,
+    "bis": 52.145
+   },
+   {
+    "text": "Erst zum Schluss kommt der Strom.",
+    "von": 52.425,
+    "bis": 53.995
+   },
+   {
+    "text": "Jetzt etwa drei Minuten warten.",
+    "von": 54.275,
+    "bis": 55.909
+   }
+  ],
+  "bis": 56.45884353741497
+ },
+ {
+  "id": "software",
+  "von": 56.45884353741497,
+  "saetze": [
+   {
+    "text": "Öffne am PC die PowerShell, am Mac das Terminal.",
+    "von": 56.909,
+    "bis": 59.799
+   },
+   {
+    "text": "Melde dich mit deinem Benutzernamen am Pi an.",
+    "von": 60.079,
+    "bis": 62.191
+   },
+   {
+    "text": "Kopiere die Befehle aus der App, unter Aufbau, und füge sie ein.",
+    "von": 62.471,
+    "bis": 65.865
+   },
+   {
+    "text": "Nach ein paar Minuten steht da: Fertig.",
+    "von": 66.145,
+    "bis": 67.899
+   }
+  ],
+  "bis": 68.44857142857144
+ },
+ {
+  "id": "handy",
+  "von": 68.44857142857144,
+  "saetze": [
+   {
+    "text": "Öffne am Handy, im selben WLAN, die Adresse nahfunk.local.",
+    "von": 68.899,
+    "bis": 72.975
+   },
+   {
+    "text": "Dunkel bedeutet: alles ruhig.",
+    "von": 73.255,
+    "bis": 74.712
+   },
+   {
+    "text": "Gelb bedeutet Signal.",
+    "von": 74.992,
+    "bis": 76.176
+   },
+   {
+    "text": "Und rot bedeutet: starkes Signal.",
+    "von": 76.456,
+    "bis": 78.24
+   },
+   {
+    "text": "Tippe auf „Ton einschalten“, dann piept es auch.",
+    "von": 78.52,
+    "bis": 80.714
+   }
+  ],
+  "bis": 81.26417233560095
+ },
+ {
+  "id": "wlan",
+  "von": 81.26417233560095,
+  "saetze": [
+   {
+    "text": "Für unterwegs macht der Pi sein eigenes WLAN auf.",
+    "von": 81.714,
+    "bis": 84.147
+   },
+   {
+    "text": "Gib dafür am Computer diesen Befehl ein, mit eigenem Passwort.",
+    "von": 84.427,
+    "bis": 87.565
+   },
+   {
+    "text": "Verbinde das Handy mit dem WLAN Nahfunk und öffne diese Adresse.",
+    "von": 87.845,
+    "bis": 91.346
+   }
+  ],
+  "bis": 91.89623582766443
+ },
+ {
+  "id": "app",
+  "von": 91.89623582766443,
+  "saetze": [
+   {
+    "text": "Jetzt auf Teilen tippen, dann auf „Zum Home-Bildschirm“.",
+    "von": 92.346,
+    "bis": 95.169
+   },
+   {
+    "text": "Schon startet Nahfunk wie eine App.",
+    "von": 95.449,
+    "bis": 97.026
+   }
+  ],
+  "bis": 97.57573696145128
+ },
+ {
+  "id": "recht",
+  "von": 97.57573696145128,
+  "saetze": [
+   {
+    "text": "Wichtig, bevor du ihn im Auto benutzt:",
+    "von": 98.026,
+    "bis": 99.788
+   },
+   {
+    "text": "Geräte, die vor Verkehrskontrollen warnen sollen, sind beim Fahren verboten.",
+    "von": 100.068,
+    "bis": 104.03
+   },
+   {
+    "text": "Ob ein TETRA-Detektor dazugehört, ist nicht eindeutig geklärt.",
+    "von": 104.31,
+    "bis": 107.641
+   },
+   {
+    "text": "Kläre das also vorher.",
+    "von": 107.921,
+    "bis": 109.055
+   }
+  ],
+  "bis": 109.60521541950118
+ },
+ {
+  "id": "auto",
+  "von": 109.60521541950118,
+  "saetze": [
+   {
+    "text": "So kommt alles ins Auto: Die Antenne steht mit Magnetfuß auf dem Dach.",
+    "von": 110.055,
+    "bis": 113.784
+   },
+   {
+    "text": "Der Pi liegt fest und luftig, nicht in der prallen Sonne.",
+    "von": 114.064,
+    "bis": 116.764
+   },
+   {
+    "text": "Strom kommt von einem starken USB-C-Ladegerät.",
+    "von": 117.044,
+    "bis": 120.034
+   },
+   {
+    "text": "Und das Handy steckt in der Halterung.",
+    "von": 120.314,
+    "bis": 121.991
+   }
+  ],
+  "bis": 122.54140589569167
+ },
+ {
+  "id": "ende",
+  "von": 122.54140589569167,
+  "saetze": [
+   {
+    "text": "Denk dran: Auch Rettungswagen und Feuerwehr lösen ihn aus.",
+    "von": 122.991,
+    "bis": 125.89
+   },
+   {
+    "text": "Und wer gerade nicht funkt, den siehst du nicht.",
+    "von": 126.17,
+    "bis": 128.199
+   },
+   {
+    "text": "Alle Befehle stehen in der App unter Aufbau.",
+    "von": 128.479,
+    "bis": 130.527
+   },
+   {
+    "text": "Viel Spaß beim Bauen!",
+    "von": 130.807,
+    "bis": 131.892
+   }
+  ],
+  "bis": 132.4424716553289
+ }
+]
