@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="de" data-quelle="demo">
+<head>
+<meta charset="utf-8">
+<title>Nahfunk</title>
+<meta name="claude:search" content="TETRA-Detektor als Handy-App: zeigt auf einer Frequenzskala von 380 bis 385 MHz, auf welchen Kanälen Funkgeräte in der Nähe senden, piept bei starkem Signal und führt einen Verlauf. Der ganze Bildschirm wechselt von Petrol über Gelb zu Rot. Ohne Empfänger läuft eine Demo mit Testdaten. Enthält die Bauanleitung für Raspberry Pi mit Airspy oder RTL-SDR.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nahfunk">
+<meta name="theme-color" content="#10292e">
+<link rel="apple-touch-icon" href="symbol.png">
+<link rel="icon" href="symbol.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ansicht="live" data-lage="aus">
+<header>
+  <strong>Nahfunk</strong>
+  <span id="status" role="status">Verbinde</span>
+</header>
+
+<main id="live">
+  <section class="lage">
+    <h1 id="wort">Verbinde</h1>
+    <p id="satz">Warte auf den Empfänger.</p>
+  </section>
+  <section class="skala" aria-hidden="true">
+    <div id="nadeln"></div>
+    <div id="striche"></div>
+    <div id="zahlen"></div>
+  </section>
+  <ol id="kanaele" aria-label="Stärkste Kanäle"></ol>
+  <section class="regler">
+    <button id="ton" aria-pressed="false">Ton einschalten</button>
+    <label for="schwelle">Alarm ab <output id="schwellenwert" for="schwelle"></output></label>
+    <input id="schwelle" type="range" min="12" max="60" step="2" value="30">
+  </section>
+</main>
+
+<main id="verlauf" hidden>
+  <h2>Verlauf</h2>
+  <p id="leer">Noch kein Signal empfangen.</p>
+  <ol id="eintraege"></ol>
+  <button id="loeschen" hidden>Verlauf löschen</button>
+</main>
+
+<main id="aufbau" hidden>
+  <h2>So baust du ihn</h2>
+
+  <h3>Teile</h3>
+  <ul>
+    <li><b>Raspberry Pi 5</b> mit Netzteil und microSD-Karte ab 16 GB</li>
+    <li><b>Airspy Mini</b>: sieht das ganze Band von 380 bis 385 MHz</li>
+    <li>oder <b>zwei RTL-SDR-Sticks</b>, billiger. Mit nur einem siehst du die untere Hälfte bis 382,5 MHz.</li>
+    <li><b>Antenne für 380 bis 400 MHz</b> mit passendem Stecker (SMA)</li>
+  </ul>
+
+  <h3>Karte vorbereiten</h3>
+  <p>Im Raspberry Pi Imager „Raspberry Pi OS Lite (64-bit)“ wählen. In den Einstellungen Benutzername, Passwort und dein WLAN eintragen und SSH einschalten. Rechnername: <code>nahfunk</code>.</p>
+
+  <h3>Software installieren</h3>
+  <p>Karte in den Pi, Strom an, zwei Minuten warten. Dann am Computer im Terminal mit <code>ssh deinname@nahfunk.local</code> anmelden und das hier einfügen:</p>
+  <pre id="befehl">sudo apt-get update &amp;&amp; sudo apt-get install -y git
+git clone --depth 1 --filter=blob:none --sparse -b claude/fervent-ride-do045k https://github.com/lvv623/lov.git
+cd lov
+git sparse-checkout set nahfunk
+sudo bash nahfunk/install.sh</pre>
+  <button id="kopieren">Befehle kopieren</button>
+
+  <h3>Zu Hause testen</h3>
+  <p>Empfänger einstecken. Das Handy muss im selben WLAN sein. In Safari oder Chrome <code>http://nahfunk.local</code> öffnen. Oben muss „Empfang läuft“ stehen. „Ruhe“ ist zu Hause normal.</p>
+
+  <h3>Aufs Handy legen</h3>
+  <p>iPhone: In Safari auf Teilen, dann „Zum Home-Bildschirm“. Android: In Chrome im Menü „Zum Startbildschirm hinzufügen“. Danach startet Nahfunk wie eine App.</p>
+
+  <h3>Unterwegs</h3>
+  <p>Der Pi kann ein eigenes WLAN aufmachen. Denk dir dafür ein Passwort mit mindestens acht Zeichen aus:</p>
+  <pre>sudo nahfunk-wlan an DEIN-PASSWORT</pre>
+  <p>Danach das Handy mit dem WLAN <b>Nahfunk</b> verbinden und <code>http://10.42.0.1</code> öffnen. Leg auch diese Adresse auf den Home-Bildschirm. Zurück ins Heim-WLAN geht es mit <code>sudo nahfunk-wlan aus</code>.</p>
+
+  <h3>Was er kann und was nicht</h3>
+  <ul>
+    <li>Er zeigt, dass ein Funkgerät sendet, nicht wem es gehört oder wo es ist. Rettungswagen und Feuerwehr lösen genauso aus wie die Polizei.</li>
+    <li>Wer gerade nicht funkt, ist unsichtbar. „Ruhe“ heißt nicht, dass niemand da ist.</li>
+    <li>Er piept nur, solange die App offen und der Bildschirm an ist. Stell die automatische Sperre dafür auf „Nie“.</li>
+  </ul>
+
+  <h3>Recht in Deutschland</h3>
+  <p>Wer fährt, darf kein Gerät betreiben oder betriebsbereit mitführen, das dafür bestimmt ist, Verkehrsüberwachung anzuzeigen (§ 23 Abs. 1c StVO). Ob ein TETRA-Detektor darunterfällt, ist nicht eindeutig geklärt. Kläre das, bevor du ihn im Auto einschaltest. Gespräche werden hier weder mitgehört noch entschlüsselt.</p>
+</main>
+
+<nav aria-label="Ansichten">
+  <a href="#live">Live</a><a href="#verlauf">Verlauf</a><a href="#aufbau">Aufbau</a>
+</nav>
+<script src="app.js"></script>
+</body>
+</html>

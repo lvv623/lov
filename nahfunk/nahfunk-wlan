@@ -1,0 +1,25 @@
+#!/bin/bash
+# Eigenes WLAN des Pi ein- und ausschalten
+set -euo pipefail
+hilfe() { echo "Aufruf: sudo nahfunk-wlan an PASSWORT   (mindestens 8 Zeichen)"; echo "        sudo nahfunk-wlan aus"; exit 1; }
+[ "$(id -u)" = 0 ] || hilfe
+case "${1:-}" in
+  an)
+    pw="${2:-}"; [ "${#pw}" -ge 8 ] && [ "${#pw}" -le 63 ] || hilfe
+    nmcli -t connection delete nahfunk >/dev/null 2>&1 || true
+    nmcli connection add type wifi ifname wlan0 con-name nahfunk ssid Nahfunk \
+      connection.autoconnect yes connection.autoconnect-priority 100 \
+      802-11-wireless.mode ap 802-11-wireless.band bg \
+      802-11-wireless-security.key-mgmt wpa-psk 802-11-wireless-security.psk "$pw" \
+      ipv4.method shared ipv4.addresses 10.42.0.1/24 ipv6.method disabled
+    echo "Das WLAN Nahfunk startet. Eine SSH-Verbindung über WLAN bricht jetzt ab."
+    echo "Handy mit dem WLAN Nahfunk verbinden und http://10.42.0.1 öffnen."
+    sleep 1
+    nmcli connection up nahfunk
+    ;;
+  aus)
+    nmcli connection delete nahfunk
+    echo "Aus. Der Pi verbindet sich wieder mit dem bekannten WLAN."
+    ;;
+  *) hilfe ;;
+esac

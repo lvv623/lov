@@ -1,5 +1,7 @@
 # Reels mit Remotion
 
+Unabhängig davon liegt in [`nahfunk/`](nahfunk/README.md) ein TETRA-Detektor für den Raspberry Pi mit Handy-App.
+
 | Komposition | Inhalt |
 |---|---|
 | `Reel` | Anpassbare Vorlage mit Szenen, Voiceover und Untertiteln |
