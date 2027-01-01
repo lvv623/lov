@@ -10,3 +10,4 @@ GPS-Tacho fürs Handy: Tempowarner, Sportanzeigen, Karte, Fahrtenbuch und HUD. R
 - Fahrstil-Note: zählt harte Brems-, Gas- und Kurvenmanöver je 10 km und die Zeit über dem Limit, Ergebnis von 1,0 bis 6,0 ab 1 km.
 - Fahrten, Tankbuch und Parkplatz liegen nur im Browserspeicher des Handys. Die Adresssuche im Notfall nutzt `nominatim.openstreetmap.org`.
 - Bei jedem Update die Versionszahl in `sw.js` und `index.html` (`?v=`) erhöhen.
+- Parkregeln (Parkscheibe, Höchstdauer, Gebühr) kommen aus OpenStreetMap. Erinnert wird über eine Kalenderdatei, weil eine Web-App im Hintergrund nicht laufen darf.

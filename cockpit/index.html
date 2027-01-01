@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="symbol.png">
 <link rel="icon" href="symbol.png">
 <link rel="stylesheet" href="leaflet.css">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <div id="app">
@@ -93,11 +93,18 @@
       <div id="p_leer"><p>Nach dem Parken antippen. Später zeigt dir die App, wo dein Auto steht.</p><button id="p_merken" class="haupt">Hier geparkt</button></div>
       <div id="p_da" hidden>
         <div class="parken"><svg viewBox="-60 -60 120 120" aria-hidden="true"><circle r="56" fill="none" stroke="#3a3f47" stroke-width="3"/><path id="p_pfeil" d="M0 -40L26 32L0 18L-26 32z" fill="var(--hell)"/></svg><p class="summe"><b id="p_weit"></b><span id="p_info"></span></p></div>
-        <div class="felder"><label>Notiz, zum Beispiel Etage<input id="p_notiz" maxlength="80" autocomplete="off"></label><label>Parkschein bis<input id="p_bis" type="time"></label></div>
+        <p id="p_regel" role="status"></p>
+        <h2>Wie lange darfst du stehen?</h2>
+        <div class="wahl" id="p_dauer"></div>
+        <p id="p_scheibe"></p>
         <p id="p_uhr" role="status" class="warn"></p>
+        <div id="p_erinnern" hidden><button id="p_ics" class="haupt">Erinnerung in den Kalender</button><a id="p_gcal" class="knopf" target="_blank" rel="noopener">Google Kalender</a>
+          <p>Erinnert dich 15 und 5 Minuten vorher, auch wenn die App zu ist. Bei Google Kalender gilt die Erinnerung, die du dort eingestellt hast.</p><p id="p_timer"></p></div>
+        <div class="felder"><label>Notiz, zum Beispiel Etage<input id="p_notiz" maxlength="80" autocomplete="off"></label><label>Parkschein bis<input id="p_bis" type="time"></label></div>
         <div class="knoepfe"><a id="p_apple" class="knopf" target="_blank" rel="noopener">Apple Karten</a><a id="p_google" class="knopf" target="_blank" rel="noopener">Google Maps</a></div>
         <div class="knoepfe"><button id="p_karte">Auf Karte zeigen</button><button id="p_loeschen">Bin zurück</button></div>
       </div>
+      <p>Parkscheibe nur weiterdrehen ist verboten. Ist die Zeit um, musst du wegfahren und neu parken. Tippe dann auf „Bin zurück“ und beim nächsten Halt wieder auf „Hier geparkt“.</p>
       <p id="p_fehler" role="alert" class="warn" hidden></p>
     </section>
 
@@ -130,13 +137,14 @@
     <p>Die Karte zeigt nur feste Blitzer aus OpenStreetMap, und nur wenn du stehst. Blitzerwarner sind beim Fahren in Deutschland verboten (§ 23 Abs. 1c StVO). Die Daten können Lücken haben.</p>
     <p>Messungen gehören auf abgesperrte Strecken. Leistung und Kurvenkraft sind aus GPS und Gewicht berechnet, also nur grob.</p>
     <p>Fahrten, Tankbuch und Parkplatz liegen nur auf diesem Handy. Löschst du das Symbol oder die Websitedaten, sind sie weg.</p>
-    <p>Dein Standort bleibt auf dem Handy. Ausnahmen: Karte, Blitzer, automatisches Limit und die Adresssuche im Notfall fragen bei OpenStreetMap nach.</p>
+    <p>Dein Standort bleibt auf dem Handy. Ausnahmen: Karte, Blitzer, automatisches Limit, Parkregeln und die Adresssuche im Notfall fragen bei OpenStreetMap nach.</p>
   </main>
 
   <nav aria-label="Ansichten"><button data-s="tacho">Tacho</button><button data-s="sport">Sport</button><button data-s="karte">Karte</button><button data-s="auto">Auto</button><button data-s="mehr">Mehr</button></nav>
 </div>
 
 <dialog id="wahl" aria-label="Tempolimit wählen"><h2>Limit</h2><div id="limits"></div><p>Auto holt das Limit aus OpenStreetMap. Es kann falsch oder veraltet sein, es gilt immer das Schild.</p><button id="zu">Schließen</button></dialog>
+<dialog id="parkdialog" aria-label="Hast du geparkt?"><h2>Hast du hier geparkt?</h2><p id="f_text"></p><div class="knoepfe"><button id="f_ja" class="haupt">Ja, Uhr starten</button><button id="f_nein">Nein</button></div></dialog>
 <dialog id="bilddialog" aria-label="Fahrt als Bild"><h2>Fahrt als Bild</h2><img id="bildvorschau" alt="Vorschau deiner Fahrt">
   <label class="haken"><input id="b_privat" type="checkbox" checked> Anfang und Ende der Strecke weglassen, damit man deine Adresse nicht sieht</label>
   <label class="haken"><input id="b_max" type="checkbox"> Höchsttempo zeigen</label>
@@ -155,6 +163,6 @@
 </section>
 <div id="intro" hidden><div class="strahl"><i></i><i></i><i></i></div><div class="schrift"><b>Fahrt-Cockpit</b><em>by Matthias</em></div></div>
 <script src="leaflet.js"></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

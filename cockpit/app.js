@@ -8,11 +8,12 @@ const klemme = (x, a, b) => Math.min(b, Math.max(a, x));
 const neu = (art, t, klasse) => { const e = document.createElement(art); if (t != null) e.textContent = t; if (klasse) e.className = klasse; return e; };
 
 /* ---------- Einstellungen ---------- */
-const opt = { ton: true, toleranz: 3, vorwarnung: true, design: 'm', eigen: '#00e5a8', intro: true, max: 260, gewicht: 1600, ...hole('opt', {}) };
+const opt = { ton: true, toleranz: 3, vorwarnung: true, design: 'm', eigen: '#00e5a8', intro: true, parken: true, max: 260, gewicht: 1600, ...hole('opt', {}) };
 const OPTIONEN = [
   ['ton', 'Warnton', 'Piept, wenn du zu schnell bist'],
   ['toleranz', 'Alarm ab', 'So weit über dem Limit', { 0: 'sofort', 3: '+3 km/h', 5: '+5 km/h', 10: '+10 km/h' }],
   ['vorwarnung', 'Leuchtleiste', 'Füllt sich kurz vor dem Limit'],
+  ['parken', 'Parkregel erkennen', 'Fragt nach 2 Minuten Stillstand'],
   ['intro', 'Startanimation', 'Mit Motorsound beim Start'],
   ['max', 'Tacho bis', null, { 180: '180 km/h', 260: '260 km/h', 330: '330 km/h' }],
   ['gewicht', 'Gewicht mit Insassen', 'Für die geschätzte Leistung', Object.fromEntries([1000, 1200, 1400, 1600, 1800, 2000, 2300].map(k => [k, k + ' kg']))],
@@ -325,6 +326,7 @@ function langsam(jetzt, signal) {
   if (!demo && laeuft) merke('fahrt', fahrt);
   if (!$('auto').hidden) zeigeAuto();
   pruefeParkschein();
+  if (laeuft) erkenneParken();
   const t = demo ? 'Probefahrt, kein echtes Tempo' : laeuft && !zuletzt ? 'Suche GPS, am besten unter freiem Himmel' : laeuft && !signal ? 'GPS-Signal weg' : '';
   $('meldung').hidden = !t || !$('mehr').hidden; text('meldung', t);
   if (!$('karte').hidden && !kacheln && kachelFehler) { kachelFehler = 0; if (!blitzer) text('blitzinfo', vorschau() ? 'Kartenbilder sind in dieser Vorschau gesperrt. Die echte Karte kommt über deine GitHub-Adresse.' : 'Karte lädt nicht. Prüf deine Internetverbindung.'); }
@@ -523,6 +525,7 @@ function zeigeTeil(t) {
   teil = t;
   for (const b of $('teile').children) { const an = b.dataset.t === t; b.setAttribute('aria-pressed', an); $('t_' + b.dataset.t).hidden = !an; }
   if (t === 'tank') zeigeTank();
+  if (t === 'park') zeigeDauer();
   rechne(); zeigeAuto();
 }
 $('teile').onclick = e => { if (e.target.dataset.t) { zeigeTeil(e.target.dataset.t); $('auto').scrollTop = 0; } };
@@ -602,14 +605,14 @@ const himmel = g => ['Norden', 'Nordosten', 'Osten', 'Südosten', 'Süden', 'Sü
 $('p_merken').onclick = () => {
   const ok = frisch(60); $('p_fehler').hidden = ok; text('p_fehler', ok ? '' : 'Noch kein GPS. Geh kurz ins Freie und versuch es noch einmal.');
   if (!ok) return;
-  parkplatz = { la: m.la, lo: m.lo, genau: m.genau, zeit: Date.now(), notiz: '', bis: '' }; scheinGemeldet = false;
-  merkePark(); $('p_notiz').value = $('p_bis').value = ''; zeigeParkmarke(); zeigeAuto();
+  parke(Date.now());
 };
-$('p_notiz').value = parkplatz?.notiz ?? ''; $('p_bis').value = parkplatz?.bis ? new Date(parkplatz.bis).toTimeString().slice(0, 5) : '';
+$('p_notiz').value = parkplatz?.notiz ?? ''; $('p_bis').value = parkplatz?.bis && !parkplatz.min ? new Date(parkplatz.bis).toTimeString().slice(0, 5) : '';
 $('p_notiz').oninput = e => { parkplatz.notiz = e.target.value; merkePark(); };
 $('p_bis').onchange = e => {
   const [h, min] = e.target.value.split(':').map(Number);
   if (e.target.value) { const d = new Date(); d.setHours(h, min, 0, 0); if (d < Date.now()) d.setDate(d.getDate() + 1); parkplatz.bis = +d; } else parkplatz.bis = '';
+  parkplatz.min = null; zeigeDauer();
   scheinGemeldet = false; merkePark(); zeigeAuto();
 };
 $('p_loeschen').onclick = () => { parkplatz = null; merkePark(); zeigeParkmarke(); zeigeAuto(); };
@@ -619,9 +622,120 @@ function zeigeParkmarke() {
   if (karte && parkplatz) marke = L.marker([parkplatz.la, parkplatz.lo], { icon: L.divIcon({ className: 'pmarke', iconSize: [34, 34], html: 'P' }) }).bindPopup('Hier steht dein Auto').addTo(karte);
 }
 function pruefeParkschein() {
-  if (!parkplatz?.bis || scheinGemeldet || parkplatz.bis - Date.now() > 600000) return;
+  if (!parkplatz?.bis || scheinGemeldet || parkplatz.bis - Date.now() > 900000) return;
   scheinGemeldet = true; piep(880); piep(1100, .2); piep(1320, .4);
 }
+
+/* Parkregel aus OpenStreetMap: Parkscheibe, Höchstparkdauer, Gebühr */
+const PARKDAUER = [30, 60, 90, 120, 180, 240];
+function parkMinuten(w) {                             // "2 hours", "90 min", "1:30", "1 h 30 min"
+  const s = String(w ?? '').toLowerCase().split('@')[0].trim(), u = s.match(/^(\d+):(\d\d)$/);
+  if (u) return u[1] * 60 + +u[2];
+  let min = 0;
+  for (const [, z, e] of s.matchAll(/(\d+(?:[.,]\d+)?)\s*(hours?|hrs?|h|std|stunden?|minutes?|minuten?|mins?|m)\b/g)) min += z.replace(',', '.') * (/^(h|st)/.test(e) ? 60 : 1);
+  return min > 0 && min <= 1440 ? Math.round(min) : null;
+}
+function parkInfo(t, p, alt) {                        // p: aktuelles Schema, alt: veraltetes "parking:condition"
+  const bed = k => t[p + k + ':conditional'], stay = t[p + 'maxstay'] ?? bed('maxstay') ?? (alt && t[alt + ':maxstay']);
+  const disc = t[p + 'authentication:disc'] === 'yes' || /^yes/.test(bed('authentication:disc') ?? '') || !!(alt && t[alt] === 'disc');
+  const zeit = ((bed('maxstay') ?? bed('authentication:disc') ?? '').match(/@\s*\(?([^();]+)/)?.[1] ?? (alt && t[alt + ':time_interval']) ?? '').trim();
+  const fee = t[p + 'fee'] === 'yes' || /^yes/.test(bed('fee') ?? '') || !!(alt && t[alt] === 'ticket');
+  const min = parkMinuten(stay);
+  return min || disc || fee ? { min, disc, fee, zeit: zeit.slice(0, 60) } : null;
+}
+function parkAuswahl(elemente, la, lo) {
+  const liste = [];
+  for (const e of elemente) {
+    const t = e.tags ?? {}, platz = t.amenity === 'parking';
+    if (/^(private|no)$/.test(t.access)) continue;
+    let weit = Infinity, drin = false;
+    if (e.type === 'node') weit = Math.hypot(...versatz(la, lo, e.lat, e.lon));
+    for (const g of [e.geometry, ...(e.members ?? []).map(x => x.geometry)]) for (let i = 1; i < (g?.length ?? 0); i++) {
+      if (!g[i - 1] || !g[i]) continue;
+      const [x1, y1] = versatz(la, lo, g[i - 1].lat, g[i - 1].lon), [x2, y2] = versatz(la, lo, g[i].lat, g[i].lon), dx = x2 - x1, dy = y2 - y1, q = dx * dx + dy * dy;
+      const k = q ? klemme(-(x1 * dx + y1 * dy) / q, 0, 1) : 0;
+      weit = Math.min(weit, Math.hypot(x1 + k * dx, y1 + k * dy));
+      if (platz && y1 > 0 !== y2 > 0 && x1 - y1 * dx / dy > 0) drin = !drin;
+    }
+    let info;
+    if (platz) info = parkInfo(t, '', null);
+    else {
+      const seiten = ['both', 'left', 'right'].map(s => parkInfo(t, `parking:${s}:`, `parking:condition:${s}`)).filter(Boolean);
+      info = seiten.sort((a, b) => (a.min ?? 9999) - (b.min ?? 9999))[0] ?? null;
+      if (info) info.seite = !parkInfo(t, 'parking:both:', 'parking:condition:both');
+    }
+    liste.push({ weit: drin ? 0 : weit, drin, info, name: platz ? t.name : '' });
+  }
+  const innen = liste.filter(x => x.drin), wahl = (innen.length ? innen : liste).filter(x => x.info && x.weit <= 40).sort((a, b) => a.weit - b.weit)[0];
+  return wahl ? { ...wahl.info, name: (wahl.name ?? '').slice(0, 60) } : null;
+}
+async function sucheParkregel(la, lo) {
+  if (demo) return { min: 120, disc: true, fee: false, zeit: 'Mo-Fr 08:00-18:00', name: 'Beispiel der Probefahrt' };
+  const o = `${la.toFixed(5)},${lo.toFixed(5)}`;
+  return parkAuswahl(await overpass(`is_in(${o})->.a;(wr(pivot.a)[amenity=parking];nwr[amenity=parking](around:40,${o});way[highway][~"^parking:"~"."](around:30,${o}););out tags geom;`), la, lo);
+}
+const spanne = min => (min >= 60 ? Math.floor(min / 60) + ' h' : '') + (min >= 60 && min % 60 ? ' ' : '') + (min % 60 ? min % 60 + ' min' : '');
+const uhrzeit = t => new Date(t).toLocaleTimeString('de', { hour: '2-digit', minute: '2-digit' });
+const scheibe = t => Math.ceil(t / 1800000) * 1800000;   // Parkscheibe: nächste halbe Stunde
+function regelText(r) {
+  if (!r) return 'In der Karte ist hier keine Regel eingetragen. Schau aufs Schild und wähle die Dauer selbst.';
+  const teile = [r.disc ? 'Parkscheibe nötig' : r.min ? 'Parkdauer begrenzt' : '', r.min ? `höchstens ${spanne(r.min)}` : '', r.fee ? 'kostet vermutlich Geld' : '', r.zeit ? `gilt ${r.zeit}` : ''].filter(Boolean);
+  return `Laut Karte${r.name ? ` (${r.name})` : ''}: ${teile.join(', ')}.` + (r.seite ? ' Eventuell nur auf einer Straßenseite.' : '') + ' Es gilt immer das Schild.';
+}
+function setzeDauer(min) {
+  parkplatz.min = min; parkplatz.bis = min ? scheibe(parkplatz.zeit) + min * 60000 : ''; scheinGemeldet = false;
+  $('p_bis').value = ''; merkePark(); zeigeDauer(); zeigeAuto();
+}
+function zeigeDauer() {
+  $('p_dauer').replaceChildren(...PARKDAUER.map(d => {
+    const b = neu('button', spanne(d)); b.setAttribute('aria-pressed', parkplatz?.min === d);
+    b.onclick = () => setzeDauer(parkplatz.min === d ? null : d); return b;
+  }));
+  text('p_regel', !parkplatz ? '' : parkplatz.regel === undefined ? 'Suche Parkregel in der Karte.' : parkplatz.regel === false ? 'Parkregel konnte nicht geladen werden. Schau aufs Schild und wähle die Dauer selbst.' : regelText(parkplatz.regel));
+}
+async function parke(zeit, regel) {
+  const p = parkplatz = { la: m.la, lo: m.lo, genau: m.genau, zeit, notiz: '', bis: '', min: null, regel };
+  scheinGemeldet = false; $('p_notiz').value = $('p_bis').value = '';
+  merkePark(); zeigeParkmarke(); zeigeDauer(); zeigeAuto();
+  if (regel === undefined) {
+    let r = false; try { r = await sucheParkregel(p.la, p.lo); } catch {}
+    if (parkplatz !== p) return;
+    p.regel = r; merkePark(); zeigeDauer();
+  }
+  if (p.regel?.min && !p.bis) setzeDauer(p.regel.min);
+}
+
+/* Merkt, dass du geparkt hast: gefahren, dann 2 Minuten Stillstand */
+let gefahren = false, standSeit = 0, parkFrage = null;
+function erkenneParken() {
+  if (m.v > 20) { gefahren = true; if (parkFrage) $('parkdialog').close(); }
+  if (m.v >= 2) standSeit = 0; else if (!standSeit) standSeit = Date.now();
+  if (!opt.parken || demo || !gefahren || !standSeit || Date.now() - standSeit < 120000 || m.la == null) return;
+  gefahren = false;
+  const seit = standSeit;
+  sucheParkregel(m.la, m.lo).then(r => {
+    if (!r || standSeit !== seit || document.querySelector('dialog[open]')) return;
+    parkFrage = { seit, r }; text('f_text', regelText(r)); $('parkdialog').showModal(); piep(880); piep(1175, .2);
+  }).catch(() => {});
+}
+$('parkdialog').addEventListener('close', () => { parkFrage = null; });
+$('f_nein').onclick = () => $('parkdialog').close();
+$('f_ja').onclick = () => { const f = parkFrage; $('parkdialog').close(); if (f) { zeige('auto'); zeigeTeil('park'); parke(f.seit, f.r); } };
+
+/* Kalender-Erinnerung: klingelt auch bei geschlossener App */
+const icsZeit = t => new Date(t).toISOString().replace(/[-:]|\.\d{3}/g, '');
+function kalenderText() {
+  const s = x => String(x).replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n'), b = parkplatz.bis, titel = `Parkzeit endet um ${uhrzeit(b)}`;
+  const alarm = min => ['BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + s(titel), `TRIGGER:-PT${min}M`, 'END:VALARM'];
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Fahrt-Cockpit//DE', 'METHOD:PUBLISH', 'BEGIN:VEVENT', `UID:parken-${parkplatz.zeit}-${b}@fahrt-cockpit`, 'DTSTAMP:' + icsZeit(Date.now()), 'DTSTART:' + icsZeit(b), 'DTEND:' + icsZeit(b + 300000),
+    'SUMMARY:' + s(titel), 'DESCRIPTION:' + s('Zurück zum Auto.' + (parkplatz.notiz ? ' ' + parkplatz.notiz : '')), ...alarm(15), ...alarm(5), 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+}
+$('p_ics').onclick = async () => {
+  const d = new File([kalenderText()], 'parkzeit.ics', { type: 'text/calendar' });
+  const app = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  if (app) try { if (navigator.canShare?.({ files: [d] })) { await navigator.share({ files: [d] }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  const a = neu('a'), u = URL.createObjectURL(d); a.href = u; a.download = d.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+};
 
 /* Notfall */
 const eigene = hole('nummer', '');
@@ -663,7 +777,13 @@ function zeigeAuto() {
       const ziel = `${parkplatz.la.toFixed(6)},${parkplatz.lo.toFixed(6)}`;
       $('p_apple').href = `https://maps.apple.com/?daddr=${ziel}&dirflg=w`; $('p_google').href = `https://www.google.com/maps/dir/?api=1&destination=${ziel}&travelmode=walking`;
       const min = parkplatz.bis ? Math.ceil((parkplatz.bis - Date.now()) / 60000) : null;
-      text('p_uhr', min == null ? '' : min <= 0 ? 'Parkschein ist abgelaufen.' : min >= 60 ? `Parkschein läuft noch ${Math.floor(min / 60)} h ${min % 60} min.` : `Parkschein läuft noch ${min} min.`);
+      text('p_uhr', min == null ? '' : min <= 0 ? 'Parkzeit ist abgelaufen.' : `Noch ${spanne(min)}, bis ${uhrzeit(parkplatz.bis)} Uhr.`);
+      text('p_scheibe', parkplatz.min ? `Stell die Parkscheibe auf ${uhrzeit(scheibe(parkplatz.zeit))} Uhr.` : '');
+      $('p_erinnern').hidden = !(min > 0);
+      if (min > 0) {
+        text('p_timer', min > 15 ? `Oder stell auf dem Handy einen Timer auf ${spanne(min - 15)}.` : 'Geh jetzt zurück zum Auto.');
+        $('p_gcal').href = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: 'Parkzeit endet um ' + uhrzeit(parkplatz.bis), dates: icsZeit(parkplatz.bis - 900000) + '/' + icsZeit(parkplatz.bis) });
+      }
     }
   }
   if (teil === 'not') {
