@@ -8,6 +8,7 @@ apt-get update
 apt-get install -y python3 python3-numpy airspy rtl-sdr avahi-daemon
 
 # Der Fernsehtreiber belegt sonst die RTL-SDR-Sticks
+install -d /etc/modprobe.d /etc/udev/rules.d
 printf 'blacklist dvb_usb_rtl28xxu\nblacklist rtl2832\nblacklist rtl2832_sdr\n' > /etc/modprobe.d/nahfunk.conf
 modprobe -r dvb_usb_rtl28xxu 2>/dev/null || true
 cat > /etc/udev/rules.d/59-nahfunk.rules <<'R'
