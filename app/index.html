@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Edit-Studio</title>
+<meta name="claude:search" content="A video edit maker in German. Pick clips and a song, choose one of seven edit styles (split duotone, night blue, signal silhouette, glass, vector, cinema, music video), add lyrics timed by tapping, then render an MP4 on the device. Dark aubergine screen with a large live preview and style cards. Also known as lyric video maker, reel or TikTok edit generator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Bodoni+Moda:ital,opsz,wght@1,6..96,500&family=Great+Vibes&family=Inter+Tight:wght@500;700;800&family=Oxanium:wght@700&display=swap">
+<style>
+:root{--bg:#1c0e22;--feld:#2b1833;--feld2:#3a2344;--ink:#fff4ea;--leise:#c9b3cf;--akz:#ff6a1f;--akzink:#1c0e22;--gut:#ffd37a}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:500 16px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--gut);outline-offset:2px}
+header{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;padding:10px max(16px,2vw)}
+h1{font:400 30px/1 Anton,Impact,sans-serif;margin:0;flex:1}
+h2{font:700 20px/1.2 "Inter Tight";margin:0 0 4px}p{margin:0;color:var(--leise)}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,460px);min-height:0}
+.buehne{display:flex;flex-direction:column;gap:10px;padding:4px 16px 14px;min-height:0}
+.rahmen{flex:1;min-height:0;display:grid;place-items:center;position:relative;container-type:size}
+#bild{display:block;background:#000;border-radius:6px;width:min(100cqw,calc(100cqh*var(--av,.5625)));aspect-ratio:var(--av,.5625);height:auto}
+.hinweis{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:#1c0e22e6;padding:6px 14px;border-radius:99px;font-size:14px;white-space:nowrap;max-width:96%;overflow:hidden;text-overflow:ellipsis}
+.leiste{display:flex;align-items:center;gap:12px}
+.rund{width:48px;height:48px;border-radius:50%;background:var(--ink);color:var(--bg);flex:none;display:grid;place-items:center}
+.zeit{font-size:14px;font-variant-numeric:tabular-nums;color:var(--leise);flex:none}
+input[type=range]{width:100%;height:32px;accent-color:var(--akz);margin:0}
+.pult{background:var(--feld);display:flex;flex-direction:column;min-height:0}
+nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--feld2)}
+nav button{min-height:52px;font-weight:700;color:var(--leise)}nav button[aria-selected=true]{background:var(--feld);color:var(--ink);box-shadow:inset 0 3px var(--akz)}
+section{padding:18px 16px 28px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:20px}
+.voll{width:100%;min-height:54px;border-radius:12px;background:var(--akz);color:var(--akzink);font-weight:800;font-size:17px;padding:8px 16px}
+.zwei{background:var(--feld2);color:var(--ink)}.voll:disabled{opacity:.45;cursor:default}
+.wahl{display:flex;background:var(--bg);border-radius:10px;padding:3px;gap:2px}.wahl button{flex:1;min-height:42px;border-radius:8px;padding:4px 10px;font-weight:700;font-size:15px;color:var(--leise)}
+.wahl button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.wahl button:disabled{opacity:.35}
+header .wahl button{min-height:40px;font-size:14px}
+.feld{display:grid;gap:8px}.feld>span,legend{font-weight:700}.feld small,.klein{font-size:14px;color:var(--leise)}
+.clips{display:grid;gap:8px;margin:0;padding:0;list-style:none}.clips li{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:10px;padding:8px}
+.clips canvas{width:54px;height:54px;border-radius:6px;object-fit:cover;flex:none}.clips b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.weg{width:44px;height:44px;flex:none;color:var(--leise);font-size:22px;margin-left:auto}
+.stile{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.stile button{text-align:left;background:var(--bg);border-radius:12px;overflow:hidden;padding:0;display:flex;flex-direction:column}
+.stile canvas{width:100%;display:block;aspect-ratio:3/4;object-fit:cover;background:#000}.stile div{padding:9px 12px 12px;font-size:14px;line-height:1.35;color:var(--leise)}.stile b{display:block;color:var(--ink);font-size:17px}
+.stile button[aria-pressed=true]{box-shadow:0 0 0 3px var(--akz)}
+.schalt{display:flex;align-items:center;gap:12px;min-height:44px}.schalt input{width:24px;height:24px;accent-color:var(--akz);flex:none}
+textarea{width:100%;min-height:150px;background:var(--bg);border:0;border-radius:10px;padding:12px;resize:vertical;line-height:1.5}
+.zeilen{display:grid;gap:8px;margin:0;padding:0;list-style:none}.zeilen li{background:var(--bg);border-radius:10px;padding:8px 10px}
+.zeilen .kopf{display:flex;align-items:center;gap:4px}.zeilen .kopf button{min-width:44px;min-height:40px;border-radius:8px;font-weight:700;font-variant-numeric:tabular-nums}.zeilen .kopf .zt{color:var(--gut)}.zeilen .kopf i{margin-left:auto;font-style:normal;font-size:13px;color:var(--leise)}
+.woerter{display:flex;flex-wrap:wrap;gap:4px}.woerter button{min-height:40px;padding:2px 10px;border-radius:8px;color:var(--leise)}.woerter button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:800}
+.tippen{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;padding:16px;gap:14px;z-index:5;text-align:center}.tippen .jetzt{font:400 clamp(30px,7vw,60px)/1.1 Anton,Impact;margin:auto 0 0}.tippen .dann{margin:0 0 auto;font-size:19px;color:var(--leise)}.tippen .gross{min-height:34vh;border-radius:22px;font:400 44px/1 Anton,Impact;touch-action:manipulation;user-select:none;-webkit-user-select:none}.tippen .gross:active{background:var(--gut)}
+.balken{height:14px;background:var(--bg);border-radius:9px;overflow:hidden}.balken i{display:block;height:100%;width:0;background:var(--akz)}
+#fertigvideo{width:100%;max-height:52vh;background:#000;border-radius:10px}.fehler{background:#5c1620;color:#ffe3e0;border-radius:10px;padding:12px}
+@media(max-width:899px){html,body{height:auto}body{min-height:100%}main{display:block}.buehne{position:sticky;top:0;z-index:2;background:var(--bg);padding:0 12px 8px}.rahmen{height:min(46vh,100vw);flex:none}.pult{min-height:54vh}nav{position:sticky;top:0}section{overflow:visible}header{padding:8px 12px}header .wahl{width:auto}h1{font-size:25px}.rund{width:44px;height:44px}}
+@media(max-width:420px){header .wahl button{padding:4px 7px}}
+</style></head><body>
+<header><h1>Edit-Studio</h1><div class="wahl" id="format" role="group" aria-label="Format"></div></header>
+<main>
+<div class="buehne"><div class="rahmen"><canvas id="bild" width="540" height="960" aria-label="Vorschau"></canvas><div class="hinweis" id="hinweis" role="status">Lädt …</div></div>
+<div class="leiste"><button class="rund" id="spiel" aria-label="Abspielen"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path id="spielform" d="M5 2l13 8-13 8z"/></svg></button><input type="range" id="lauf" min="0" max="1" step="0.001" value="0" aria-label="Stelle im Edit"><span class="zeit" id="zeit">0:00</span></div></div>
+<div class="pult"><nav role="tablist" id="reiter"><button role="tab" data-r="clips">Clips</button><button role="tab" data-r="stil">Stil</button><button role="tab" data-r="text">Text</button><button role="tab" data-r="fertig">Fertig</button></nav>
+
+<section id="r-clips"><div class="feld"><button class="voll" id="neu">Videos auswählen</button><small>Ein Clip oder mehrere. Alles bleibt auf deinem Gerät.</small><input type="file" id="datei" accept="video/*" multiple hidden></div>
+<ul class="clips" id="clipliste"></ul>
+<div class="feld"><span>Musik</span><select id="musik" style="min-height:48px;background:var(--bg);border:0;border-radius:10px;padding:8px 12px"></select><button class="voll zwei" id="neumusik">Andere Musik oder Video mit dem Sound</button><input type="file" id="musikdatei" accept="audio/*,video/*" hidden><small id="taktinfo"></small></div>
+<div class="feld"><span>Länge</span><div class="wahl" id="laenge" role="group" aria-label="Länge"></div><label class="feld" id="startfeld"><small>Startet im Lied bei <b id="startzeit">0:00</b></small><input type="range" id="start" min="0" max="1" step="0.05" value="0"></label></div>
+<div class="feld"><span>Schnitt</span><div class="wahl" id="schnitt" role="group" aria-label="Schnitt"></div><div class="wahl" id="tempo" role="group" aria-label="Schnitttempo"></div></div></section>
+
+<section id="r-stil"><div class="stile" id="stile"></div>
+<label class="feld"><span>Effekte <small id="kraftwert"></small></span><input type="range" id="kraft" min="0" max="1.5" step="0.05" value="1"><small>Zoom, Wackeln und Vibrieren. Links ruhig, rechts heftig.</small></label>
+<label class="schalt"><input type="checkbox" id="dinge" checked><span>Gegenstände passend zum Text einblenden<br><small class="klein">Zum Beispiel Herz, Rose, Krone, Mikro, Diamant, Würfel oder Blaulicht</small></span></label></section>
+
+<section id="r-text"><label class="feld"><span>Songtext</span><textarea id="lyrics" placeholder="Jede Zeile wird ein Satz im Video" spellcheck="false"></textarea><small>Jede Zeile wird ein Satz im Video. Zeiten wie [0:12.5] am Zeilenanfang werden übernommen.</small></label>
+<div class="feld"><button class="voll" id="mittippen">Zum Lied mittippen</button><small>Das Lied läuft und du tippst bei jeder neuen Zeile einmal. So sitzt der Text genau. Ohne Tippen verteile ich die Zeilen nach Takt und Länge.</small></div>
+<label class="schalt"><input type="checkbox" id="textan" checked><span>Text im Video zeigen</span></label>
+<div class="feld"><span>Zeilen</span><small>Auf ein Wort tippen macht es groß oder klein.</small><ol class="zeilen" id="zeilen"></ol></div></section>
+
+<section id="r-fertig"><div class="feld"><span>Qualität</span><div class="wahl" id="quali" role="group" aria-label="Qualität"></div><div class="wahl" id="fps" role="group" aria-label="Bilder pro Sekunde"></div><small id="qualiinfo"></small></div>
+<button class="voll" id="los">Edit erstellen</button>
+<div class="feld" id="lauft" hidden><span id="laufttext">Wird gerechnet</span><div class="balken"><i id="balken"></i></div><small>Lass die App so lange offen und im Vordergrund.</small><button class="voll zwei" id="stopp">Abbrechen</button></div>
+<div class="fehler" id="fehler" role="alert" hidden></div>
+<div class="feld" id="ergebnis" hidden><video id="fertigvideo" controls playsinline loop></video><button class="voll" id="sichern">Video speichern</button><small id="ergebnisinfo"></small></div></section>
+</div></main>
+<div class="tippen" id="tipp" hidden><div style="display:flex;gap:10px"><button class="voll zwei" id="tippzurueck">Eine zurück</button><button class="voll zwei" id="tippende">Fertig</button></div><p class="jetzt" id="tippjetzt"></p><p class="dann" id="tippdann"></p><button class="voll gross" id="tipptaste">Tippen</button><p class="klein" id="tippinfo"></p></div>
+<script type="importmap">{"imports":{"mediabunny":"./lib/mediabunny.js"}}</script>
+<script type="module" src="js/app.js"></script>
+</body></html>

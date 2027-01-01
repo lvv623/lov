@@ -1,0 +1,50 @@
+// Clips laden, Bilder daraus holen, Person freistellen, Helligkeit und Lage der Person messen
+import { demoClip } from "./demo.js";
+const warte = (el, e, ms = 4000) => new Promise((ja) => { const f = () => { clearTimeout(z); el.removeEventListener(e, f); ja(true); }, z = setTimeout(() => { el.removeEventListener(e, f); ja(false); }, ms); el.addEventListener(e, f); });
+export const neuesVideo = (url) => { const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; if (url) v.src = url; return v; };
+export const spring = async (v, t) => { if (v.readyState < 1) await warte(v, "loadedmetadata"); const z = Math.min(Math.max(0, t), Math.max(0, (v.duration || 1e9) - 0.03)); if (Math.abs(v.currentTime - z) < 0.004 && v.readyState >= 2) return; const w = warte(v, "seeked"); v.currentTime = z; await w; if (v.readyState < 2) await warte(v, "loadeddata", 1500); };
+let zahl = 0;
+export const ladeClip = async (file) => {
+  const url = URL.createObjectURL(file), v = neuesVideo(url); if (v.readyState < 1) await warte(v, "loadedmetadata", 15000); if (!v.videoWidth) { URL.revokeObjectURL(url); throw new Error("kein Bild"); }
+  let dauer = v.duration; if (!isFinite(dauer)) { v.currentTime = 1e7; await warte(v, "durationchange", 4000); dauer = isFinite(v.duration) ? v.duration : 10; }
+  const c = { id: "c" + Date.now().toString(36) + zahl++, name: file.name, file, url, dauer, w: v.videoWidth, h: v.videoHeight, vw: v.videoWidth, vh: v.videoHeight, rand: [0, 0, 1, 1], gut: [], v }; await spring(v, Math.min(1, dauer / 3)); return c;
+};
+/** Clip ansehen: schwarze Ränder (Bildschirmaufnahmen) finden und helle, bewegte Stellen bewerten, damit keine leeren Bilder ins Edit kommen */
+export const bewerte = async (c) => {
+  if (c.demo) return; const G = 96, n = Math.round(Math.min(20, Math.max(6, c.dauer / 1.5))), k = document.createElement("canvas"); k.width = k.height = G; const x = k.getContext("2d", { willReadFrequently: true }), v = neuesVideo(c.url), hell = new Float32Array(G * G), bilder = [];
+  for (let i = 0; i < n; i++) { const t = ((i + 0.5) / n) * c.dauer; await spring(v, t); x.drawImage(v, 0, 0, G, G); const d = x.getImageData(0, 0, G, G).data, h = new Float32Array(G * G); for (let j = 0; j < G * G; j++) { h[j] = (d[j * 4] * 0.3 + d[j * 4 + 1] * 0.59 + d[j * 4 + 2] * 0.11) / 255; if (h[j] > hell[j]) hell[j] = h[j]; } bilder.push([t, h]); }
+  const voll = (i, quer) => { let z = 0; for (let j = 0; j < G; j++) if (hell[quer ? i * G + j : j * G + i] > 0.07) z++; return z / G > 0.3; }, kante = (quer) => { let a = 0, b = G - 1; while (a < G * 0.4 && !voll(a, quer)) a++; while (b > G * 0.6 && !voll(b, quer)) b--; return a >= G * 0.4 || b <= G * 0.6 ? [0, 1] : [a ? (a + 1) / G : 0, b < G - 1 ? b / G : 1]; };
+  const [x0, x1] = kante(false), [y0, y1] = kante(true); c.rand = [x0, y0, x1, y1]; c.w = c.vw * (x1 - x0); c.h = c.vh * (y1 - y0);
+  let alt = null; c.gut = bilder.map(([t, h]) => { let m = 0, s = 0, b = 0, z = 0; for (let j = 0; j < G * G; j++) { const X = (j % G) / G, Y = Math.floor(j / G) / G; if (X < x0 || X > x1 || Y < y0 || Y > y1) continue; z++; m += h[j]; s += h[j] * h[j]; if (alt) b += Math.abs(h[j] - alt[j]); } m /= z; s = Math.sqrt(Math.max(0, s / z - m * m)); alt = h; return [t, Math.min(1, m * 5) * Math.min(1, s * 7) + Math.min(0.3, b / z)]; });
+  v.removeAttribute("src"); v.load();
+};
+export const probe = demoClip();
+
+let seg = null, segLauf = null; export const segStand = { an: false, fehler: null };
+export const ladePerson = () => (segLauf ??= (async () => {
+  try {
+    const [{ ImageSegmenter }, m] = await Promise.all([import("../lib/vision.js"), fetch(new URL("../lib/selfie.bin", import.meta.url)).then((r) => { if (!r.ok) throw new Error("Modell " + r.status); return r.arrayBuffer(); })]);
+    const ort = (n) => new URL("../lib/" + n, import.meta.url).href;
+    seg = await ImageSegmenter.createFromOptions({ wasmLoaderPath: ort("vision_wasm_internal.js"), wasmBinaryPath: ort("vision_wasm_internal.wasm") }, { baseOptions: { modelAssetBuffer: new Uint8Array(m), delegate: "CPU" }, runningMode: "IMAGE", outputConfidenceMasks: true, outputCategoryMask: false }); segStand.an = true;
+  } catch (e) { segStand.fehler = e; console.warn("Person-Erkennung nicht verfügbar", e); } return segStand.an;
+})());
+
+/** macht aus einem Videobild alles, was der Motor braucht */
+export class Bildgeber {
+  constructor(max = 1280) { this.max = max; const k = (w, h, r) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d", { willReadFrequently: !!r })]; }; [this.bild, this.bx] = k(16, 16); [this.klein, this.kx] = k(256, 256, true); [this.mini, this.mx] = k(32, 32, true); this.m = new Uint8Array(65536); this.roh = new Float32Array(65536); this.maske = { w: 256, h: 256, d: this.m, neu: true }; this.ton = null; this.person = [0.5, 0.5, 0]; this.seg = null; this.letzt = null; }
+  groesse(w, h) { const f = Math.min(1, this.max / Math.max(w, h)), W = Math.max(2, Math.round(w * f)), H = Math.max(2, Math.round(h * f)); if (this.bild.width !== W || this.bild.height !== H) { this.bild.width = W; this.bild.height = H; } return [W, H]; }
+  /** male(ctx, w, h) zeichnet das Bild; schnitt = Kennung des Schnitts (bei Wechsel nicht glätten); zeit = Zeit im Clip */
+  nimm(clip, male, schnitt, zeit, ohneMaske = false) {
+    const key = clip.id + "|" + zeit.toFixed(4) + "|" + schnitt; if (key === this.letzt) return { bild: this.bild, maske: { ...this.maske, neu: false }, person: this.person, ton: this.ton, neu: false }; this.letzt = key;
+    const [W, H] = this.groesse(clip.w, clip.h); let frisch = schnitt !== this.seg || zeit < this.zeit || zeit - this.zeit > 0.3; this.seg = schnitt; this.zeit = zeit; if (clip.demo) { this.bx.save(); this.bx.scale(W / clip.w, H / clip.h); clip.male(this.bx, zeit); this.bx.restore(); } else { const [x0, y0, x1, y1] = clip.rand, w = W / (x1 - x0), h = H / (y1 - y0); this.bx.save(); this.bx.translate(-x0 * w, -y0 * h); male(this.bx, w, h); this.bx.restore(); }
+    this.mx.drawImage(this.bild, 0, 0, 32, 32); const d = this.mx.getImageData(0, 0, 32, 32).data, L = new Uint8Array(1024); for (let i = 0; i < 1024; i++) L[i] = d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11; // harte Schnitte innerhalb eines Clips: danach alles neu messen
+    if (this.vor) { let a = 0; for (let i = 0; i < 1024; i++) a += Math.abs(L[i] - this.vor[i]); if (a / 1024 > 22) frisch = true; } this.vor = L.slice(); L.sort(); const lo = Math.min(0.35, L[40] / 255), hi = Math.max(0.3, L[985] / 255), g = frisch || !this.ton ? 1 : 0.12; this.ton = [lo, hi].map((v, i) => (this.ton ? this.ton[i] + (v - this.ton[i]) * g : v));
+    let neu = false; if (clip.demo) { this.kx.save(); this.kx.scale(256 / clip.w, 256 / clip.h); clip.maske(this.kx, zeit); this.kx.restore(); const q = this.kx.getImageData(0, 0, 256, 256).data; for (let i = 0; i < 65536; i++) this.m[i] = q[i * 4]; neu = true; }
+    else if (seg && !ohneMaske) { this.kx.drawImage(this.bild, 0, 0, 256, 256); const r = seg.segment(this.klein), M = r.confidenceMasks?.[0]; if (M) { const q = M.getAsFloat32Array(), a = frisch ? 1 : 0.68; let h = 0, w = 0; for (let i = 0; i < 65536; i++) { if (q[i] > 0.85) h++; if (q[i] > 0.2) w++; this.roh[i] += (q[i] - this.roh[i]) * a; }
+      // unsichere Masken (Autos, Karten) nicht als Person gelten lassen
+      const s = h / (w || 1); this.sicher = frisch ? s : this.sicher + (s - this.sicher) * 0.2; this.da = frisch ? s > 0.5 : this.da ? this.sicher > 0.4 : this.sicher > 0.58; const f = this.da ? 255 : 0; for (let i = 0; i < 65536; i++) this.m[i] = this.roh[i] * f; neu = true; } r.close(); }
+    else if (!seg) { if (this.person[2]) { this.m.fill(0); neu = true; } this.person = [0.5, 0.5, 0]; }
+    if (neu) { let s = 0, sx = 0, oben = -1; for (let y = 0; y < 256; y += 4) { let z = 0; for (let x = 0; x < 256; x += 4) { const v = this.m[y * 256 + x] > 128 ? 1 : 0; z += v; sx += v * x; } s += z; if (oben < 0 && z > 3) oben = y / 256; } const da = s / 4096, P = da > 0.03 ? [sx / s / 256, Math.min(0.9, oben + 0.3), da] : [this.person[0], this.person[1], da], k = frisch ? 1 : 0.14; this.person = this.person.map((v, i) => v + (P[i] - v) * k); }
+    return { bild: this.bild, maske: { ...this.maske, neu }, person: this.person, ton: this.ton, neu: true };
+  }
+}

@@ -65,3 +65,7 @@ public/anruf/
 public/wechselhaft/
 public/freierfall/
 public/doppel/
+
+# Bibliotheken der App (scripts/app-lib.sh holt sie)
+app/lib/*
+!app/lib/LIZENZEN.txt

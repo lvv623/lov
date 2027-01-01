@@ -371,3 +371,12 @@ Einstellungen je Satz (Farben, Ausschnitte, Übergang) stehen in `satzszenen.ts`
 `DoppelSieben` (26,3 s) und `DoppelAcht` (64 s) nutzen dieselbe Komponente, wahlweise mit vollem Songtext oder weniger Text: `einzel: true` in `satz.json` zeigt je Zeile nur ein Wort, das das ganze Doppelbild füllt; volle Sätze kommen nur ab und zu, manche Szenen haben keinen Text. Weitere Wirkungen: `tipp` (Buchstabe für Buchstabe), `zahl` (zählt hoch), `sinkt`. `folge` in `plan.json` ordnet Stellen der Aufnahme um oder zeigt sie in Zeitlupe, `sicht.py` misst die Bildausschnitte je Einstellung. Ohne `einzel` baut sich der ganze Satz auf; `vorn: true` hält kleine Zeilen dabei vor der freigestellten Person, damit jedes Wort lesbar bleibt. Gegenstände: `flugzeug`, `eiffel`, `rose`, `parfum`, `diamant`, `fussball`.
 
 Aufnahmen, Lieder und Texte (`worte.json`, `satz.json`) liegen in `public/doppel/` und sind nicht im Repository.
+
+## Edit-Studio (App)
+`app/` ist eine Seite, die Edits direkt im Browser rechnet: Clips und Musik wählen, einen von sieben Stilen aussuchen, Songtext einfügen und mittippen, MP4 speichern. Nichts wird hochgeladen.
+
+- `js/stile.js` Farben, Schriften und Shader je Stil, `js/plan.js` Ablauf aus Text, Takt und Schnitten, `js/motor.js` zeichnet ein Bild zu einer Zeit
+- `js/quelle.js` Clips, schwarze Ränder, Freistellung, `js/ton.js` Takterkennung, `js/export.js` MP4, `js/app.js` Oberfläche
+- `dinge/` eigene 3D-Gegenstände als Bildbögen
+
+Start: `scripts/app-lib.sh` holt die Bibliotheken, danach `python3 -m http.server -d app`.
