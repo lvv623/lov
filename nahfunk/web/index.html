@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Nahfunk</title>
-<meta name="claude:search" content="TETRA-Detektor als Handy-App: zeigt auf einer Frequenzskala von 380 bis 385 MHz, auf welchen Kanälen Funkgeräte in der Nähe senden, piept bei starkem Signal und führt einen Verlauf. Der ganze Bildschirm wechselt von Petrol über Gelb zu Rot. Ohne Empfänger läuft eine Demo mit Testdaten. Enthält die Bauanleitung für Raspberry Pi mit Airspy oder RTL-SDR.">
+<meta name="claude:search" content="TETRA-Detektor als Handy-App: zeigt auf einer Frequenzskala von 380 bis 385 MHz, auf welchen Kanälen Funkgeräte in der Nähe senden, piept bei starkem Signal und führt einen Verlauf. Der ganze Bildschirm wechselt von Petrol über Gelb zu Rot. Ohne Empfänger läuft eine Demo mit Testdaten. Enthält die gezeichnete Bauanleitung in neun Schritten für Raspberry Pi mit Airspy oder RTL-SDR.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -48,36 +48,60 @@
 <main id="aufbau" hidden>
   <h2>So baust du ihn</h2>
 
-  <h3>Teile</h3>
-  <ul>
-    <li><b>Raspberry Pi 5</b> mit Netzteil und microSD-Karte ab 16 GB</li>
-    <li><b>Airspy Mini</b>: sieht das ganze Band von 380 bis 385 MHz</li>
-    <li>oder <b>zwei RTL-SDR-Sticks</b>, billiger. Mit nur einem siehst du die untere Hälfte bis 382,5 MHz.</li>
-    <li><b>Antenne für 380 bis 400 MHz</b> mit passendem Stecker (SMA)</li>
-  </ul>
-
-  <h3>Karte vorbereiten</h3>
-  <p>Im Raspberry Pi Imager „Raspberry Pi OS Lite (64-bit)“ wählen. In den Einstellungen Benutzername, Passwort und dein WLAN eintragen und SSH einschalten. Rechnername: <code>nahfunk</code>.</p>
-
-  <h3>Software installieren</h3>
-  <p>Karte in den Pi, Strom an, zwei Minuten warten. Dann am Computer im Terminal mit <code>ssh deinname@nahfunk.local</code> anmelden und das hier einfügen:</p>
-  <pre id="befehl">sudo apt-get update &amp;&amp; sudo apt-get install -y git
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="spitze" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c8102e"/></marker>
+<g id="pi"><rect x="3" y="4" width="130" height="88" rx="6" fill="#0003"/><rect width="130" height="88" rx="6" fill="#23794a"/><rect x="10" y="5" width="82" height="9" fill="#15191b"/><path d="M13 9.500h76" stroke="#d9a520" stroke-width="4" stroke-dasharray="2 2"/><rect x="38" y="30" width="28" height="28" rx="2" fill="#aeb6b9"/><rect x="74" y="32" width="18" height="22" rx="1" fill="#15191b"/>
+<rect x="104" y="6" width="34" height="22" fill="#c3c9cb"/><rect x="130" y="10" width="8" height="14" fill="#15191b"/><rect x="104" y="33" width="34" height="22" fill="#c3c9cb"/><rect x="130" y="37" width="8" height="14" fill="#1676d2"/><rect x="104" y="60" width="34" height="22" fill="#dfe3e4"/><rect x="130" y="64" width="8" height="14" fill="#15191b"/><rect x="12" y="78" width="18" height="12" rx="3" fill="#c3c9cb"/></g></defs></svg>
+  <ol class="schritte">
+  <li>
+    <svg viewBox="0 0 360 250" role="img" aria-label="Zeichnung: Alle Teile bereitlegen"><use href="#pi" transform="translate(18 34) scale(1)"/><text x="84" y="146" text-anchor="middle">Raspberry Pi 5</text><g transform="translate(196 40)"><rect x="0" y="7" width="16" height="16" fill="#c3c9cb"/><rect x="15" width="70" height="30" rx="4" fill="#2c3336"/><rect x="85" y="10" width="11" height="10" fill="#d9a520"/><text x="50" y="20" text-anchor="middle" class="h">Airspy</text></g><text x="246" y="96" text-anchor="middle">Empfänger</text><g transform="translate(330 104)"><path d="M0 0v-78" stroke="#15191b" stroke-width="5" stroke-linecap="round"/><rect x="-9" y="0" width="18" height="12" rx="3" fill="#15191b"/></g><text x="318" y="146" text-anchor="middle">Antenne</text><rect x="34" y="172" width="42" height="38" rx="6" fill="#15191b"/><path d="M76 192c34 0 20 22 50 20" fill="none" stroke="#15191b" stroke-width="4"/><rect x="124" y="207" width="14" height="9" rx="2" fill="#aeb6b9"/><text x="84" y="238" text-anchor="middle">Netzteil (USB-C)</text><g transform="translate(264 170)"><path d="M0 0h20l8 8v30h-28z" fill="#15191b"/><path d="M5 4v7M10 4v7M15 4v7" stroke="#d9a520" stroke-width="3"/></g><text x="278" y="238" text-anchor="middle">microSD-Karte</text></svg>
+    <div><h3>1. Alle Teile bereitlegen</h3><p>Du brauchst einen <b>Raspberry Pi 5</b> mit Netzteil, eine <b>microSD-Karte</b> ab 16 GB, einen <b>Airspy Mini</b> und eine <b>Antenne für 380 bis 400 MHz</b> mit SMA-Stecker.</p><p>Statt des Airspy gehen auch zwei RTL-SDR-Sticks. Mit nur einem siehst du die untere Hälfte bis 382,5 MHz. Für die Einrichtung brauchst du außerdem einmal einen Computer mit Kartenleser.</p></div>
+  </li>
+  <li>
+    <svg viewBox="0 0 360 250" role="img" aria-label="Zeichnung: Karte am Computer beschreiben"><g transform="translate(36 42)"><rect width="230" height="146" rx="9" fill="#2c3336"/><rect x="8" y="8" width="214" height="130" fill="#fff"/><path d="M-22 146h274l-10 14h-254z" fill="#aeb6b9"/><text x="107" y="30" text-anchor="middle" class="f">Raspberry Pi Imager</text><text x="20" y="56" class="k">Gerät</text><rect x="88" y="41" width="122" height="22" rx="4" fill="#e3ecf0"/><text x="149" y="56" text-anchor="middle" class="k">Raspberry Pi 5</text><text x="20" y="82" class="k">System</text><rect x="88" y="67" width="122" height="22" rx="4" fill="#e3ecf0"/><text x="149" y="82" text-anchor="middle" class="k">OS Lite (64-bit)</text><text x="20" y="108" class="k">Karte</text><rect x="88" y="93" width="122" height="22" rx="4" fill="#e3ecf0"/><text x="149" y="108" text-anchor="middle" class="k">microSD</text><rect x="146" y="116" width="64" height="18" rx="4" fill="#c8102e"/><text x="178" y="129.500" text-anchor="middle" class="h">Schreiben</text></g><g transform="translate(312 90)"><path d="M0 0h20l8 8v30h-28z" fill="#15191b"/><path d="M5 4v7M10 4v7M15 4v7" stroke="#d9a520" stroke-width="3"/></g><path d="M326 136v30q0 20 -34 24" class="pfeil" marker-end="url(#spitze)"/><text x="325" y="78" text-anchor="middle">Karte</text></svg>
+    <div><h3>2. Karte am Computer beschreiben</h3><p>Lade den <b>Raspberry Pi Imager</b> von <code>raspberrypi.com/software</code>, steck die Karte ein und wähle dasselbe wie im Bild. „OS Lite“ steht unter „Raspberry Pi OS (other)“. Alles, was auf der Karte ist, wird gelöscht.</p></div>
+  </li>
+  <li>
+    <svg viewBox="0 0 360 250" role="img" aria-label="Zeichnung: Name, Passwort und WLAN eintragen"><g transform="translate(65 42)"><rect width="230" height="146" rx="9" fill="#2c3336"/><rect x="8" y="8" width="214" height="130" fill="#fff"/><path d="M-22 146h274l-10 14h-254z" fill="#aeb6b9"/><text x="107" y="28" text-anchor="middle" class="f">Einstellungen</text><text x="20" y="52" class="k">Name</text><rect x="88" y="37" width="122" height="22" rx="4" fill="#e3ecf0"/><text x="149" y="52" text-anchor="middle" class="k">nahfunk</text><text x="20" y="77" class="k">Benutzer</text><rect x="88" y="62" width="122" height="22" rx="4" fill="#e3ecf0"/><text x="149" y="77" text-anchor="middle" class="k">max</text><text x="20" y="102" class="k">WLAN</text><rect x="88" y="87" width="122" height="22" rx="4" fill="#e3ecf0"/><text x="149" y="102" text-anchor="middle" class="k">dein WLAN</text><text x="20" y="128" class="k">SSH</text><rect x="88" y="115" width="34" height="18" rx="9" fill="#c8102e"/><circle cx="113" cy="124" r="7" fill="#fff"/><text x="130" y="129" class="k">einschalten</text></g></svg>
+    <div><h3>3. Name, Passwort und WLAN eintragen</h3><p>Der Imager fragt vor dem Schreiben nach diesen Einstellungen. Der Rechnername muss <code>nahfunk</code> heißen. Benutzer und Passwort denkst du dir aus, beides brauchst du in Schritt 6. Statt „max“ nimmst du deinen eigenen Benutzernamen. Dazu kommen Name und Passwort von deinem WLAN.</p></div>
+  </li>
+  <li>
+    <svg viewBox="0 0 360 250" role="img" aria-label="Zeichnung: Karte in den Pi stecken"><use href="#pi" transform="translate(130 52) scale(1.35)"/><g transform="translate(58 130) rotate(-90)"><path d="M0 0h20l8 8v30h-28z" fill="#15191b"/></g><path d="M100 116h22" class="pfeil" marker-end="url(#spitze)"/><text x="76" y="92" text-anchor="middle">Karte</text><text x="222" y="206" text-anchor="middle">Der Schlitz ist auf der Unterseite</text></svg>
+    <div><h3>4. Karte in den Pi stecken</h3><p>Der Pi ist noch ohne Strom. Der Kartenschlitz sitzt an der kurzen Seite <b>gegenüber den USB-Anschlüssen</b>, auf der Unterseite. Die goldenen Kontakte der Karte zeigen zur Platine.</p></div>
+  </li>
+  <li>
+    <svg viewBox="0 0 360 250" role="img" aria-label="Zeichnung: Antenne, Empfänger, dann Strom"><use href="#pi" transform="translate(24 72) scale(1.1)"/><g transform="translate(202 105)"><rect x="0" y="7" width="16" height="16" fill="#c3c9cb"/><rect x="15" width="70" height="30" rx="4" fill="#2c3336"/><rect x="85" y="10" width="11" height="10" fill="#d9a520"/><text x="50" y="20" text-anchor="middle" class="h">Airspy</text></g><g transform="translate(304 120)"><path d="M-8 0h14" stroke="#d9a520" stroke-width="8"/><g transform="translate(8 -6)"><path d="M0 0v-78" stroke="#15191b" stroke-width="5" stroke-linecap="round"/><rect x="-9" y="0" width="18" height="12" rx="3" fill="#15191b"/></g></g><path d="M200 120h-20" class="pfeil" marker-end="url(#spitze)"/><text x="254" y="164" text-anchor="middle">blauer Anschluss</text><text x="282" y="22" text-anchor="middle">Antenne</text><path d="M47 222v-32" stroke="#15191b" stroke-width="5"/><rect x="40" y="176" width="14" height="15" rx="3" fill="#15191b"/><text x="64" y="214" text-anchor="start">Strom zuletzt</text></svg>
+    <div><h3>5. Antenne, Empfänger, dann Strom</h3><p>Schraub zuerst die Antenne an den Empfänger. Steck dann den Empfänger in einen <b>blauen</b> USB-Anschluss. Zum Schluss kommt das Netzteil an den USB-C-Anschluss. Warte danach etwa drei Minuten.</p></div>
+  </li>
+  <li>
+    <svg viewBox="0 0 360 250" role="img" aria-label="Zeichnung: Software installieren"><g transform="translate(65 42)"><rect width="230" height="146" rx="9" fill="#2c3336"/><rect x="8" y="8" width="214" height="130" fill="#15191b"/><path d="M-22 146h274l-10 14h-254z" fill="#aeb6b9"/><text x="18" y="34" class="m">$ ssh max@nahfunk.local</text><text x="18" y="54" class="m">password:</text><text x="18" y="80" class="m">$ sudo bash</text><text x="30" y="97" class="m">nahfunk/install.sh</text><text x="18" y="123" class="g">Fertig.</text></g></svg>
+    <div><h3>6. Software installieren</h3><p>Der Computer muss im selben WLAN sein. Öffne unter Windows <b>PowerShell</b>, am Mac <b>Terminal</b>, und melde dich mit deinem Benutzernamen an:</p><pre>ssh DEINNAME@nahfunk.local</pre><p>Bei der ersten Frage <code>yes</code> tippen, dann dein Passwort. Beim Passwort erscheint nichts auf dem Bildschirm, das ist normal. Danach fügst du das hier ein:</p><pre id="befehl">sudo apt-get update &amp;&amp; sudo apt-get install -y git
 git clone --depth 1 --filter=blob:none --sparse -b claude/fervent-ride-do045k https://github.com/lvv623/lov.git
 cd lov
 git sparse-checkout set nahfunk
 sudo bash nahfunk/install.sh</pre>
-  <button id="kopieren">Befehle kopieren</button>
+  <button id="kopieren">Befehle kopieren</button><p>Das dauert ein paar Minuten. Am Ende steht „Fertig“.</p></div>
+  </li>
+  <li>
+    <svg viewBox="0 0 360 250" role="img" aria-label="Zeichnung: Am Handy öffnen"><g transform="translate(36 14)"><rect width="104" height="196" rx="16" fill="#0a0c0d"/><rect x="6" y="6" width="92" height="184" rx="11" fill="#10292e"/><rect x="37" y="11" width="30" height="7" rx="3.5" fill="#0a0c0d"/><rect x="12" y="26" width="80" height="18" rx="6" fill="#fff"/><text x="52" y="39" text-anchor="middle" class="k">nahfunk.local</text><text x="14" y="82" class="w">Ruhe</text><path d="M14 150h76" stroke="#fff" stroke-width="2"/><path d="M14 154h76" stroke="#fff" stroke-width="6" stroke-dasharray="1 4"/></g><g transform="translate(210 14)"><rect width="104" height="196" rx="16" fill="#0a0c0d"/><rect x="6" y="6" width="92" height="184" rx="11" fill="#c8102e"/><rect x="37" y="11" width="30" height="7" rx="3.5" fill="#0a0c0d"/><text x="14" y="62" class="w">Stark</text><path d="M16 140h72" stroke="#fff" stroke-width="2"/><path d="M34 139v-26M60 139v-58" stroke="#fff" stroke-width="5"/></g><path d="M152 112h44" class="pfeil" marker-end="url(#spitze)"/><text x="174" y="90" text-anchor="middle">Signal</text><text x="88" y="232" text-anchor="middle">nichts da</text><text x="262" y="232" text-anchor="middle">starkes Signal</text></svg>
+    <div><h3>7. Am Handy öffnen</h3><p>Das Handy ist im selben WLAN. Öffne in Safari oder Chrome <code>http://nahfunk.local</code>. Oben rechts muss „Empfang läuft“ stehen. Zu Hause ist „Ruhe“ normal. Tippe einmal auf <b>Ton einschalten</b>.</p></div>
+  </li>
+  <li>
+    <svg viewBox="0 0 360 250" role="img" aria-label="Zeichnung: Als App auf den Home-Bildschirm"><g transform="translate(36 14)"><rect width="104" height="196" rx="16" fill="#0a0c0d"/><rect x="6" y="6" width="92" height="184" rx="11" fill="#10292e"/><rect x="37" y="11" width="30" height="7" rx="3.5" fill="#0a0c0d"/><rect x="6" y="94" width="92" height="96" rx="10" fill="#fff"/><path d="M52 124v-20m-6 6l6-6l6 6M44 114h-4v18h24v-18h-4" fill="none" stroke="#1676d2" stroke-width="2.500"/><rect x="12" y="142" width="80" height="34" rx="6" fill="#e3ecf0"/><text x="52" y="156" text-anchor="middle" class="k">Zum Home-</text><text x="52" y="170" text-anchor="middle" class="k">Bildschirm</text></g><g transform="translate(210 14)"><rect width="104" height="196" rx="16" fill="#0a0c0d"/><rect x="6" y="6" width="92" height="184" rx="11" fill="#2e6f8e"/><rect x="37" y="11" width="30" height="7" rx="3.5" fill="#0a0c0d"/><rect x="16" y="34" width="20" height="20" rx="5" fill="#ffffff55"/><rect x="42" y="34" width="20" height="20" rx="5" fill="#ffffff55"/><rect x="68" y="34" width="20" height="20" rx="5" fill="#ffffff55"/><rect x="16" y="64" width="20" height="20" rx="5" fill="#ffffff55"/><rect x="42" y="64" width="20" height="20" rx="5" fill="#ffffff55"/><image href="symbol.png" x="28" y="104" width="48" height="48" clip-path="inset(0 round 11px)"/><text x="52" y="169" text-anchor="middle" class="h">Nahfunk</text></g><path d="M152 112h44" class="pfeil" marker-end="url(#spitze)"/><text x="88" y="232" text-anchor="middle">Teilen antippen</text><text x="262" y="232" text-anchor="middle">fertig</text></svg>
+    <div><h3>8. Als App auf den Home-Bildschirm</h3><p><b>iPhone:</b> in Safari auf das Teilen-Symbol, dann „Zum Home-Bildschirm“. <b>Android:</b> in Chrome auf die drei Punkte, dann „Zum Startbildschirm hinzufügen“.</p></div>
+  </li>
+  <li>
+    <svg viewBox="0 0 360 250" role="img" aria-label="Zeichnung: Unterwegs: eigenes WLAN"><use href="#pi" transform="translate(18 92) scale(0.95)"/><path d="M166 108q16 24 0 48M182 96q26 36 0 72M198 84q36 48 0 96" fill="none" stroke="#c8102e" stroke-width="5" stroke-linecap="round"/><g transform="translate(236 14)"><rect width="104" height="196" rx="16" fill="#0a0c0d"/><rect x="6" y="6" width="92" height="184" rx="11" fill="#10292e"/><rect x="37" y="11" width="30" height="7" rx="3.5" fill="#0a0c0d"/><text x="52" y="44" text-anchor="middle" class="h">WLAN</text><rect x="12" y="54" width="80" height="26" rx="6" fill="#fff"/><text x="18" y="71" class="k">Nahfunk</text><path d="M76 67l4 5l7-9" fill="none" stroke="#1676d2" stroke-width="2.500"/><text x="52" y="120" text-anchor="middle" class="h">dann öffnen:</text><text x="52" y="139" text-anchor="middle" class="h">10.42.0.1</text></g><text x="84" y="206" text-anchor="middle">Pi macht WLAN auf</text></svg>
+    <div><h3>9. Unterwegs: eigenes WLAN</h3><p>Ohne Heim-WLAN macht der Pi sein eigenes auf. Gib dafür im selben Fenster wie in Schritt 6 ein (mindestens acht Zeichen):</p><pre>sudo nahfunk-wlan an DEIN-PASSWORT</pre><p>Die Verbindung zum Computer bricht danach ab, das ist richtig so. Verbinde das Handy mit dem WLAN <b>Nahfunk</b>, öffne <code>http://10.42.0.1</code> und leg auch diese Adresse auf den Home-Bildschirm.</p><p>Zurück ins Heim-WLAN: Computer mit dem WLAN Nahfunk verbinden, <code>ssh DEINNAME@10.42.0.1</code>, dann <code>sudo nahfunk-wlan aus</code>.</p></div>
+  </li>
+  </ol>
 
-  <h3>Zu Hause testen</h3>
-  <p>Empfänger einstecken. Das Handy muss im selben WLAN sein. In Safari oder Chrome <code>http://nahfunk.local</code> öffnen. Oben muss „Empfang läuft“ stehen. „Ruhe“ ist zu Hause normal.</p>
-
-  <h3>Aufs Handy legen</h3>
-  <p>iPhone: In Safari auf Teilen, dann „Zum Home-Bildschirm“. Android: In Chrome im Menü „Zum Startbildschirm hinzufügen“. Danach startet Nahfunk wie eine App.</p>
-
-  <h3>Unterwegs</h3>
-  <p>Der Pi kann ein eigenes WLAN aufmachen. Denk dir dafür ein Passwort mit mindestens acht Zeichen aus:</p>
-  <pre>sudo nahfunk-wlan an DEIN-PASSWORT</pre>
-  <p>Danach das Handy mit dem WLAN <b>Nahfunk</b> verbinden und <code>http://10.42.0.1</code> öffnen. Leg auch diese Adresse auf den Home-Bildschirm. Zurück ins Heim-WLAN geht es mit <code>sudo nahfunk-wlan aus</code>.</p>
+  <h3>Wenn etwas nicht klappt</h3>
+  <ul>
+    <li><b>„Kein Empfänger gefunden“:</b> Empfänger abziehen und in den anderen blauen Anschluss stecken.</li>
+    <li><b>nahfunk.local öffnet nicht:</b> Handy und Pi müssen im selben WLAN sein. Sonst die Zahlen-Adresse nehmen, die am Ende der Installation steht.</li>
+    <li><b>„Übersteuert“:</b> Die Verstärkung ist zu hoch. Auf dem Pi in <code>/etc/nahfunk.json</code> senken.</li>
+  </ul>
 
   <h3>Was er kann und was nicht</h3>
   <ul>

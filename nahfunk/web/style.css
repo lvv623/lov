@@ -46,6 +46,13 @@ h2{font-size:44px;margin:10px 0 18px}
 h3{font-size:26px;margin:32px 0 8px}
 #aufbau,#verlauf{padding-bottom:40px}
 #aufbau p,#aufbau ul{max-width:38em;margin:0 0 12px}
+.schritte li{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:4px 28px;margin:0 0 36px!important}
+.schritte h3{margin-top:12px}
+.schritte svg{width:100%;height:auto;align-self:start;background:#e9f2ee;border-radius:10px;font:600 15px system-ui,sans-serif;fill:#10292e}
+.schritte .pfeil{fill:none;stroke:#c8102e;stroke-width:5}
+.schritte .h{fill:#fff;font-size:12px}.schritte .k{font-size:12px;font-weight:500}.schritte .f{font-size:14px}
+.schritte .w{fill:#fff;font:600 32px Barlow,sans-serif}
+.schritte .m,.schritte .g{fill:#e9f2ee;font:13px ui-monospace,Menlo,monospace}.schritte .g{fill:#ffc421}
 #aufbau ul{padding-left:1.2em}
 #aufbau li{margin-bottom:6px}
 code{overflow-wrap:anywhere;font-size:.92em;background:var(--flaeche);padding:1px 5px;border-radius:4px}
