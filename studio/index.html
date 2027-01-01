@@ -1,86 +1,99 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Edit-Studio</title>
-<meta name="claude:search" content="A video edit maker in German. Pick clips and a song, choose one of seven edit styles (split duotone, night blue, signal silhouette, glass, vector, cinema, music video), add lyrics timed by tapping, then render an MP4 on the device. Dark aubergine screen with a large live preview and style cards. Also known as lyric video maker, reel or TikTok edit generator.">
+<meta name="claude:search" content="A video edit maker in German. Pick clips and a song, choose one of seven edit styles (split duotone, night blue, signal silhouette, glass, vector, cinema, music video), let it write down the lyrics from the song with exact word times, or tap along, then render an MP4 on the device. Dark aubergine screen with a large live preview and style cards. Also known as lyric video maker, reel or TikTok edit generator.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Edit-Studio">
-<meta name="theme-color" content="#1c0e22">
+<meta name="theme-color" content="#150a1a">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="symbol.png">
 <link rel="icon" href="symbol.png">
 <link rel="stylesheet" href="schriften/schriften.css">
 <style>
-:root{--bg:#1c0e22;--feld:#2b1833;--feld2:#3a2344;--ink:#fff4ea;--leise:#c9b3cf;--akz:#ff6a1f;--akzink:#1c0e22;--gut:#ffd37a}
+:root{--bg:#150a1a;--feld:#21122a;--feld2:#34203f;--ink:#fff4ea;--leise:#c5afcd;--akz:#ff7a33;--akzink:#150a1a;--ob:env(safe-area-inset-top,0px);--un:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:500 16px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:500 16px/1.5 "Inter Tight",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;height:100dvh;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
-:focus-visible{outline:3px solid var(--gut);outline-offset:2px}
-header{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;padding:10px max(16px,2vw)}
-h1{font:400 30px/1 Anton,Impact,sans-serif;margin:0;flex:1}
-h2{font:700 20px/1.2 "Inter Tight";margin:0 0 4px}p{margin:0;color:var(--leise)}
-main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,460px);min-height:0}
-.buehne{display:flex;flex-direction:column;gap:10px;padding:4px 16px 14px;min-height:0}
-.rahmen{flex:1;min-height:0;display:grid;place-items:center;position:relative;container-type:size}
-#bild{display:block;background:#000;border-radius:6px;width:min(100cqw,calc(100cqh*var(--av,.5625)));aspect-ratio:var(--av,.5625);height:auto}
-.hinweis{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:#1c0e22e6;padding:6px 14px;border-radius:99px;font-size:14px;white-space:nowrap;max-width:96%;overflow:hidden;text-overflow:ellipsis}
-.leiste{display:flex;align-items:center;gap:12px}
-.rund{width:48px;height:48px;border-radius:50%;background:var(--ink);color:var(--bg);flex:none;display:grid;place-items:center}
-.zeit{font-size:14px;font-variant-numeric:tabular-nums;color:var(--leise);flex:none}
-input[type=range]{width:100%;height:32px;accent-color:var(--akz);margin:0}
-.pult{background:var(--feld);display:flex;flex-direction:column;min-height:0}
-nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--feld2)}
-nav button{min-height:52px;font-weight:700;color:var(--leise)}nav button[aria-selected=true]{background:var(--feld);color:var(--ink);box-shadow:inset 0 3px var(--akz)}
-section{padding:18px 16px 28px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:20px}
-.voll{width:100%;min-height:54px;border-radius:12px;background:var(--akz);color:var(--akzink);font-weight:800;font-size:17px;padding:8px 16px}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+h1{font:400 26px/1 Anton,Impact,sans-serif;margin:0;flex:1}h2{font:700 21px/1.25 "Inter Tight",sans-serif;margin:0}p{margin:0}
+main{flex:1;display:flex;flex-direction:column;min-height:0;position:relative}
+#schein{position:absolute;inset:0;width:100%;height:100%;opacity:.55;pointer-events:none}
+.buehne{position:relative;display:flex;flex-direction:column;flex:none;height:min(53dvh,560px);overflow:hidden;padding-top:var(--ob)}
+.buehne::after{content:"";position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(#150a1a00,var(--bg));pointer-events:none}
+.buehne>*{position:relative;z-index:1}#schein.a{position:absolute;z-index:0}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px 8px}
+#format{display:flex;background:#150a1a99;border-radius:12px;padding:3px}#format button{min-width:44px;min-height:38px;padding:0 6px;border-radius:9px;font-size:14px;font-weight:700}#format button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.rahmen{flex:1;min-height:0;display:grid;place-items:center;position:relative;container-type:size;margin:0 16px}
+#bild{display:block;background:#000;border-radius:10px;width:min(100cqw,calc(100cqh*var(--av,.5625)));aspect-ratio:var(--av,.5625);height:auto;box-shadow:0 14px 50px #0009;cursor:pointer}
+.buehne.hoch header{position:absolute;z-index:2;inset:var(--ob) 0 auto;align-items:flex-start;pointer-events:none;padding-top:14px}.hoch header>*{pointer-events:auto}.hoch h1{flex:none;width:80px;margin-right:auto;font-size:30px;line-height:1.02}.hoch #format{flex-direction:column}.hoch .rahmen{margin-top:12px}
+.hinweis{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:700;padding:7px 14px;border-radius:12px;font-size:14px;line-height:1.3;width:max-content;max-width:94%;text-align:center}
+.leiste{display:flex;align-items:center;gap:12px;padding:10px 16px 8px}
+.rund{width:50px;height:50px;border-radius:50%;background:var(--akz);color:var(--akzink);flex:none;display:grid;place-items:center}
+.zeit{font-size:13px;font-variant-numeric:tabular-nums;flex:none;width:38px;text-align:right}
+.spur{position:relative;flex:1;height:50px;border-radius:10px;overflow:hidden;background:#150a1ab3}.spur canvas{position:absolute;inset:0;width:100%;height:100%}.spur i{position:absolute;top:0;bottom:0;left:0;width:3px;margin-left:-1px;background:var(--ink);border-radius:2px;pointer-events:none}.spur input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;touch-action:none}.spur:focus-within{outline:2px solid var(--ink)}
+.pult{flex:1;min-height:0;display:flex;flex-direction:column}
+section{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 30px;display:flex;flex-direction:column;gap:24px}section>*{flex:none}
+nav{order:2;display:grid;grid-template-columns:repeat(4,1fr);background:var(--feld);padding:6px 8px calc(6px + var(--un))}
+nav button{min-height:52px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:13px;font-weight:700;color:var(--leise);border-radius:12px}nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}nav button[aria-selected=true]{color:var(--akz)}
+.voll{width:100%;min-height:56px;border-radius:16px;background:var(--akz);color:var(--akzink);font-weight:800;font-size:17px;padding:8px 18px}.voll:active{transform:scale(.985)}
 .zwei{background:var(--feld2);color:var(--ink)}.voll:disabled{opacity:.45;cursor:default}
-.wahl{display:flex;background:var(--bg);border-radius:10px;padding:3px;gap:2px}.wahl button{flex:1;min-height:42px;border-radius:8px;padding:4px 10px;font-weight:700;font-size:15px;color:var(--leise)}
-.wahl button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.wahl button:disabled{opacity:.35}
-header .wahl button{min-height:40px;font-size:14px}
-.feld{display:grid;gap:8px}.feld>span,legend{font-weight:700}.feld small,.klein{font-size:14px;color:var(--leise)}
-.clips{display:grid;gap:8px;margin:0;padding:0;list-style:none}.clips li{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:10px;padding:8px}
-.clips canvas{width:54px;height:54px;border-radius:6px;object-fit:cover;flex:none}.clips b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.weg{width:44px;height:44px;flex:none;color:var(--leise);font-size:22px;margin-left:auto}
-.stile{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.stile button{text-align:left;background:var(--bg);border-radius:12px;overflow:hidden;padding:0;display:flex;flex-direction:column}
-.stile canvas{width:100%;display:block;aspect-ratio:3/4;object-fit:cover;background:#000}.stile div{padding:9px 12px 12px;font-size:14px;line-height:1.35;color:var(--leise)}.stile b{display:block;color:var(--ink);font-size:17px}
-.stile button[aria-pressed=true]{box-shadow:0 0 0 3px var(--akz)}
-.schalt{display:flex;align-items:center;gap:12px;min-height:44px}.schalt input{width:24px;height:24px;accent-color:var(--akz);flex:none}
-textarea{width:100%;min-height:150px;background:var(--bg);border:0;border-radius:10px;padding:12px;resize:vertical;line-height:1.5}
-.zeilen{display:grid;gap:8px;margin:0;padding:0;list-style:none}.zeilen li{background:var(--bg);border-radius:10px;padding:8px 10px}
-.zeilen .kopf{display:flex;align-items:center;gap:4px}.zeilen .kopf button{min-width:44px;min-height:40px;border-radius:8px;font-weight:700;font-variant-numeric:tabular-nums}.zeilen .kopf .zt{color:var(--gut)}.zeilen .kopf i{margin-left:auto;font-style:normal;font-size:13px;color:var(--leise)}
-.woerter{display:flex;flex-wrap:wrap;gap:4px}.woerter button{min-height:40px;padding:2px 10px;border-radius:8px;color:var(--leise)}.woerter button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:800}
-.tippen{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));gap:14px;z-index:5;text-align:center}.tippen .jetzt{font:400 clamp(30px,7vw,60px)/1.1 Anton,Impact;margin:auto 0 0}.tippen .dann{margin:0 0 auto;font-size:19px;color:var(--leise)}.tippen .gross{min-height:34vh;border-radius:22px;font:400 44px/1 Anton,Impact;touch-action:manipulation;user-select:none;-webkit-user-select:none}.tippen .gross:active{background:var(--gut)}
-.holen{display:flex;align-items:center;gap:10px;background:var(--gut);color:var(--bg);padding:8px 8px 8px 16px;font-weight:700;font-size:15px;line-height:1.35}.holen span{flex:1}.holen button{min-height:44px;min-width:44px;border-radius:10px;font-weight:800;padding:0 12px}.holen #holja{background:var(--bg);color:var(--ink)}.versteckt{position:absolute;left:50%;top:50%;width:2px;height:2px;opacity:.01;pointer-events:none}
-.balken{height:14px;background:var(--bg);border-radius:9px;overflow:hidden}.balken i{display:block;height:100%;width:0;background:var(--akz)}
-#fertigvideo{width:100%;max-height:52vh;background:#000;border-radius:10px}.fehler{background:#5c1620;color:#ffe3e0;border-radius:10px;padding:12px}
-@media(max-width:899px){html,body{height:auto}body{min-height:100%}main{display:block}.buehne{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--bg);padding:0 12px 8px}.rahmen{height:min(46vh,100vw);flex:none}.pult{min-height:54vh}body::before{content:"";position:fixed;z-index:3;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg)}section{overflow:visible;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}header{padding:8px 12px}header .wahl{width:auto}h1{font-size:25px}.rund{width:44px;height:44px}}
-@media(max-width:420px){header .wahl button{padding:4px 7px}}
+.wahl{display:flex;background:var(--feld);border-radius:14px;padding:4px;gap:2px}.wahl button{flex:1 1 auto;min-height:44px;border-radius:11px;padding:4px 6px;font-weight:700;font-size:15px;color:var(--leise)}
+.wahl button[aria-pressed=true]{background:var(--feld2);color:var(--ink)}.wahl button:disabled{opacity:.35}
+.feld{display:grid;gap:10px}.feld>span{font-weight:700;font-size:17px}.feld small,.klein{font-size:14px;line-height:1.4;color:var(--leise)}
+select,input[type=text],input[type=password]{width:100%;min-height:50px;background:var(--feld);border:0;border-radius:14px;padding:8px 14px;font-size:16px}
+input[type=range]{width:100%;height:36px;accent-color:var(--akz);margin:0}
+.clips{display:flex;gap:10px;margin:0 -16px;padding:0 16px;list-style:none;overflow-x:auto;scrollbar-width:none}.clips li,#neu{flex:none;width:112px;height:150px;border-radius:16px;position:relative;overflow:hidden;background:var(--feld)}
+.reihe{display:flex;gap:10px}#neu{background:var(--akz);color:var(--akzink);font-weight:800;line-height:1.2;display:grid;place-content:center;justify-items:center;gap:8px;padding:8px}#neu svg{width:34px;height:34px}.reihe .clips{flex:1;margin:0 -16px 0 0;padding:0 16px 0 0}
+.clips canvas{width:100%;height:100%;display:block;object-fit:cover}.clips div{position:absolute;inset:auto 0 0;padding:26px 10px 8px;background:linear-gradient(#150a1a00,#150a1ae6);font-size:13px;line-height:1.3}.clips b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.weg{position:absolute;right:0;top:0;width:44px;height:44px;font-size:20px;line-height:1;text-shadow:0 0 6px #000,0 0 2px #000}
+.stile{display:flex;gap:12px;margin:0 -16px;padding:4px 16px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:16px;scrollbar-width:none}
+.stile button{flex:none;height:clamp(170px,27dvh,250px);border-radius:16px;overflow:hidden;position:relative;scroll-snap-align:start;background:#000}
+.stile canvas{height:100%;width:auto;max-width:250px;object-fit:cover;display:block}.stile b{position:absolute;inset:auto 0 0;padding:34px 12px 10px;text-align:left;font-size:21px;line-height:1.1;color:#fff;background:linear-gradient(#0000,#000c)}
+.stile button[aria-pressed=true]{box-shadow:0 0 0 4px var(--akz)}#stilinfo{color:var(--leise);margin-top:-12px}
+.schalt{display:flex;align-items:center;gap:14px;min-height:48px;cursor:pointer}.schalt span{flex:1;font-weight:700}.schalt small{font-weight:500;display:block}
+.schalt input{appearance:none;width:54px;height:32px;border-radius:16px;background:var(--feld2);flex:none;order:2;margin:0;position:relative;cursor:pointer}.schalt input::after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;left:3px;top:3px;background:var(--ink);transition:transform .15s}.schalt input:checked{background:var(--akz)}.schalt input:checked::after{transform:translateX(22px)}
+textarea{width:100%;min-height:150px;background:var(--feld);border:0;border-radius:14px;padding:14px;resize:vertical;line-height:1.6;font-size:16px}
+.ohr{background:var(--feld);border-radius:20px;padding:18px 16px;display:grid;gap:12px}.ohr p{color:var(--leise);font-size:15px;line-height:1.45}.ohr .wahl{background:var(--bg)}
+.welle{display:flex;align-items:center;justify-content:center;gap:5px;height:56px}.welle i{width:6px;height:100%;border-radius:3px;background:var(--akz);transform:scaleY(.2);animation:w .9s ease-in-out infinite alternate}@keyframes w{to{transform:scaleY(1)}}
+.link{min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px;justify-self:start}
+.zeilen{display:grid;gap:10px;margin:0;padding:0;list-style:none}.zeilen li{background:var(--feld);border-radius:16px;padding:6px 8px 10px 12px}.zeilen li.aus{opacity:.5}
+.zeilen .kopf{display:flex;align-items:center;gap:2px}.zeilen .kopf button{min-width:44px;min-height:44px;font-weight:700;font-variant-numeric:tabular-nums}.zeilen .kopf .zt{color:var(--akz);text-align:left}.zeilen .kopf i{flex:1;text-align:right;font-style:normal;font-size:13px;color:var(--leise)}
+.woerter{display:flex;flex-wrap:wrap;gap:5px}.woerter button{min-height:42px;padding:2px 11px;border-radius:11px;background:var(--bg);color:var(--leise)}.woerter button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:800}.woerter .uns{text-decoration:underline wavy var(--akz) 2px;text-underline-offset:4px}.woerter input{background:var(--bg)}
+.tippen{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;padding:calc(16px + var(--ob)) 16px calc(16px + var(--un));gap:14px;z-index:5;text-align:center}.tippen .jetzt{font:400 clamp(30px,7vw,60px)/1.1 Anton,Impact;margin:auto 0 0}.tippen .dann{margin:0 0 auto;font-size:19px;color:var(--leise)}.tippen .gross{min-height:34dvh;border-radius:26px;font:400 44px/1 Anton,Impact;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.blatt{position:fixed;inset:0;z-index:6;background:#0b0510d9;display:flex;align-items:flex-end;justify-content:center}.blatt form{background:var(--feld);width:100%;max-width:520px;max-height:94dvh;overflow-y:auto;border-radius:24px 24px 0 0;padding:22px 18px calc(18px + var(--un));display:grid;gap:16px}.blatt input{background:var(--bg)}.blatt ol{margin:0;padding-left:22px;display:grid;gap:8px}.blatt a{color:var(--akz);font-weight:700}
+.holen{display:flex;align-items:center;gap:10px;background:var(--akz);color:var(--akzink);padding:calc(6px + var(--ob)) 6px 6px 16px;font-weight:700;font-size:15px;line-height:1.35}.holen:not([hidden])~main{--ob:0px}.holen span{flex:1}.holen button{min-height:44px;min-width:44px;border-radius:12px;font-weight:800;font-size:18px;padding:0 12px}.holen #holja{background:var(--bg);color:var(--ink);font-size:15px}.versteckt{position:absolute;left:50%;top:50%;width:2px;height:2px;opacity:.01;pointer-events:none}
+.balken{height:16px;background:var(--feld2);border-radius:9px;overflow:hidden}.balken i{display:block;height:100%;width:0;background:var(--akz)}
+#fertigvideo{width:100%;max-height:52dvh;background:#000;border-radius:16px}.fehler{background:#641a26;color:#ffe9e6;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.45}
+@media(min-width:900px){main{display:grid;grid-template-columns:minmax(0,1fr) 440px}.buehne{height:auto}.pult{background:var(--bg)}nav{order:0;padding:8px}section{padding:20px}.stile{flex-wrap:wrap;overflow:visible;margin:0;padding:0}.stile button{height:210px}.reihe .clips{margin:0;padding:0}.blatt{align-items:center}.blatt form{border-radius:24px}header{padding:16px 20px 10px}h1{font-size:32px}.leiste{padding:16px 20px}.hoch h1{font-size:44px;width:110px}}
+@media(max-height:620px) and (max-width:899px){.buehne{height:46dvh}}
+@media(prefers-reduced-motion:reduce){.welle i{animation:none;transform:scaleY(.6)}.schalt input::after{transition:none}}
 </style></head><body>
 <div class="holen" id="holen" hidden><span id="holtext"></span><button id="holja" hidden>Installieren</button><button id="holnein" aria-label="Hinweis schließen">×</button></div>
-<header><h1>Edit-Studio</h1><div class="wahl" id="format" role="group" aria-label="Format"></div></header>
 <main>
-<div class="buehne"><div class="rahmen"><canvas id="bild" width="540" height="960" aria-label="Vorschau"></canvas><div class="hinweis" id="hinweis" role="status">Lädt …</div></div>
-<div class="leiste"><button class="rund" id="spiel" aria-label="Abspielen"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path id="spielform" d="M5 2l13 8-13 8z"/></svg></button><input type="range" id="lauf" min="0" max="1" step="0.001" value="0" aria-label="Stelle im Edit"><span class="zeit" id="zeit">0:00</span></div></div>
-<div class="pult"><nav role="tablist" id="reiter"><button role="tab" data-r="clips">Clips</button><button role="tab" data-r="stil">Stil</button><button role="tab" data-r="text">Text</button><button role="tab" data-r="fertig">Fertig</button></nav>
+<div class="buehne"><canvas id="schein" class="a" width="9" height="9" aria-hidden="true"></canvas><header><h1>Edit-<wbr>Studio</h1><div id="format" role="group" aria-label="Format"></div></header><div class="rahmen"><canvas id="bild" width="540" height="960" aria-label="Vorschau"></canvas><div class="hinweis" id="hinweis" role="status">Lädt …</div></div>
+<div class="leiste"><button class="rund" id="spiel" aria-label="Abspielen"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path id="spielform" d="M5 2l13 8-13 8z"/></svg></button><div class="spur"><canvas id="spur" aria-hidden="true"></canvas><i id="kopfstrich"></i><input type="range" id="lauf" min="0" max="1" step="0.001" value="0" aria-label="Stelle im Edit"></div><span class="zeit" id="zeit">0:00</span></div></div>
+<div class="pult"><nav role="tablist" id="reiter"><button role="tab" data-r="clips"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 11l5-3v8l-5-3"/></svg>Clips</button><button role="tab" data-r="stil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>Stil</button><button role="tab" data-r="text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M12 6v13M8 19h8"/></svg>Text</button><button role="tab" data-r="fertig"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m-4-4l4 4 4-4M4 17v3h16v-3"/></svg>Fertig</button></nav>
 
-<section id="r-clips"><div class="feld"><button class="voll" id="neu">Videos auswählen</button><small>Ein Clip oder mehrere. Alles bleibt auf deinem Gerät.</small><input type="file" id="datei" accept="video/*" multiple hidden></div>
-<ul class="clips" id="clipliste"></ul>
-<div class="feld"><span>Musik</span><select id="musik" style="min-height:48px;background:var(--bg);border:0;border-radius:10px;padding:8px 12px"></select><button class="voll zwei" id="neumusik">Andere Musik oder Video mit dem Sound</button><input type="file" id="musikdatei" accept="audio/*,video/*" hidden><small id="taktinfo"></small></div>
+<section id="r-clips"><div class="feld"><div class="reihe"><button id="neu"><svg viewBox="0 0 34 34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M17 5v24M5 17h24"/></svg>Videos wählen</button><ul class="clips" id="clipliste"></ul></div><input type="file" id="datei" accept="video/*" multiple hidden></div>
+<div class="feld"><span>Musik</span><select id="musik" aria-label="Musik"></select><button class="voll zwei" id="neumusik">Andere Musik nehmen</button><input type="file" id="musikdatei" accept="audio/*,video/*" hidden><small id="taktinfo"></small></div>
 <div class="feld"><span>Länge</span><div class="wahl" id="laenge" role="group" aria-label="Länge"></div><label class="feld" id="startfeld"><small>Startet im Lied bei <b id="startzeit">0:00</b></small><input type="range" id="start" min="0" max="1" step="0.05" value="0"></label></div>
 <div class="feld"><span>Schnitt</span><div class="wahl" id="schnitt" role="group" aria-label="Schnitt"></div><div class="wahl" id="tempo" role="group" aria-label="Schnitttempo"></div></div></section>
 
-<section id="r-stil"><div class="stile" id="stile"></div>
+<section id="r-stil"><div class="stile" id="stile"></div><p id="stilinfo"></p>
 <label class="feld"><span>Effekte <small id="kraftwert"></small></span><input type="range" id="kraft" min="0" max="1.5" step="0.05" value="1"><small>Zoom, Wackeln und Vibrieren. Links ruhig, rechts heftig.</small></label>
-<label class="schalt"><input type="checkbox" id="dinge" checked><span>Gegenstände passend zum Text einblenden<br><small class="klein">Zum Beispiel Herz, Rose, Krone, Mikro, Diamant, Würfel oder Blaulicht</small></span></label></section>
+<label class="schalt"><input type="checkbox" id="dinge" checked><span>Gegenstände zum Text<small class="klein">Herz, Rose, Krone, Mikro, Diamant, Blaulicht und mehr</small></span></label></section>
 
-<section id="r-text"><label class="feld"><span>Songtext</span><textarea id="lyrics" placeholder="Jede Zeile wird ein Satz im Video" spellcheck="false"></textarea><small>Jede Zeile wird ein Satz im Video. Zeiten wie [0:12.5] am Zeilenanfang werden übernommen.</small></label>
-<div class="feld"><button class="voll" id="mittippen">Zum Lied mittippen</button><small>Das Lied läuft und du tippst bei jeder neuen Zeile einmal. So sitzt der Text genau. Ohne Tippen verteile ich die Zeilen nach Takt und Länge.</small></div>
+<section id="r-text"><div class="ohr"><h2 id="ohrtitel">Text aus dem Lied heraushören</h2><p id="ohrinfo">Die App hört sich das Lied an, schreibt den Text auf und setzt jedes Wort auf seine Zeit.</p><div class="welle" id="welle" hidden><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="fehler" id="ohrfehler" role="alert" hidden></div><div class="wahl" id="sprache" role="group" aria-label="Sprache im Lied"></div><button class="voll" id="hoeren">Text heraushören</button><button class="link" id="altertext" hidden>Vorherigen Text zurückholen</button></div>
 <label class="schalt"><input type="checkbox" id="textan" checked><span>Text im Video zeigen</span></label>
-<div class="feld"><span>Zeilen</span><small>Auf ein Wort tippen macht es groß oder klein.</small><ol class="zeilen" id="zeilen"></ol></div></section>
+<div class="feld" id="zeilenfeld"><span>Zeilen</span><small id="zeileninfo">Tippe auf ein Wort, um es groß oder klein zu machen. Mit Ändern verbesserst du eine Zeile.</small><ol class="zeilen" id="zeilen"></ol></div>
+<label class="feld"><span>Ganzer Text</span><textarea id="lyrics" placeholder="Oder füg den Songtext hier ein, jede Zeile ein Satz" spellcheck="false"></textarea></label>
+<div class="feld"><button class="voll zwei" id="mittippen">Selbst zum Lied mittippen</button><small>Das Lied läuft und du tippst bei jeder neuen Zeile einmal.</small></div>
+<label class="schalt" id="autofeld" hidden><input type="checkbox" id="auto" checked><span>Bei neuem Lied sofort heraushören</span></label><button class="link" id="schluesselweg" hidden>ElevenLabs-Schlüssel ändern</button></section>
 
 <section id="r-fertig"><div class="feld"><span>Qualität</span><div class="wahl" id="quali" role="group" aria-label="Qualität"></div><div class="wahl" id="fps" role="group" aria-label="Bilder pro Sekunde"></div><small id="qualiinfo"></small></div>
 <button class="voll" id="los">Edit erstellen</button>
@@ -89,6 +102,7 @@ textarea{width:100%;min-height:150px;background:var(--bg);border:0;border-radius
 <div class="feld" id="ergebnis" hidden><video id="fertigvideo" controls playsinline loop></video><button class="voll" id="sichern">Video speichern</button><small id="ergebnisinfo"></small></div></section>
 </div></main>
 <div class="tippen" id="tipp" hidden><div style="display:flex;gap:10px"><button class="voll zwei" id="tippzurueck">Eine zurück</button><button class="voll zwei" id="tippende">Fertig</button></div><p class="jetzt" id="tippjetzt"></p><p class="dann" id="tippdann"></p><button class="voll gross" id="tipptaste">Tippen</button><p class="klein" id="tippinfo"></p></div>
+<div class="blatt" id="blatt" hidden><form id="schluesselform" role="dialog" aria-modal="true" aria-labelledby="blatttitel"><h2 id="blatttitel">Einmal mit ElevenLabs verbinden</h2><p>Gesang versteht nur eine starke Erkennung. Dafür nutzt die App dein Konto bei ElevenLabs.</p><ol><li>Öffne <a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noopener">API Keys bei ElevenLabs</a> und erstelle einen Schlüssel.</li><li>Erlaube ihm nur „Speech to Text“.</li><li>Kopiere ihn und füg ihn hier ein.</li></ol><input type="password" id="schluessel" aria-label="ElevenLabs-Schlüssel" placeholder="sk_…" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="klein">Der Schlüssel bleibt auf diesem Gerät. Zum Anhören wird nur der Ton des Lieds an ElevenLabs geschickt, nicht dein Video. Das verbraucht etwas Guthaben.</p><button class="voll">Speichern und anhören</button><button class="voll zwei" type="button" id="blattzu">Abbrechen</button></form></div>
 <script type="importmap">{"imports":{"mediabunny":"./lib/mediabunny.js"}}</script>
 <script type="module" src="js/app.js"></script>
 </body></html>
