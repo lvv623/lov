@@ -382,3 +382,7 @@ Aufnahmen, Lieder und Texte (`worte.json`, `satz.json`) liegen in `public/doppel
 Als Handy-App liegt eine Kopie samt Bibliotheken im Ordner `studio/` des Zweigs `claude/fervent-ride-do045k`, aus dem GitHub Pages die Webseite baut: <https://lvv623.github.io/lov/studio/>. Nach Änderungen an `lib/`, `dinge/` oder `schriften/` die Zahl in `sw.js` erhöhen.
 
 Start: `scripts/app-lib.sh` holt die Bibliotheken, danach `python3 -m http.server -d app`.
+
+## CarControl
+
+Eigenständige Web-App in [`carcontrol/`](carcontrol/README.md): BMW E9x lesen, im Simulator codieren, Tuning durchrechnen. Dieser Ordner steht unter GPL-3.0.
