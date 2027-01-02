@@ -6,4 +6,6 @@ create or replace function auth.uid() returns uuid language sql stable as $$ sel
 do $$ begin
   if not exists (select 1 from pg_roles where rolname = 'anon') then create role anon nologin; end if;
   if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated nologin; end if;
+-- Gemietete Datenbanken erlauben keine neuen Rollen. Der Server braucht sie nicht, nur die Rechte-Tests.
+exception when insufficient_privilege then null;
 end $$;

@@ -152,6 +152,10 @@ Dazu `TRUST_PROXY=1` und `ALLOWED_ORIGINS=https://spiel.example.com` setzen.
 
 Mit dem `Dockerfile` (Wurzelverzeichnis `afterverse`) oder ohne Docker: Build `npm ci && npm run build`, Start `npm start`, Health-Check `/healthz`. Die Plattform muss WebSockets und einen dauerhaft laufenden Prozess bieten; reine Serverless-Umgebungen passen nicht.
 
+Für Render liegt `render.yaml` in der Wurzel des Repositorys: Im Dashboard *New → Blueprint* wählen, legt Dienst und Datenbank an.
+
+Die eingebaute Datenbank braucht beim ersten Start rund 800 MB Arbeitsspeicher. Auf kleinen Servern deshalb `DATABASE_URL` setzen.
+
 **Genau eine Instanz betreiben.** Laufende Räume liegen im Arbeitsspeicher. Ein Neustart beendet laufende Matches, gespeicherte Daten bleiben.
 
 ### Web-App getrennt hosten

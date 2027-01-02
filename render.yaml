@@ -1,6 +1,5 @@
-# Render-Blueprint für STICKMAN: AFTERVERSE (Ordner afterverse/).
-# Kostenloser Tarif: Der Server schläft nach Leerlauf ein, und die eingebaute Datenbank wird bei jedem Neustart geleert.
-# Für dauerhafte Konten SUPABASE_URL, SUPABASE_ANON_KEY und DATABASE_URL im Render-Dashboard setzen.
+# Render-Blueprint für STICKMAN: AFTERVERSE (Ordner afterverse/): Webdienst und Datenbank im Gratis-Tarif.
+# Die Gratis-Datenbank ist zeitlich begrenzt. Für dauerhafte Konten Supabase eintragen, siehe afterverse/README.md.
 services:
   - type: web
     name: stickman-afterverse
@@ -19,3 +18,15 @@ services:
         value: "1"
       - key: GUEST_LIMIT
         value: "300"
+      # Interne Verbindung im Render-Netz, dort ohne TLS.
+      - key: DATABASE_SSL
+        value: "off"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: afterverse-db
+          property: connectionString
+
+databases:
+  - name: afterverse-db
+    plan: free
+    region: frankfurt
