@@ -88,6 +88,11 @@ export function keyFor(a: Action): string {
 export const ACTION_NAME: Record<Action, () => string> = {
   left: () => t('Links', 'Left'), right: () => t('Rechts', 'Right'), down: () => t('Ducken', 'Down'), jump: () => t('Springen', 'Jump'), punch: () => t('Schlag', 'Punch'), kick: () => 'Kick', heavy: () => t('Schwer', 'Heavy'), block: () => 'Block', dash: () => 'Dash', grab: () => t('Griff', 'Grab'), special: () => t('Spezial', 'Special'), ult: () => 'Ultimate',
 };
+/** Beschreibung ohne den vorangestellten Namen, der steht schon in der Überschrift. */
+export const moveText = (p: readonly [string, string]) => {
+  const s = tt(p).replace(/^[^:]{3,28}: /, '');
+  return s[0]!.toUpperCase() + s.slice(1);
+};
 const key = (a: Action) => h('kbd', keyFor(a));
 /** Angriffsliste einer Figur mit den eingestellten Tasten. */
 export function moveList(ch: number) {
@@ -95,8 +100,8 @@ export function moveList(ch: number) {
   const row = (name: string, text: string | null, ...k: (Node | string)[]) => h('div.move', h('div.keys', k), h('div', h('b', name), text && h('small', text)));
   const hold = t('halten', 'hold');
   return h('div.movelist',
-    row(moveName(c.special), tt(c.specialText), key('special')),
-    row(moveName(c.ult), `${tt(c.ultText)} ${t('Braucht volle Energie.', 'Needs full energy.')}`, key('ult')),
+    row(moveName(c.special), moveText(c.specialText), key('special')),
+    row(moveName(c.ult), `${moveText(c.ultText)} ${t('Braucht volle Energie.', 'Needs full energy.')}`, key('ult')),
     row(t('Schlagkette', 'Punch chain'), t('Jab, Cross, Haken', 'Jab, cross, hook'), key('punch'), key('punch'), key('punch')),
     row(t('Trittkette', 'Kick chain'), t('Schließt auch eine Schlagkette ab', 'Also finishes a punch chain'), key('kick'), key('kick')),
     row(moveName(MOVE_ID.up!), t('Schleudert hoch, gut gegen Springer', 'Launches, strong against jumpers'), key('down'), '+', key('punch')),

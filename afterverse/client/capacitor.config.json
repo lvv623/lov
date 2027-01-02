@@ -1,0 +1,8 @@
+{
+  "appId": "com.afterverse.stickman",
+  "appName": "Stickman: Afterverse",
+  "webDir": "dist",
+  "backgroundColor": "#050408",
+  "server": { "androidScheme": "https" },
+  "ios": { "contentInset": "never", "scrollEnabled": false }
+}

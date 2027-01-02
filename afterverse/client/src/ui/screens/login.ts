@@ -1,5 +1,6 @@
 import { fetchInfo, rpc, setState, state, watch } from '../../net';
 import { guest, resetPassword, signIn, signUp } from '../../auth';
+import { portrait } from '../../game/rig';
 import { t } from '../../settings';
 import { button, field, h, modal, tabs, toast } from '../dom';
 import { current, go, register } from '../router';
@@ -48,7 +49,7 @@ register('login', () => {
     if (k === 'info') draw();
     if (k === 'me' && state.me && current() === 'login') go('home');
   });
-  return { el: h('section.login', h('div.logo.huge', h('small', 'STICKMAN'), h('strong', { 'data-t': 'AFTERVERSE' }, 'AFTERVERSE')), box), dispose: off };
+  return { el: h('section.login', h('div.logo.huge', h('small', 'STICKMAN'), h('strong', { 'data-t': 'AFTERVERSE' }, 'AFTERVERSE')), box, h('div.crowd', [5, 1, 3, 0, 2, 7, 6, 4].map((c, i) => h('img', { src: portrait(c, 0, false), alt: '', style: `--i:${i}` })))), dispose: off };
 });
 
 /** Neue Konten wählen zuerst einen Namen. */

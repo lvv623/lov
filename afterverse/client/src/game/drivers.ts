@@ -116,9 +116,11 @@ export class OnlineDriver implements Driver {
     this.view = createWorld(cfg);
     this.pred = cloneView(this.view);
   }
-  /** Nach einem Reconnect zählt der Server die Eingaben neu. */
+  /**
+   * Nach einem Reconnect. Die Zählung läuft weiter: Eingaben, die noch vor dem neuen Startsignal
+   * unterwegs waren, hätten sonst höhere Nummern als alle folgenden, und der Server verwirft ältere.
+   */
   reset() {
-    this.seq = 0;
     this.pending = [];
     this.sent.clear();
     this.clock = -1;

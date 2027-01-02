@@ -92,7 +92,7 @@ register('lobby', () => {
       await rpc('lobby.update', { map });
       m.close();
     };
-    const custom = (get: () => Promise<MapListing[]>, none: string) => load('div.rows', get, (r) => (r.length ? r.map((x) => h('div.row', h('div', h('b', x.name), h('small', `${x.owner} · ${x.code}`)), button('small primary', t('Wählen', 'Choose'), () => choose(x.code)))) : empty(none)));
+    const custom = (get: () => Promise<MapListing[]>, none: string) => load('div.rows', get, (r) => (r.length ? r.map((x) => h('div.row', h('div', h('b', x.name), h('small', `${x.owner} · ${x.code}`)), button('small primary', t('Wählen', 'Choose'), () => choose(`code:${x.code}`)))) : empty(none)));
     const draw = () => body.replaceChildren(tabs([['std', t('Arenen', 'Arenas')], ['mine', t('Meine Maps', 'My maps')], ['all', t('Community', 'Community')]], tab, (k) => {
       tab = k;
       draw();
@@ -118,12 +118,6 @@ register('lobby', () => {
     ];
   });
 
-  const code = live('div.codebox', ['lobby'], () => state.lobby && [
-    h('small', t('Einladungscode', 'Invite code')), h('b.mono', state.lobby.code),
-    button('icon', icon('copy'), () => copy(state.lobby!.code), { 'aria-label': t('Code kopieren', 'Copy code'), 'data-k': 'copy' }),
-    'share' in navigator && button('icon', icon('share'), () => navigator.share({ title: 'STICKMAN: AFTERVERSE', text: t(`Kämpf mit mir! Lobby-Code: ${state.lobby!.code}`, `Fight me! Lobby code: ${state.lobby!.code}`) }).catch(() => {}), { 'aria-label': t('Teilen', 'Share'), 'data-k': 'share' }),
-    button('small', [icon('users'), t('Freunde einladen', 'Invite friends')], invite, { 'data-k': 'inv' }),
-  ]);
   const invite = () => modal(t('Freunde einladen', 'Invite friends'), live('div.rows', ['friends', 'lobby'], () => {
     const list = state.friends.filter((f) => f.status === 'friend' && f.presence !== 'offline' && !state.lobby?.members.some((m) => m.id === f.id));
     return list.length
@@ -133,6 +127,12 @@ register('lobby', () => {
         }, { 'data-k': `i-${f.id}` })))
       : empty(t('Gerade ist kein Freund online. Teile stattdessen den Code.', 'No friend is online right now. Share the code instead.'));
   }));
+  const code = live('div.codebox', ['lobby'], () => state.lobby && [
+    h('small', t('Einladungscode', 'Invite code')), h('b.mono', state.lobby.code),
+    button('icon', icon('copy'), () => copy(state.lobby!.code), { 'aria-label': t('Code kopieren', 'Copy code'), 'data-k': 'copy' }),
+    'share' in navigator && button('icon', icon('share'), () => navigator.share({ title: 'STICKMAN: AFTERVERSE', text: t(`Kämpf mit mir! Lobby-Code: ${state.lobby!.code}`, `Fight me! Lobby code: ${state.lobby!.code}`) }).catch(() => {}), { 'aria-label': t('Teilen', 'Share'), 'data-k': 'share' }),
+    button('small', [icon('users'), t('Freunde einladen', 'Invite friends')], invite, { 'data-k': 'inv' }),
+  ]);
   const mic = voiceButtons(true);
   offs.push(mic.off, onVoice(() => {
     // Nur die Hervorhebung ändern, damit offene Menüs und Fokus bleiben.

@@ -111,7 +111,8 @@ register('match', (s: Session) => {
   const vit: Vital[] = [];
   const side = (team: number, flip: boolean) => h(`div.vside${flip ? '.right' : ''}`, cfg.players.map((p, i) => ({ p, i })).filter((x) => x.p.team === team).sort((a, b) => Number(b.i === d.you) - Number(a.i === d.you)).map(({ i }) => (vit[i] = new Vital(cfg, i, flip, !many || i === d.you)).el));
   const clock = h('b.time');
-  const pips = [myTeam, 1 - myTeam].map((team) => h('div.pips', { style: `--c:${hex(TEAM_COLORS()[team]!)}` }, Array.from({ length: cfg.rounds }, () => h('i'))));
+  // Team 0 startet links: die Anzeige folgt der Seite, auf der man steht.
+  const pips = [0, 1].map((team) => h('div.pips', { style: `--c:${hex(TEAM_COLORS()[team]!)}` }, Array.from({ length: cfg.rounds }, () => h('i'))));
   const score = h('div.scores');
   const info = h('div.infochip');
   const own = h('div.ownvital');
@@ -120,7 +121,7 @@ register('match', (s: Session) => {
     own.replaceChildren(v.el);
   };
   const top = elim || training
-    ? h('div.hudtop', side(myTeam, false), h('div.mid', training ? h('span.trainlabel', t('Training', 'Training')) : clock, elim && h('div.rounds', pips[0], pips[1])), side(1 - myTeam, true))
+    ? h('div.hudtop', side(0, false), h('div.mid', training ? h('span.trainlabel', t('Training', 'Training')) : clock, elim && h('div.rounds', pips[0], pips[1])), side(1, true))
     : h('div.hudtop.open', own, h('div.mid', clock, info), score);
   if (!elim && !training) showOwn(Math.max(0, d.you));
 
@@ -215,7 +216,7 @@ register('match', (s: Session) => {
       count = n;
     }
     void count;
-    if (elim) [myTeam, 1 - myTeam].forEach((team, k) => [...pips[k]!.children].forEach((c, i) => flag(c as HTMLElement, 'on', i < (lv.wins[team] ?? 0))));
+    if (elim) [0, 1].forEach((team) => [...pips[team]!.children].forEach((c, i) => flag(c as HTMLElement, 'on', i < (lv.wins[team] ?? 0))));
     if (cfg.mode === 'royale') {
       const n = lv.f.filter(alive).length;
       text(info, t(`${n} am Leben`, `${n} alive`));
@@ -240,7 +241,7 @@ register('match', (s: Session) => {
       const k = `${c.i}:${c.combo}`;
       if (k !== comboKey) {
         comboKey = k;
-        combo.className = `combo on${elim && c.team !== myTeam ? ' right' : ''}`;
+        combo.className = `combo on${elim && c.team === 1 ? ' right' : ''}`;
         combo.replaceChildren(h('b', c.combo), h('div', h('span', t('Treffer', 'Hits')), h('small', t(`${Math.round(c.comboDmg)} Schaden`, `${Math.round(c.comboDmg)} damage`))));
         maxDmg = Math.max(maxDmg, c.comboDmg);
         if (!settings.reducedMotion) combo.animate([{ transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 160, easing: 'ease-out' });
@@ -508,7 +509,7 @@ register('match', (s: Session) => {
   const hidden = () => document.hidden && local && playing && !paused && !over && menu();
   document.addEventListener('visibilitychange', hidden);
   offs.push(() => document.removeEventListener('visibilitychange', hidden));
-  if (training) later(() => toast(t(`Menü (${currentDevice() === 'touch' ? 'oben rechts' : 'Esc'}): Angriffsliste und Verhalten der Puppe`, `Menu (${currentDevice() === 'touch' ? 'top right' : 'Esc'}): move list and dummy behaviour`)), 900);
+  if (training) later(() => toast(t(`Menü (${currentDevice() === 'touch' ? 'Pausetaste' : 'Esc'}): Angriffsliste und Verhalten der Puppe`, `Menu (${currentDevice() === 'touch' ? 'pause button' : 'Esc'}): move list and dummy behaviour`)), 900);
   else if (local && !localStorage.getItem('afterverse.hint') && currentDevice() !== 'touch') {
     localStorage.setItem('afterverse.hint', '1');
     later(() => toast(t(`${keyFor('punch')} Schlag · ${keyFor('kick')} Kick · ${keyFor('heavy')} Schwer · ${keyFor('block')} Block · Esc zeigt alle Angriffe`, `${keyFor('punch')} punch · ${keyFor('kick')} kick · ${keyFor('heavy')} heavy · ${keyFor('block')} block · Esc lists every attack`), 'info', undefined, 8000), 1500);
@@ -592,6 +593,7 @@ function resultView(r: MatchResult, d: Driver, s: Session, o: { rematch: () => v
     h('div', h('b', `+${num(g.xp)}`), h('span', 'XP')),
     h('div', h('b', `+${num(g.shards)}`), h('span', 'Shards')),
     r.ranked && h(`div${g.rating < 0 ? '.minus' : ''}`, h('b', `${g.rating >= 0 ? '+' : '−'}${Math.abs(g.rating)}`), h('span', t('Rang', 'Rating')), state.me && tierTag(state.me.rating)),
+    g.xp === 0 && h('p.dim', t('Kein XP: aufgegeben, unter 15 Sekunden oder kaum angegriffen.', 'No XP: quit, under 15 seconds or hardly any attacks.')),
     g.levelAfter > g.levelBefore && h('div.up', h('b', `Level ${g.levelAfter}`), h('span', t('Aufgestiegen', 'Level up'))),
     g.achievements.map((id) => {
       const a = ACHIEVEMENTS.find((x) => x.id === id)!;

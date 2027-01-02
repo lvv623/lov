@@ -617,7 +617,7 @@ register('editor', () => {
       d.close();
       modal(t('Gespeichert', 'Saved'), h('div.center', h('p', r.isPublic ? t('Alle finden diese Map in der Community-Liste. Mit dem Code lässt sie sich direkt öffnen.', 'Everyone can find this map in the community list. The code opens it directly.') : t('Nur mit diesem Code lässt sich die Map öffnen.', 'Only this code opens the map.')), h('b.bigcode.mono', r.code), h('div.actions', button('', [icon('copy'), t('Code kopieren', 'Copy code')], () => copy(r.code)), button('primary', t('In privater Lobby spielen', 'Play in a private lobby'), async () => {
         if (!state.lobby) await rpc('lobby.create', { mode: 'duel', isPublic: false });
-        await rpc('lobby.update', { map: r.code });
+        await rpc('lobby.update', { map: `code:${r.code}` });
         go('lobby');
       }))));
     };

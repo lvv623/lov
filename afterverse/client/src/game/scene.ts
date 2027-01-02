@@ -3,6 +3,7 @@ import {
   CHARACTERS, EV, MOVES, PHASE, PROJECTILES, St, clampSafe, hitbox, isElimination, platformPos, type Fighter, type GameEvent, type Projectile, type World,
 } from '@afterverse/shared';
 import { sfx } from '../audio';
+import { currentDevice } from '../input';
 import { onSetting, settings } from '../settings';
 import { PALETTES, paintBackdrop, type Palette } from './backdrop';
 import type { Driver } from './drivers';
@@ -219,12 +220,13 @@ export class ArenaScene extends Phaser.Scene {
       const xs = list.map((f) => f.x);
       const ys = list.map((f) => f.y);
       x = (Math.min(...xs) + Math.max(...xs)) / 2;
-      y = (Math.min(...ys) + Math.max(...ys)) / 2 - 90;
+      // Am Handy liegen unten die Tasten, am Desktop darf der Boden tiefer sitzen.
+      y = (Math.min(...ys) + Math.max(...ys)) / 2 - (currentDevice() === 'touch' ? 70 : 125);
       h = Math.max(min, Math.min(max, Math.max((Math.max(...xs) - Math.min(...xs) + pad) / aspect, Math.max(...ys) - Math.min(...ys) + 400)));
     };
     if (this.cut?.start) box([w.f[this.cut.a]!, w.f[this.cut.b]!], 300, 360, 620);
     else if (isElimination(d.cfg) || d.cfg.mode === 'training') {
-      box(w.phase === PHASE.FIGHT || w.phase === PHASE.COUNTDOWN ? (up.length ? up : w.f) : w.f.filter((f) => !f.gone), 560, 560, 980);
+      box(w.phase === PHASE.FIGHT || w.phase === PHASE.COUNTDOWN ? (up.length ? up : w.f) : w.f.filter((f) => !f.gone), 520, 500, 980);
       // Passt nicht jeder ins Bild, hat die eigene Figur Vorrang.
       if (me && h >= 980) x = Math.max(me.x - (h * aspect) / 2 + 180, Math.min(me.x + (h * aspect) / 2 - 180, x));
       if (w.slow > 0) h *= 0.82;

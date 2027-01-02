@@ -63,7 +63,7 @@ function onlineTab() {
       drawList();
       redraw(detail);
       list.querySelector<HTMLElement>('.on')?.focus();
-    })), h('hr'), button('moderow slim', [icon('hand'), t('Code eingeben', 'Enter code')], joinDialog), button('moderow slim', [icon('search'), t('Offene Lobbys', 'Open lobbies')], browse));
+    })), h('hr'), button('moderow slim', [icon('door'), t('Code eingeben', 'Enter code')], joinDialog), button('moderow slim', [icon('search'), t('Offene Lobbys', 'Open lobbies')], browse));
     drawList();
     return [list, detail];
   });
@@ -153,15 +153,18 @@ export function localConfig(m: Mode, map: string | MatchConfig['map'], p1: numbe
   const info = MODE_INFO[m === 'training' ? 'duel' : m];
   const teams = info.teams;
   const data = typeof map === 'string' ? MAPS[map]! : map;
+  // Gemischte Gegner, damit sich Figuren erst ab dem neunten Kämpfer wiederholen.
+  const pool = CHARACTERS.map((_, i) => i).filter((i) => i !== p1).sort(() => Math.random() - 0.5);
+  pool.push(p1, ...pool);
   return {
     mode: m, map: data, rounds: info.rounds, time: info.time, score: info.score, seed: Math.floor(Math.random() * 2 ** 31),
     players: Array.from({ length: info.size }, (_, i) => {
-      const ch = i === 0 ? p1 : i === 1 && info.size === 2 ? p2 : Math.floor(Math.random() * CHARACTERS.length);
+      const ch = i === 0 ? p1 : i === 1 && info.size === 2 ? p2 : pool[i - 1]!;
       const mine = i === 0 && state.me?.ch === ch;
       const human = i === 0 || (versus && i === 1);
       // Gleiche Figur: Gegner bekommt eine andere Farbe, damit man sie unterscheidet.
-      const skin = mine ? state.me!.skin : i > 0 && ch === p1 ? 1 : 0;
-      return { id: `local${i}`, name: i === 0 ? (state.me?.name ?? t('Du', 'You')) : versus ? t('Spieler 2', 'Player 2') : `CPU ${CHARACTERS[ch]!.name}`, ch, skin, team: teams ? i % 2 : i, bot: human ? 0 : level };
+      const skin = mine ? state.me!.skin : i > 0 && (ch === p1 || i > 8) ? 1 : 0;
+      return { id: `local${i}`, name: i === 0 ? (state.me?.name ?? t('Du', 'You')) : versus ? t('Spieler 2', 'Player 2') : `${CHARACTERS[ch]!.name}${i > 8 ? ' II' : ''}`, ch, skin, team: teams ? i % 2 : i, bot: human ? 0 : level };
     }),
   };
 }

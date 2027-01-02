@@ -27,6 +27,8 @@ export interface RoomOptions {
   /** Wird nach dem Speichern aufgerufen. */
   onEnd?: (r: MatchResult) => void;
   spectators?: string[];
+  /** Aus einer privaten Lobby: nicht öffentlich aufführen. */
+  hidden?: boolean;
 }
 const SNAP_EVERY = TICK_RATE / SNAP_RATE;
 /** Notbremse, falls ein Match nie endet. */

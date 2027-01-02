@@ -27,7 +27,7 @@ register('tournaments', (p: { id?: string } = {}) => {
       if (!all.has(sel)) sel = l[0]?.id ?? '';
       list.replaceChildren(...(l.length ? l.map(row) : [empty(t('Noch kein Turnier. Richte das erste aus.', 'No tournament yet. Host the first one.'))]));
       const x = all.get(sel);
-      detail.replaceChildren(...(x ? show(x) : []));
+      detail.replaceChildren(...(x ? show(x) : [h('div.howto', h('h2', t('So läuft ein Turnier', 'How a tournament works')), h('ol', [t('Jemand richtet es aus, für 4, 8 oder 16 Spieler.', 'Someone hosts it for 4, 8 or 16 players.'), t('Ist das Feld voll, wird der Turnierbaum ausgelost.', 'Once the field is full, the bracket is drawn at random.'), t('Deine Duelle starten von selbst. Wer verliert, scheidet aus.', 'Your duels start on their own. Lose once and you are out.'), t('Fehlt jemand länger als eine Minute, kommt der Gegner weiter.', 'If a player is missing for over a minute, the opponent advances.')].map((x) => h('li', x))))]));
     };
     const show = (x: TournamentState): Node[] => {
       const me = state.me!.id;

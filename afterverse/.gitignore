@@ -7,3 +7,4 @@ dist/
 e2e/out/
 *.log
 .claude/
+e2e/shots/

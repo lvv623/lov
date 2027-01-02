@@ -209,7 +209,7 @@ export class Lobby {
     const cfg = buildConfig(this.mode, map, order.map((p) => ({ p, team: p.team, bot: p.bot })), this);
     this.state = 'match';
     const room = this.hub.openRoom({
-      cfg, ranked: false, mapCode: this.custom?.code, spectators: this.members.filter((m) => m.spectator && !m.bot && m.online).map((m) => m.id),
+      cfg, ranked: false, hidden: !this.isPublic, mapCode: this.custom?.code, spectators: this.members.filter((m) => m.spectator && !m.bot && m.online).map((m) => m.id),
       onEnd: () => {
         this.state = 'open';
         this.roomId = undefined;

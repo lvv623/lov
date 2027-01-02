@@ -107,10 +107,11 @@ const visible = (e: HTMLElement) => {
   return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden';
 };
 export function moveFocus(dx: number, dy: number) {
-  const scope = [...document.querySelectorAll<HTMLElement>('.modal')].at(-1) ?? document.querySelector<HTMLElement>('#ui')!;
+  const scope = [...document.querySelectorAll<HTMLElement>('.modal')].at(-1) ?? document.querySelector<HTMLElement>('.screen:not(.leave)') ?? document.querySelector<HTMLElement>('#ui')!;
   const all = [...scope.querySelectorAll<HTMLElement>('button:not(:disabled), [href], input, select, [tabindex="0"]')].filter(visible);
   const cur = document.activeElement instanceof HTMLElement && all.includes(document.activeElement) ? document.activeElement : null;
-  if (!cur) return all[0]?.focus();
+  // Erster Fokus: die Hauptaktion, nicht der Zurück-Knopf in der Kopfzeile.
+  if (!cur) return (all.find((e) => e.matches('.main')) ?? all.find((e) => e.matches('.primary')) ?? all[0])?.focus();
   const a = cur.getBoundingClientRect();
   const [ax, ay] = [a.x + a.width / 2, a.y + a.height / 2];
   let best: HTMLElement | null = null;

@@ -4,7 +4,7 @@ import { portrait } from '../../game/rig';
 import { rpc, setState, state } from '../../net';
 import type { Preview } from '../../preview3d';
 import { num, t, tt } from '../../settings';
-import { bar, bars, hex, moveList, moveName, owns, ownsSkin } from '../common';
+import { bar, bars, hex, moveList, moveName, moveText, owns, ownsSkin } from '../common';
 import { button, confirmBox, h, icon, modal, toast } from '../dom';
 import { register } from '../router';
 
@@ -53,10 +53,10 @@ register('characters', (p?: { ch?: number; skin?: number }) => {
       skin = i;
       preview?.show(ch, skin);
       draw();
-    }, { 'data-k': `s${i}`, style: `--r:${RCOLOR[x.rarity]}` })));
+    }, { 'data-k': `s${i}`, style: `--rc:${RCOLOR[x.rarity]}` })));
     info.replaceChildren(
       h('div', h('h2.chname', c.name), h('p.role', tt(c.role)), h('p', tt(c.bio))), bars(ch),
-      h('div.moves2', [[c.special, c.specialText, 'spark'], [c.ult, c.ultText, 'star']].map(([id, text, ic]) => button('movebtn', [icon(ic as string), h('div', h('b', moveName(id as number)), h('small', tt(text as [string, string])))], () => preview?.play(MOVES[id as number]!.id), { title: t('Vorführen', 'Show') }))),
+      h('div.moves2', [[c.special, c.specialText, 'spark'], [c.ult, c.ultText, 'star']].map(([id, text, ic]) => button('movebtn', [icon(ic as string), h('div', h('b', moveName(id as number)), h('small', moveText(text as [string, string])))], () => preview?.play(MOVES[id as number]!.id), { title: t('Vorführen', 'Show') }))),
       button('small', t('Alle Angriffe', 'All moves'), () => modal(c.name, moveList(ch), [], 'wide')),
       h('div.actions',
         !state.me ? h('p.dim', have ? t('Wähle diesen Kämpfer im lokalen Modus.', 'Pick this fighter in local mode.') : t('Zum Freischalten brauchst du eine Verbindung zum Server.', 'Unlocking needs a server connection.'))

@@ -229,6 +229,8 @@ export function createPreview(ch: number, skin: number, o: { offset?: number } =
     play: (id) => void (act = { id, t: 0 }),
     dispose() {
       cancelAnimationFrame(raf);
+      // Ohne Kontext zeigt der Browser eine graue Ersatzfläche, während der Bildschirm ausblendet.
+      renderer.domElement.remove();
       ro.disconnect();
       off();
       world.traverse((x) => {

@@ -48,7 +48,7 @@ small { font-size: 0.8rem; color: var(--dim); }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.9rem; padding: 0.4rem 1.1rem; border: 1px solid var(--line); border-radius: var(--r); background: var(--glass2); font-weight: 620; cursor: pointer; transition: background 0.16s, border-color 0.16s, transform 0.16s var(--ease), box-shadow 0.16s, color 0.16s; white-space: nowrap; touch-action: manipulation; }
 button > .ic { width: 1.2rem; height: 1.2rem; }
-button:hover { background: rgb(157 123 255 / 0.18); border-color: rgb(196 176 255 / 0.4); }
+@media (hover: hover) { button:hover { background: rgb(157 123 255 / 0.18); border-color: rgb(196 176 255 / 0.4); } }
 button:active { transform: scale(0.965); }
 button:disabled { opacity: 0.45; cursor: default; pointer-events: none; }
 :focus-visible { outline: 2px solid var(--lil); outline-offset: 2px; }
@@ -66,7 +66,7 @@ button.link { background: none; border: 0; min-height: 2.2rem; color: var(--lil)
 em { font-style: normal; position: absolute; top: -0.35rem; right: -0.35rem; min-width: 1.25rem; height: 1.25rem; padding: 0 0.3rem; border-radius: 1rem; background: var(--bad); color: #1b0207; font-size: 0.75rem; font-weight: 800; line-height: 1.25rem; text-align: center; }
 em.ok { background: var(--ok); color: #03241a; }
 em.dot { min-width: 0.7rem; width: 0.7rem; height: 0.7rem; padding: 0; top: -0.1rem; right: -0.1rem; background: var(--warn); }
-input, select, textarea { width: 100%; min-height: 2.9rem; padding: 0.4rem 0.9rem; border-radius: var(--r); border: 1px solid var(--line); background: rgb(5 4 8 / 0.6); user-select: text; -webkit-user-select: text; outline-offset: 0; font-size: max(1rem, 16px); }
+input, select, textarea { width: 100%; min-height: 2.9rem; padding: 0.4rem 0.9rem; border-radius: var(--r); border: 1px solid var(--line); background: rgb(5 4 8 / 0.6); user-select: text; -webkit-user-select: text; outline-offset: 0; }
 select { padding-right: 0.5rem; }
 option { background: #151022; }
 textarea { resize: none; }
@@ -155,7 +155,7 @@ button.who:hover { background: none; color: var(--lil); }
 .logo strong::before { animation: echo 5s infinite ease-in-out; }
 .logo strong::after { animation: echo 5s 0.12s infinite ease-in-out; }
 @keyframes echo { 0%, 100% { translate: 0; } 50% { translate: -0.06em 0; } }
-.logo.huge strong { font-size: min(6.4rem, 9vw); }
+.logo.huge strong { font-size: min(6.4rem, 7.6vw); }
 .logo.huge small { font-size: 1.5rem; }
 
 /* ---------- Hauptmenü ---------- */
@@ -204,17 +204,23 @@ button.who:hover { background: none; color: var(--lil); }
 .missions.big { margin-top: 1.2rem; }
 
 /* ---------- Anmeldung ---------- */
-.login { display: grid !important; grid-template-columns: 1.25fr 1fr; align-items: center; justify-items: center; gap: 2rem; }
+.login { display: grid !important; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; justify-items: center; gap: 2rem; }
 .loginbox { width: min(27rem, 100%); padding: 1.6rem; display: grid; gap: 0.8rem; justify-items: stretch; max-height: 100%; overflow: auto; }
 .loginbox form { display: grid; }
 .or { text-align: center; color: var(--dim); font-size: 0.88rem; }
+
+/* Der Schein der Porträts endet sonst als Kante am Bildrand. */
+.lineup img, .offer .pic img, .seat .face img, .rhero img, .crowd img { mask: linear-gradient(90deg, transparent 1%, #000 15%, #000 85%, transparent 99%), linear-gradient(transparent 1%, #000 13%, #000 90%, transparent); mask-composite: intersect; -webkit-mask-composite: source-in; }
+.crowd { position: absolute; inset: auto 0 -2rem; height: 58%; display: flex; justify-content: center; z-index: -1; opacity: 0.5; mask: linear-gradient(transparent, #000 50%, transparent 96%); -webkit-mask: linear-gradient(transparent, #000 50%, transparent 96%); pointer-events: none; }
+.crowd img { height: 100%; margin: 0 -3.4rem; animation: rise 0.8s calc(var(--i) * 70ms) var(--ease) both; }
+.login { isolation: isolate; }
 
 /* ---------- Spielmodus ---------- */
 .modes { flex: 1; display: grid; grid-template-columns: minmax(15rem, 0.7fr) 2fr; gap: 1.4rem; min-height: 0; }
 .modelist { display: flex; flex-direction: column; gap: 0.3rem; overflow: auto; min-height: 0; }
 .modelist hr { border: 0; border-top: 1px solid var(--line); margin: 0.5rem 0; width: 100%; }
-.moderow { justify-content: space-between; min-height: 3.5rem; background: none; border-color: transparent; }
-.moderow b { font-size: 1.15rem; font-stretch: 112%; }
+.moderow { padding: 0.3rem 0.9rem; justify-content: space-between; min-height: 3.5rem; background: none; border-color: transparent; }
+.moderow b { font-size: 1.1rem; font-stretch: 112%; }
 .moderow.on { background: rgb(157 123 255 / 0.2); border-color: rgb(157 123 255 / 0.5); }
 .moderow.slim { min-height: 2.8rem; justify-content: flex-start; color: var(--lil); }
 .modedetail { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 0.9rem; min-height: 0; border-radius: calc(var(--r) * 1.6); border: 1px solid var(--line); padding: 1.4rem; overflow: hidden; background: radial-gradient(60% 90% at 30% 110%, rgb(157 123 255 / 0.28), transparent), radial-gradient(60% 90% at 80% 110%, rgb(255 92 124 / 0.16), transparent), #0a0712; isolation: isolate; }
@@ -324,7 +330,7 @@ input.code { font-size: 2.2rem !important; letter-spacing: 0.35em; text-align: c
 .chgrid .stage { display: flex; align-items: flex-end; justify-content: center; }
 .chgrid .preview3d { bottom: 6.5rem; }
 .skins { position: relative; display: flex; gap: 0.5rem; z-index: 1; }
-.skin { --r: var(--dim); position: relative; flex-direction: column; gap: 0.2rem; width: 6.3rem; padding: 0.4rem 0.3rem 0.5rem; font-size: 0.76rem; border-bottom: 3px solid var(--r); white-space: normal; line-height: 1.15; }
+.skin { --rc: var(--dim); position: relative; flex-direction: column; gap: 0.2rem; width: 6.3rem; padding: 0.4rem 0.3rem 0.5rem; font-size: 0.76rem; border-bottom: 3px solid var(--rc); white-space: normal; line-height: 1.15; }
 .skin img { width: 3.5rem; height: 3.5rem; object-fit: cover; }
 .skin:has(.ic) img { opacity: 0.6; }
 .skin.on img { opacity: 1; }
@@ -349,8 +355,7 @@ input.code { font-size: 2.2rem !important; letter-spacing: 0.35em; text-align: c
 /* ---------- Shop, Inventar ---------- */
 .shopchars { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.8rem; }
 .shopskins { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0.8rem; }
-.offer { --r: var(--vio); display: grid; gap: 0.5rem; padding: 0.7rem; border-radius: calc(var(--r0, 0.7rem) * 1.4); border: 1px solid var(--line); background: linear-gradient(200deg, color-mix(in srgb, var(--r) 24%, transparent), transparent 62%), #0b0813; }
-.offer { border-radius: 1rem; }
+.offer { --rc: var(--vio); display: grid; gap: 0.5rem; padding: 0.7rem; border-radius: calc(var(--r) * 1.4); border: 1px solid var(--line); background: linear-gradient(200deg, color-mix(in srgb, var(--rc) 24%, transparent), transparent 62%), #0b0813; }
 .offer .pic { border: 0; background: none; padding: 0; min-height: 0; }
 .offer .pic img { height: 11rem; max-width: 100%; object-fit: contain; transition: transform 0.3s var(--ease); }
 .skinoffer .pic img { height: 7.5rem; }
@@ -630,7 +635,7 @@ input.code { font-size: 2.2rem !important; letter-spacing: 0.35em; text-align: c
 .touch.static .tbtn, .touch.static .stickzone { pointer-events: none; }
 
 /* ---------- Ergebnis ---------- */
-.done > :not(.result) { opacity: 0; pointer-events: none; }
+.match.done > :not(.result) { opacity: 0; pointer-events: none; }
 .result { position: absolute; inset: 0; z-index: 6; display: grid; grid-template-columns: 1fr minmax(24rem, 1.05fr); gap: 1.5rem; padding: calc(1.2rem + var(--st)) calc(1.6rem + var(--sr)) calc(1.2rem + var(--sb)) calc(1.6rem + var(--sl)); background: linear-gradient(90deg, rgb(5 4 8 / 0.82), rgb(5 4 8 / 0.5)); animation: fade 0.35s both; pointer-events: auto; }
 .rhero { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 0.7rem; min-height: 0; isolation: isolate; }
 .rhero img { position: absolute; inset: 0 0 7rem; width: 100%; height: calc(100% - 7rem); object-fit: contain; z-index: -1; animation: rise 0.6s var(--ease) both; filter: grayscale(0.5) brightness(0.7); }
@@ -700,3 +705,9 @@ tr.me td { background: rgb(157 123 255 / 0.18); }
   .homeside { gap: 0.5rem; }
   .mission { padding: 0.3rem 0; }
 }
+.howto { max-width: 34rem; margin: auto; display: grid; gap: 1rem; }
+.howto ol { padding-left: 1.3rem; display: grid; gap: 0.6rem; color: var(--dim); }
+.howto li::marker { color: var(--lil); font-weight: 800; }
+.fighting .toasts { top: auto; bottom: 12%; }
+.fighting:has(.modal) .toasts { display: none; }
+.rhero strong::before { white-space: normal; width: 100%; }

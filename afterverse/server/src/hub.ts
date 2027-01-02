@@ -89,6 +89,8 @@ export class Hub {
   /** Nach der Anmeldung: laufendes Match, Lobby und Status wiederherstellen. */
   async resume(s: Session) {
     this.push(s.id, 'me', await this.store.me(s.id));
+    this.push(s.id, 'friends', await this.friendList(s.id));
+    this.push(s.id, 'queue', null);
     const lobby = this.inLobby.get(s.id);
     if (lobby) await lobby.join(s.id);
     this.push(s.id, 'lobby', lobby?.view() ?? null);
@@ -149,6 +151,10 @@ export class Hub {
   spectate(userId: string, id: string) {
     const r = need(this.rooms.get(id), 'not_found');
     if (this.roomOf(userId)) throw new Oops('in_match');
+    // Matches aus privaten Lobbys sehen nur deren Mitglieder und Freunde der Spieler.
+    const friends = this.sessions.get(userId)?.friends;
+    const near = this.inLobby.get(userId)?.roomId === id || r.viewers.some((v) => friends?.has(v));
+    if (r.o.hidden && !near) throw new Oops('not_found');
     this.queues.leave(userId);
     for (const o of this.rooms.values()) o.removeSpectator(userId);
     r.addSpectator(userId);
@@ -161,7 +167,7 @@ export class Hub {
   }
   live(): LiveMatch[] {
     return [...this.rooms.values()]
-      .filter((r) => !r.done)
+      .filter((r) => !r.done && !r.o.hidden)
       .slice(-50)
       .map((r) => ({ id: r.id, mode: r.o.cfg.mode, mapName: r.o.cfg.map.name, players: r.o.cfg.players.map((p) => p.name), spectators: r.spectators.size, ranked: r.o.ranked }));
   }

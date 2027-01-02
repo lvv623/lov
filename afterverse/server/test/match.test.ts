@@ -90,9 +90,21 @@ describe('Online-1v1', () => {
     expect(r.players.find((p) => p.team === r.winner)!.id).toBe(b.me.id);
     expect(r.players.find((p) => p.id === a.me.id)!.quit).toBe(true);
   });
+  it('Private Matches sind nur für Freunde der Spieler sichtbar', async () => {
+    const [a, b, c] = [await guest(), await guest(), await guest()];
+    const room = await duel(a, b);
+    room.o.hidden = true;
+    expect((await c.rpc('match.live')).some((m) => m.id === room.id)).toBe(false);
+    await expect(c.rpc('match.spectate', { id: room.id })).rejects.toThrow('not_found');
+    await c.rpc('friends.add', { query: a.me.friendCode });
+    await a.rpc('friends.accept', { id: c.me.id });
+    await c.rpc('match.spectate', { id: room.id });
+    await until(() => c.snaps > 2);
+  });
   it('Zuschauer sehen das Match und können nicht eingreifen', async () => {
     const [a, b, c] = [await guest(), await guest(), await guest()];
     const room = await duel(a, b);
+    room.o.hidden = false; // wie aus einer öffentlichen Lobby
     expect((await c.rpc('match.live')).some((m) => m.id === room.id)).toBe(true);
     await c.rpc('match.spectate', { id: room.id });
     await until(() => c.snaps > 5);
