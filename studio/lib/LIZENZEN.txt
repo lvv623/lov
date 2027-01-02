@@ -1,3 +1,4 @@
 mediabunny.js: Mediabunny 1.66.8, MPL-2.0, https://github.com/Vanilagy/mediabunny
 aac.js: @mediabunny/aac-encoder 1.66.8 (enthält FFmpeg-AAC), Lizenz siehe https://github.com/Vanilagy/mediabunny
 vision.js, vision_wasm_internal.*, selfie.bin: MediaPipe Tasks Vision 1.5.0 und Selfie Segmenter, Apache-2.0, https://github.com/google-ai-edge/mediapipe
+objekte.bin: EfficientDet-Lite0 (MediaPipe Object Detector), Apache-2.0, https://github.com/google-ai-edge/mediapipe
