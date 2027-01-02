@@ -20,7 +20,7 @@ const SEITEN = [
 ];
 export const app = {
   seite: "start", elm: null, mit: null, sim: null, volt: null, scan: null, fahrzeug: null, beschaeftigt: false,
-  speicher: macheSpeicher(), importe: [], ecu: [], cod: {}, auswahl: {}, schritte: [], motor: MOTOREN[5],
+  speicher: macheSpeicher(), importe: [], ecu: [], cod: {}, auswahl: {}, schritte: [], motor: MOTOREN[0],
   get echt() { return !!this.elm && !this.sim; },
   definitionen() { return this.sim ? SIM_DEFINITIONEN : this.importe.filter((x) => x.art === "Definition" && x.daten).map((x) => x.daten); },
   neu() { zeichne(); },
@@ -68,6 +68,7 @@ function zeichne() {
   SEITEN.find(([id]) => id === app.seite)[2].baue(w, app);
 }
 export const brauchtVerbindung = () => [h("p.leise", "Dafür braucht die App eine Verbindung."), h("div.reihe", knopf("Simulator starten", () => app.tu(() => app.verbinde("sim")), "haupt"), knopf("Verbindung wählen", () => app.geh("start")))];
+app.motor = MOTOREN.find((m) => m.id === app.speicher.liste("motor")[0]?.motor) ?? app.motor;
 addEventListener("unhandledrejection", (e) => melde(e.reason?.message ?? "Unerwarteter Fehler", true));
 zeichne();
 app.ladeDateien().then(() => { if (app.importe.length || app.ecu.length) zeichne(); });

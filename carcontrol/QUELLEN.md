@@ -27,6 +27,7 @@ Aus der BimmerCode-Liste (171 Einträge) stehen hier nur Namen, die auch in den 
 
 ## Offene Lücken
 
+- Werksdaten 316d E90 (N47, 85 kW bei 4000, 260 Nm bei 1750 bis 2500): aus übereinstimmenden Suchauszügen (BMW-Pressedaten, Wikipedia, angurten.de). Die BMW-Seite war nicht abrufbar.
 - Lage der Codierfunktionen (Block, Stelle, Maske) am E9x: in keiner gelesenen Quelle. Sie kommt aus eigenen SP-Daten.
 - Dass die Blocknummer beim E9x zugleich die Kennung für Dienst 22 ist: abgeleitet, am Auto zu prüfen.
 - Ob UCSI-2000 und UCSI-2100 beide den BLE-Kanal FFF0 nutzen: Der Quellcode nennt nur „WgSoft“.

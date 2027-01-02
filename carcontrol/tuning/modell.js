@@ -1,7 +1,8 @@
 // Reine Rechenmodelle. Hier entsteht nichts, was in ein Steuergerät gehört.
-// Werksangaben: nur 335i N54 über eine zweite Quelle geprüft, der Rest ist ungeprüft und in der App änderbar.
+// Werksangaben: 335i N54 über eine zweite Quelle geprüft, 316d nur aus übereinstimmenden Suchauszügen ("auszug"), der Rest ist ungeprüft und in der App änderbar.
 // [Name, Motor, kW, bei 1/min, Nm, von, bis, Abregeldrehzahl der Anzeige, geprüft]
 export const MOTOREN = [
+  ["316d", "N47", 85, 4000, 260, 1750, 2500, 5000, "auszug"],
   ["318d", "N47", 105, 4000, 300, 1750, 2500, 5000, false], ["320d", "N47", 130, 4000, 350, 1750, 3000, 5000, false],
   ["325d", "M57", 145, 4000, 400, 1300, 3250, 5000, false], ["330d", "N57", 180, 4000, 520, 1750, 3000, 5000, false],
   ["335d", "M57", 210, 4400, 580, 1750, 2250, 5000, false], ["335i", "N54", 225, 5800, 400, 1300, 5000, 7000, true], ["335i LCI", "N55", 225, 5800, 400, 1200, 5000, 7000, false],

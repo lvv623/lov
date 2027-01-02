@@ -37,8 +37,8 @@ function profile(w, app) {
   const knoepfe = (l) => l.map((p) => h("button", { type: "button", "aria-pressed": String(p.id === profil), onclick: () => nimm(p.id, p.name, p.werte) }, h("b", p.name), h("span.klein.leise", p.kurz ?? "Eigenes Profil")));
   const akt = [...M.PROFILE, ...eigene].find((p) => p.id === profil) ?? M.PROFILE[2], frei = profil === "custom" || eigene.some((p) => p.id === profil);
   rein(w, hinweis("", "Rechenmodell zum Vergleichen. Die Prozentwerte sind Annahmen und landen in keinem Steuergerät."),
-    feld("Motor", wahl(M.MOTOREN.map((x) => [x.id, `${x.name} ${x.motor}, ${de(x.kw * M.PS)} PS`]), m.id, (v) => { app.motor = M.MOTOREN.find((x) => x.id === v); app.neu(); })),
-    !m.geprueft && h("p.klein.leise", "Werksdaten dieses Motors sind nicht gegengeprüft."),
+    feld("Motor", wahl(M.MOTOREN.map((x) => [x.id, `${x.name} ${x.motor}, ${de(x.kw * M.PS)} PS`]), m.id, (v) => { app.motor = M.MOTOREN.find((x) => x.id === v); app.speicher.lege("motor", { id: "wahl", motor: v }); app.neu(); })),
+    m.geprueft !== true && h("p.klein.leise", m.geprueft ? "Werksdaten stimmen in mehreren Suchauszügen überein, darunter BMW-Pressedaten. Das Original ist nicht gelesen." : "Werksdaten dieses Motors sind nicht gegengeprüft."),
     h("div.profile", knoepfe(M.PROFILE), knoepfe(eigene)), h("p", akt.text ?? "Selbst angelegtes Profil."), zahlen);
   const regler = h("div", Object.entries(M.REGLER).map(([k, [t, min, max, e]]) => { const z = h("span.zahlen"), zeig = () => (z.textContent = `${["nm", "kw"].includes(k) ? "+" : ""}${de(werte[k])} ${e}`.trim()); zeig(); return h("label", h("span.zeile", h("span", t), z), h("input", { type: "range", min, max, step: k === "leerlauf" ? 10 : 1, value: werte[k], oninput: (ev) => { werte[k] = +ev.target.value; if (!frei) { profil = "custom"; name = "Custom Tune"; for (const b of w.querySelectorAll(".profile button")) b.setAttribute("aria-pressed", String(b.querySelector("b").textContent === "Custom Tune")); } zeig(); zeichne(); } })); }));
   const nameFeld = h("input", { type: "text", maxlength: 30, placeholder: "Name des Profils" });

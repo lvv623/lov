@@ -13,6 +13,9 @@ import { SimAdapter } from "../kern/sim.js";
 test("Serienkurve trifft die Angaben jedes Motors, Stage 0 ändert nichts", () => {
   for (const m of MOTOREN) { const s = spitze(kurve(m, PROFILE[0].werte)); assert.ok(Math.abs(s.ps - m.kw * PS) < 2, `${m.id} ${s.ps}`); assert.ok(Math.abs(s.nm - m.nm) < 1, m.id); }
 });
+test("316d mit 116 PS ist dabei", () => {
+  const m = MOTOREN.find((x) => x.id === "316d N47"); assert.equal(Math.round(m.kw * PS), 116); assert.equal(m.nm, 260);
+});
 test("Regler bleiben in den Grenzen, Leerlauf nie unter Serie", () => {
   const w = begrenze({ nm: 900, leerlauf: -500, pedal: "x" }); assert.equal(w.nm, 25); assert.equal(w.leerlauf, 0); assert.equal(w.pedal, 50);
 });
