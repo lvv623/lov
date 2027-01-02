@@ -19,7 +19,7 @@ const SEITEN = [
   ["verlauf", "Verlauf", verlauf, "M4 12a8 8 0 1 0 3-6M4 4v4h4M12 8v4l3 2"],
 ];
 export const app = {
-  seite: "start", elm: null, mit: null, sim: null, volt: null, scan: null, fahrzeug: null, beschaeftigt: false,
+  seite: "start", elm: null, mit: null, sim: null, volt: null, scan: null, fahrzeug: null, beschaeftigt: false, bericht: null, lese: null, autoAus: false,
   speicher: macheSpeicher(), importe: [], ecu: [], cod: {}, auswahl: {}, schritte: [], motor: MOTOREN[0],
   get echt() { return !!this.elm && !this.sim; },
   definitionen() { return this.sim ? SIM_DEFINITIONEN : this.importe.filter((x) => x.art === "Definition" && x.daten).map((x) => x.daten); },
@@ -27,7 +27,7 @@ export const app = {
   geh(seite) { this.seite = seite; zeichne(); scrollTo(0, 0); document.getElementById("seite").focus({ preventScroll: true }); },
   setzeVolt(v) { this.volt = v; lage(); this.beiVolt?.(v); },
   trenne() { const e = this.mit; this.aufraeumen(); e?.trenne(); zeichne(); },
-  aufraeumen() { clearInterval(this.takt); this.beiStop?.(); Object.assign(this, { elm: null, mit: null, sim: null, volt: null, scan: null, fahrzeug: null, cod: {}, auswahl: {}, beschaeftigt: false }); },
+  aufraeumen() { clearInterval(this.takt); this.beiStop?.(); Object.assign(this, { elm: null, mit: null, sim: null, volt: null, scan: null, fahrzeug: null, cod: {}, auswahl: {}, beschaeftigt: false, bericht: null, lese: null, autoAus: false }); },
   async verbinde(art, beiSchritt) {
     if (this.elm) this.trenne();
     const roh = art === "sim" ? new SimAdapter({ verzoegerung: 4 }) : art === "ble" ? await verbindeBle({ beiSchritt }) : await verbindeSeriell();

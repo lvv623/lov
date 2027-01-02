@@ -6,6 +6,7 @@ import { SimAdapter, SIM_DEFINITIONEN, SIM_BLOCK } from "../kern/sim.js";
 import { scanne, deuteIdent, leseKandidaten, fahrzeugKennung } from "../kern/fahrzeug.js";
 import { pruefeDefinition, leseWert, setzeWert } from "../kern/definition.js";
 import { leseCodierung, codiere, stelleWiederHer, vergleiche, freigabe, backupOk, sichere } from "../kern/codierung.js";
+import { leseAlles, kurzfassung, alsText, fehlerZahl } from "../kern/auslesen.js";
 import { macheSpeicher } from "../kern/speicher.js";
 import { hex, bytes } from "../kern/hex.js";
 
@@ -126,4 +127,19 @@ test("Verbindungsabbruch beendet die laufende Anfrage", async () => {
 test("Freigabeliste nennt auf echter Hardware die Sperre", async () => {
   const { elm } = await aufbau({}, false), { ident } = await leseCodierung(elm, cas);
   assert.deepEqual(freigabe({ elm, d: cas, ident, volt: 13 }).map((p) => p.ok), [true, true, true, false]);
+});
+
+const schnell = (elm) => { const o = elm.anfrage.bind(elm); elm.anfrage = (z, d) => o(z, d, 40); return elm; };
+test("Alles auslesen: Geräte, Zustand, Messwerte, auch ohne Schreibrecht und ohne Fahrgestellnummer im Bericht", async () => {
+  const { sim, elm } = await aufbau({}, false), schritte = []; schnell(elm);
+  const r = await leseAlles(elm, { beiSchritt: (i, n) => schritte.push([i, n]) }), b = kurzfassung(r);
+  assert.equal(r.scan.length, 15); assert.equal(r.zustand.length, 5); assert.equal(r.werte.length, 9); assert.equal(r.abgebrochen, false); assert.ok(fehlerZahl(b) >= 3);
+  assert.ok(schritte.every(([i, n], k) => i < n && (!k || i >= schritte[k - 1][0]))); assert.equal(sim.protokollZahl, 0);
+  assert.match(alsText(b), /4A5E/); assert.doesNotMatch(JSON.stringify(b) + alsText(b), /SIM0E90/);
+});
+test("Alles auslesen: Abbruch behält Gelesenes, stummes OBD stoppt nur die Messwerte", async () => {
+  const { elm } = await aufbau(); schnell(elm); let n = 0;
+  const r = await leseAlles(elm, { abbruch: () => ++n > 3 }); assert.equal(r.abgebrochen, true); assert.equal(r.werte.length, 0); assert.ok(r.scan.length > 0 && r.scan.length < 15);
+  let m = 0; elm.obd = async () => { m++; throw new KeineAntwort("x"); };
+  const q = await leseAlles(elm); assert.equal(q.scan.length, 15); assert.match(q.hinweis, /antwortet nicht/); assert.equal(m, 3);
 });

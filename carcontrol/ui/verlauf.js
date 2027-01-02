@@ -3,13 +3,19 @@ import { sg } from "../kern/katalog.js";
 import { backupOk, stelleWiederHer } from "../kern/codierung.js";
 import { beschreibe } from "../kern/definition.js";
 import { adr } from "../kern/hex.js";
+import { alsText, fehlerZahl } from "../kern/auslesen.js";
 let tab = "backups";
 export function baue(w, app) {
-  rein(w, h("h1", "Verlauf"), tabs([["backups", "Backups"], ["verlauf", "Codierungen"], ["tuning", "Tuning"]], tab, (t) => { tab = t; app.neu(); }));
+  rein(w, h("h1", "Verlauf"), tabs([["backups", "Backups"], ["berichte", "Auslesen"], ["verlauf", "Codierungen"], ["tuning", "Tuning"]], tab, (t) => { tab = t; app.neu(); }));
   if (!app.speicher.dauerhaft) rein(w, hinweis("", "Dieser Browser speichert nichts dauerhaft. Exportiere wichtige Backups."));
   const l = app.speicher.liste(tab);
-  if (!l.length) return rein(w, h("p.leise", { backups: "Noch keine Backups. Vor jeder Codierung entsteht eins automatisch.", verlauf: "Noch nichts codiert.", tuning: "Noch nichts gespeichert." }[tab]));
-  rein(w, h("ul.liste", l.map((x) => (tab === "backups" ? backup(x, app) : tab === "verlauf" ? eintrag(x) : h("li", h("h3", x.titel), h("div", x.text), h("span.klein.leise", zeit(x.zeit)))))));
+  if (!l.length) return rein(w, h("p.leise", { backups: "Noch keine Backups. Vor jeder Codierung entsteht eins automatisch.", berichte: "Noch nichts ausgelesen. Nach dem Verbinden passiert es von selbst.", verlauf: "Noch nichts codiert.", tuning: "Noch nichts gespeichert." }[tab]));
+  rein(w, h("ul.liste", l.map((x) => (tab === "backups" ? backup(x, app) : tab === "berichte" ? bericht(x, app) : tab === "verlauf" ? eintrag(x) : h("li", h("h3", x.titel), h("div", x.text), h("span.klein.leise", zeit(x.zeit)))))));
+}
+function bericht(x, app) {
+  const n = fehlerZahl(x);
+  return h("li", h("h3", zeit(x.zeit)), h("div", `${x.geraete.length} Steuergeräte, ${n ? `${n} Fehlercodes` : "keine Fehlercodes"}${x.simulation ? ", Simulator" : ""}${x.abgebrochen ? ", abgebrochen" : ""}`), h("details", h("summary", "Ansehen"), h("pre.hex.um", alsText(x))),
+    h("div.reihe", { style: "margin-top:10px" }, knopf("Exportieren", () => gib(`carcontrol-bericht-${x.zeit.slice(0, 10)}.txt`, alsText(x))), knopf("Löschen", () => { app.speicher.entferne("berichte", x.id); melde("Bericht gelöscht"); app.neu(); })));
 }
 function eintrag(x) {
   return h("li", h("div.zeile", h("div", h("h3", `${sg(x.adresse).kurz}: ${x.anlass}`), h("span.klein.leise", `${zeit(x.zeit)}${x.simulation ? ", Simulator" : ""}`)), punkt(x.ergebnis === "verifiziert" ? true : x.ergebnis === "Wiederherstellung offen" ? false : null, x.ergebnis)),
