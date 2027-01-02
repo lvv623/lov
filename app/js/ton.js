@@ -1,4 +1,5 @@
 // Ton einlesen und Takt, Bässe, Hi-Hats und Worteinsätze finden
+import { beatMap, deute, tonart } from "./karte.js";
 export const analysiere = async (buf) => {
   const sr = buf.sampleRate, n = buf.length, c = Array.from({ length: Math.min(2, buf.numberOfChannels) }, (_, i) => buf.getChannelData(i)), hop = Math.round(sr / 100), N = Math.floor(n / hop), tief = new Float32Array(N), mitte = new Float32Array(N), hoch = new Float32Array(N);
   const kt = 1 - Math.exp((-2 * Math.PI * 140) / sr), km = 1 - Math.exp((-2 * Math.PI * 300) / sr), kh = 1 - Math.exp((-2 * Math.PI * 4500) / sr); let a = 0, a2 = 0, m = 0, h = 0;
@@ -12,7 +13,9 @@ export const analysiere = async (buf) => {
   let bpm = best[1], ph = [-1, 0]; for (let b = bpm - 1.5; b <= bpm + 1.5; b += 0.05) { const l = 6000 / b; for (let p = 0; p < l; p += 2) { let s = 0, z = 0; for (let x = p; x < N - 1; x += l, z++) { const i = Math.round(x); s += ft[i] * 1.5 + fm[i] * 0.4 + 0.5 * ((ft[i - 1] ?? 0) + (ft[i + 1] ?? 0)); } s /= z || 1; if (s > ph[0]) ph = [s, p / 100, b]; } }
   if ((ph[2] ?? bpm) > 145) { ph[2] = (ph[2] ?? bpm) / 2; }
   const oft = (y) => { const q = Float32Array.from(y).sort(); return q[Math.floor(q.length * 0.995)] ?? 1; };
-  return { bpm: Math.round((ph[2] ?? bpm) * 10) / 10, phase: ph[1], bass: spitzen(ft, 0.16, 3, Math.max(0.12, 0.38 * oft(ft))), hats: spitzen(fh, 0.08, 2.4, 0.15), einsatz: spitzen(fm, 0.07, 1.5, 0.05) };
+  const takt = Math.round((ph[2] ?? bpm) * 10) / 10, bass = spitzen(ft, 0.16, 3, Math.max(0.12, 0.38 * oft(ft))), hats = spitzen(fh, 0.08, 2.4, 0.15), einsatz = spitzen(fm, 0.07, 1.5, 0.05);
+  const karte = beatMap({ tief, mitte, hoch, ft, fm, fh, spitzen, bpm: takt, phase: ph[1], bass }), ta = await tonart(buf).catch(() => ({ dur: 0, name: "" }));
+  return { bpm: takt, phase: ph[1], bass, hats, einsatz, ...karte, tonart: ta.name, stimmung: deute({ tief, mitte, hoch, bpm: takt, schlaege: bass.length + karte.snare.length, dauer: n / sr, dur: ta.dur }) };
 };
 /** kurzer eigener Takt für das Beispiel */
 export const beispielTon = async () => {
