@@ -69,3 +69,10 @@ public/doppel/
 # Bibliotheken der App (scripts/app-lib.sh holt sie)
 app/lib/*
 !app/lib/LIZENZEN.txt
+
+# Xcode
+xcuserdata/
+DerivedData/
+.build/
+*.xcresult
+.swiftpm/

@@ -1,0 +1,26 @@
+name: E90 CONTROL
+
+on:
+  push:
+    paths: ["E90Control/**", ".github/workflows/e90control.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e90control-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: Rechenlogik
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Umgebung
+        run: sw_vers; xcodebuild -version; ls -d /Applications/Xcode*; xcrun simctl list devices available | grep -E "iOS|iPhone" | head -40
+      - name: Unit-Tests
+        working-directory: E90Control/E90Core
+        run: swift test 2>&1 | tail -80; exit ${PIPESTATUS[0]}
