@@ -10,7 +10,7 @@ import { adr, hex } from "../kern/hex.js";
 
 const TABS = [["profil", "Profile"], ["karte", "Kennfeld"], ["datei", "ECU-Dateien"], ["live", "Live"], ["zustand", "Zustand"], ["flash", "Flashen"]];
 const SERIE = "#4a90d9", PROFIL = "#e5484d";
-let tab = "profil", profil = "s1", werte = { ...M.PROFILE[2].werte }, name = "Stage 1", zustand = null;
+let tab = "profil", profil = "s1", werte = { ...M.PROFILE[2].werte }, name = "Stage 1";
 const historie = (app, titel, text) => app.speicher.lege("tuning", { id: crypto.randomUUID(), zeit: new Date().toISOString(), titel, text });
 const still = (app, sitz = scrollY) => { app.neu(); scrollTo(0, sitz); };
 
@@ -152,7 +152,8 @@ function live(w, app) {
 /* Zustand und Flashen */
 function zustandSeite(w, app) {
   if (!app.elm) return rein(w, h("p.leise", "Prüft Spannung, Motorleuchte, Fehler und Motortemperatur."), ...brauchtVerbindung());
-  rein(w, h("p.leise", "Prüft Spannung, Motorleuchte, Fehler und Motortemperatur. Die Grenzen sind eigene Vorsichtswerte der App."), knopf(zustand ? "Nochmal prüfen" : "Zustand prüfen", () => app.tu(async () => { const r = await pruefeZustand(app.elm, app.scan); zustand = { r, zeit: new Date().toISOString(), sim: !!app.sim }; app.zustand = zustand; historie(app, `Zustand geprüft${app.sim ? " (simuliert)" : ""}`, `${r.filter((x) => x.ok).length} von ${r.length} Punkten gut`); app.neu(); }), "haupt"));
+  rein(w, h("p.leise", "Prüft Spannung, Motorleuchte, Fehler und Motortemperatur. Die Grenzen sind eigene Vorsichtswerte der App."), knopf(app.zustand ? "Nochmal prüfen" : "Zustand prüfen", () => app.tu(async () => { const r = await pruefeZustand(app.elm, app.scan); app.zustand = { r, zeit: new Date().toISOString(), sim: !!app.sim }; historie(app, `Zustand geprüft${app.sim ? " (simuliert)" : ""}`, `${r.filter((x) => x.ok).length} von ${r.length} Punkten gut`); app.neu(); }), "haupt"));
+  const zustand = app.zustand;
   if (!zustand) return;
   const z = zustand.r, ok = z.every((x) => x.ok);
   rein(w, h("h2", ok ? "Alles gut" : "Nicht alles ist gut"), h("p.klein.leise", `${zeit(zustand.zeit)}${zustand.sim ? ", Simulator" : ""}`), h("ul.liste", z.map((x) => h("li", h("div.zeile", h("div", h("h3", x.titel), h("span.klein.leise", x.text)), punkt(x.ok, x.ok === true ? "gut" : x.ok === false ? "prüfen" : "offen"))))));
@@ -160,5 +161,5 @@ function zustandSeite(w, app) {
 function flash(w, app) {
   rein(w, hinweis("fehler", "Echtes Flashen gibt es in CarControl nicht.", "Ein Fehler dabei kann das Motorsteuergerät zerstören. Solange Hardware, Datei und Rettungsweg nicht belegt sind, enthält die App keinen Befehl dafür."), h("h2", "Was dafür erfüllt sein müsste"));
   const l = h("ul.liste"); rein(w, l);
-  Promise.all(app.ecu.map(unversehrt)).then((u) => l.append(...bedingungen({ original: u.some(Boolean), zustand: zustand && !zustand.sim ? zustand.r.every((x) => x.ok) : null }).map((b) => h("li", h("div.zeile", h("div", h("h3", b.titel), h("span.klein.leise", b.text)), punkt(b.ok, b.ok ? "erfüllt" : "fehlt"))))));
+  Promise.all(app.ecu.map(unversehrt)).then((u) => l.append(...bedingungen({ original: u.some(Boolean), zustand: app.zustand && !app.zustand.sim ? app.zustand.r.every((x) => x.ok) : null }).map((b) => h("li", h("div.zeile", h("div", h("h3", b.titel), h("span.klein.leise", b.text)), punkt(b.ok, b.ok ? "erfüllt" : "fehlt"))))));
 }

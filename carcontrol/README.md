@@ -12,7 +12,7 @@ python3 -m http.server      # dann http://localhost:8000
 
 | | Simulator | Echtes Auto |
 |---|---|---|
-| Steuergeräte suchen, Fehler und Live-Werte lesen | ja | ja, **noch nie am Auto getestet** |
+| Steuergeräte, Fehler, Zustand und Messwerte lesen, startet nach dem Verbinden von selbst | ja | ja, **noch nie am Auto getestet** |
 | Codierdaten lesen | ja | roh, mit deinen SP-Daten auch gedeutet. Kennung der Blöcke ist abgeleitet, nicht bestätigt |
 | Codieren, Backup zurückschreiben | ja | gesperrt |
 | Motorsteuerung flashen | nein | nein, kein Befehl vorhanden |

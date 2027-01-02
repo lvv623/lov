@@ -3,7 +3,7 @@ import { instrument } from "./grafik.js";
 import { kannBle, kannSeriell, SCHRITTE } from "../kern/adapter.js";
 import { PRUEFUNGEN, pruefeVerbindung, konsole, KONSOLE_HILFE } from "../kern/debug.js";
 import { SPANNUNG_MIN, SPANNUNG_MAX, spannungOk } from "../kern/codierung.js";
-import { scanne } from "../kern/fahrzeug.js";
+import { leseAlles, kurzfassung, fehlerZahl, alsText } from "../kern/auslesen.js";
 import { adr } from "../kern/hex.js";
 
 let debug = false, kOut = [];
@@ -23,8 +23,30 @@ function wahl(w, app) {
       knopf("UniCarScan über Bluetooth", () => app.tu(async () => { try { await bluetooth(app); } catch (e) { debug = true; app.neu(); throw e; } }), "", { disabled: !kannBle() }),
       kannSeriell() && knopf("Bluetooth-Anschluss am Computer", () => app.tu(() => app.verbinde("seriell")))),
     !kannBle() && hinweis("", ios ? "Safari auf dem iPhone kann kein Web Bluetooth. Mit einem Browser wie Bluefy oder mit Chrome auf Android geht es." : "Dieser Browser kann kein Web Bluetooth. Chrome oder Edge auf Android und Computer können es."),
-    h("h2", "Vor dem Verbinden im Auto"), h("ul.liste", ["Auto steht, Zündung ist an", "BMW E9x ab März 2007 (D-CAN)", "Keine andere App ist mit dem Adapter verbunden"].map((t) => h("li", t))),
+    h("p.klein.leise", "Nach dem Verbinden liest die App von selbst: Steuergeräte, Fehler, Zustand und Messwerte."), h("h2", "Vor dem Verbinden im Auto"), h("ul.liste", ["Auto steht, Zündung ist an", "BMW E9x ab März 2007 (D-CAN)", "Keine andere App ist mit dem Adapter verbunden"].map((t) => h("li", t))),
     knopf("Adapter prüfen", () => { debug = true; app.neu(); }));
+}
+function lies(app) {
+  return app.tu(async () => {
+    const elm = app.elm, l = app.lese = { i: 0, n: 1, text: "", halt: false, zeig: null };
+    if (app.seite === "start") app.neu();
+    try {
+      const r = await leseAlles(elm, { abbruch: () => l.halt || app.elm !== elm, beiSchritt: (i, n, text) => { Object.assign(l, { i, n, text }); l.zeig?.(); } });
+      if (app.elm !== elm) return;
+      Object.assign(app, { scan: r.scan, bericht: r, cod: {}, auswahl: {}, leseFehler: null });
+      if (r.zustand) app.zustand = { r: r.zustand, zeit: r.zeit, sim: r.simulation };
+      const alt = app.speicher.liste("berichte"); alt.slice(19).forEach((x) => app.speicher.entferne("berichte", x.id));
+      app.speicher.lege("berichte", { id: crypto.randomUUID(), ...kurzfassung(r) });
+    } catch (e) { if (app.elm !== elm) return; app.autoAus = true; throw e; }
+    finally { if (app.lese === l) app.lese = null; if (app.elm === elm) { app.beschaeftigt = false; app.neu(); } }
+  });
+}
+function ergebnis(w, r) {
+  const b = kurzfassung(r), n = fehlerZahl(b);
+  rein(w, h("h2", r.abgebrochen ? "Auslesen abgebrochen" : "Auto ist ausgelesen"), r.abgebrochen && h("p", "Gezeigt wird, was bis dahin gelesen wurde."), h("p", n ? `${n} Fehlercodes in ${b.geraete.filter((g) => g.fehler?.length).length} Steuergeräten.` : "Keine Fehlercodes gefunden."),
+    r.zustand && h("details", h("summary", `Zustand: ${r.zustand.filter((x) => x.ok).length} von ${r.zustand.length} Punkten gut`), h("ul.liste", r.zustand.map((x) => h("li.zeile", h("div", h("b", x.titel), h("div.klein.leise", x.text)), punkt(x.ok, x.ok === true ? "gut" : x.ok === false ? "prüfen" : "offen"))))),
+    r.werte.length > 0 && h("details", { open: true }, h("summary", "Messwerte"), h("ul.liste", r.werte.map((x) => h("li.zeile", h("span", x.name), h("span.zahlen", `${de(x.wert, x.einheit === "V" ? 1 : 0)} ${x.einheit}`))))), r.hinweis && h("p.leise", r.hinweis),
+    h("div.reihe", knopf("Bericht exportieren", () => gib(`carcontrol-bericht-${r.zeit.slice(0, 10)}.txt`, alsText(b)))), h("p.klein.leise", "Der Bericht enthält keine Fahrgestellnummer. Er liegt auch unter Verlauf."));
 }
 function verbunden(w, app) {
   const u = instrument("Bordspannung", "Volt", 16, { min: 8, stellen: 1, warn: SPANNUNG_MAX }), satz = h("p");
@@ -33,19 +55,15 @@ function verbunden(w, app) {
   app.beiVolt = zeigU; requestAnimationFrame(() => zeigU(app.volt));
   rein(neben, h("h1", app.sim ? "Simulierter E90" : app.mit.name), satz, h("p.leise", app.sim ? "Die Identifikation stammt aus einem echten E90. Codierdaten und Fahrt sind erfunden." : "Verbunden. Die App liest nur und ändert nichts."),
     h("p.klein.leise", `${app.elm.info.elm}, Firmware ${app.elm.info.version}${app.fahrzeug ? `, Fahrgestellnummer endet auf ${app.fahrzeug}` : ""}`),
-    h("div.reihe", knopf(app.scan ? "Neu suchen" : "Steuergeräte suchen", suche, app.scan ? "" : "haupt"), knopf("Adapter prüfen", () => { debug = true; app.neu(); }), knopf("Trennen", () => app.trenne())));
+    h("div.reihe", knopf(app.scan ? "Neu auslesen" : "Auto auslesen", () => lies(app), app.scan ? "" : "haupt", { disabled: !!app.lese }), knopf("Adapter prüfen", () => { debug = true; app.neu(); }), knopf("Trennen", () => app.trenne())));
   rein(w, h("div.raster.seite", u.knoten, neben), ablauf);
-  let halt = false;
-  function suche() {
-    return app.tu(async () => {
-      const b = h("progress", { max: 1 }), t = h("p.leise");
-      halt = false; ablauf.replaceChildren(h("h2", "Suche läuft"), b, t, knopf("Abbrechen", () => (halt = true)));
-      try { app.scan = await scanne(app.elm, { abbruch: () => halt, beiSchritt: (i, n, x) => { b.max = n; b.value = i; t.textContent = x ? `${i + 1} von ${n}: ${x.kurz}` : ""; } }); app.cod = {}; app.auswahl = {}; }
-      finally { ablauf.replaceChildren(); }
-      if (app.seite === "start") app.neu();
-    });
-  }
+  const zeigLauf = () => { const l = app.lese; if (!l) return ablauf.replaceChildren(); ablauf.replaceChildren(h("h2", "Auto wird ausgelesen"), h("progress", { max: l.n, value: l.i }), h("p.leise", l.text), knopf("Abbrechen", () => { l.halt = true; })); };
+  if (app.lese) app.lese.zeig = zeigLauf;
+  zeigLauf();
+  // Startet nach jedem Verbinden einmal von selbst. Ist noch etwas im Gang, kommt es danach dran.
+  if (!app.bericht && !app.lese && !app.autoAus) { const elm = app.elm; setTimeout(() => { if (app.elm === elm && app.seite === "start" && !debug && !app.bericht && !app.lese) app.beschaeftigt ? app.neu() : lies(app); }, 150); }
   if (!app.scan) return;
+  if (app.bericht) ergebnis(w, app.bericht);
   rein(w, h("h2", `${app.scan.length} Steuergeräte gefunden`), h("ul.liste", app.scan.map((x) => h("li", h("div.zeile",
     h("div", h("h3", x.text || x.kurz), h("span.klein.leise", `${x.kurz}, ${adr(x.adresse)}${x.ident ? `, Teil ${x.ident.teilenummer}, ${x.ident.datum ?? "ohne Datum"}` : `, ${x.hinweis}`}`), x.fehler?.length ? h("details", h("summary", "Fehlercodes"), h("p.zahlen.klein", x.fehler.map((f) => f.code).join(", ")), h("p.klein.leise", "Klartext steht nur in den PRG-Dateien von BMW.")) : null),
     punkt(x.fehler ? !x.fehler.length : null, x.fehler ? (x.fehler.length ? `${x.fehler.length} Fehler` : "kein Fehler") : "Fehler unlesbar"))))),
