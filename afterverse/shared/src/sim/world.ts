@@ -1251,3 +1251,4 @@ export function hashWorld(w: World): number {
   add(w.p.length);
   return h >>> 0;
 }
+export const clampSafe = (v: number) => (v > 0 ? (v < 1 ? v : 1) : 0);
