@@ -1,0 +1,120 @@
+import { describe, expect, it } from 'vitest';
+import { duel, guest, srv } from './setup';
+import { until } from './util';
+
+describe('Lobby und Matchmaking', () => {
+  it('prüft Code, Platz, Bereitschaft und Host-Rechte', async () => {
+    const [a, b, c] = [await guest(), await guest(), await guest()];
+    const l = await a.rpc('lobby.create', { mode: 'duel', isPublic: true });
+    expect((await c.rpc('lobby.list')).some((x) => x.code === l.code)).toBe(true);
+    expect((await b.try('lobby.join', { code: 'ZZZZZ' })).error).toBe('lobby_none');
+    expect((await a.try('lobby.start')).error).toBe('need_players');
+    await b.rpc('lobby.join', { code: l.code.toLowerCase() });
+    expect((await c.try('lobby.join', { code: l.code })).error).toBe('lobby_full');
+    expect((await b.try('lobby.start')).error).toBe('host_only');
+    expect((await a.try('lobby.start')).error).toBe('not_ready');
+    await a.rpc('lobby.leave');
+    await until(() => srv.hub.lobbyOf(b.me.id)?.hostId === b.me.id);
+  });
+  it('2v2 mit Bots startet, Bots sind gekennzeichnet', async () => {
+    const a = await guest();
+    await a.rpc('lobby.create', { mode: 'team2', isPublic: false });
+    for (const lv of [1, 2, 3]) await a.rpc('lobby.bot', { add: lv });
+    const s = a.next('match.start');
+    await a.rpc('lobby.start');
+    const m = await s;
+    expect(m.cfg.players.filter((p) => p.bot).length).toBe(3);
+    expect(m.cfg.players.filter((p) => p.team === 0).length).toBe(2);
+    await a.rpc('match.leave');
+  });
+  it('Ranglisten-Duell über Matchmaking verändert beide Wertungen', async () => {
+    const [a, b] = [await guest(), await guest()];
+    const starts = Promise.all([a.next('match.start'), b.next('match.start')]);
+    await a.rpc('queue.join', { mode: 'duel', ranked: true });
+    await b.rpc('queue.join', { mode: 'duel', ranked: true });
+    await starts;
+    expect(a.log.at(-1)![1].ranked).toBe(true);
+    const ends = b.next('match.end');
+    await a.rpc('match.leave');
+    const r = await ends;
+    expect(r.gain!.rating).toBeGreaterThan(0);
+    expect((await a.rpc('me.get')).rating).toBe(900 - r.gain!.rating);
+    const lad = await b.rpc('ladder.get', { scope: 'global' });
+    expect(lad.me!.rating).toBe(900 + r.gain!.rating);
+    expect(lad.rows[0]!.rating).toBeGreaterThanOrEqual(lad.rows.at(-1)!.rating);
+  });
+  it('3v3 füllt Gruppen und Einzelspieler auf; Abbruch nimmt alle aus der Schlange', async () => {
+    const p = await Promise.all(Array.from({ length: 6 }, () => guest()));
+    const l = await p[0]!.rpc('lobby.create', { mode: 'team3', isPublic: false });
+    await p[1]!.rpc('lobby.join', { code: l.code });
+    await p[1]!.rpc('lobby.ready', { ready: true });
+    await p[0]!.rpc('queue.join', { mode: 'team3', ranked: false });
+    await until(() => srv.hub.queues.waiting('team3') === 2);
+    await p[1]!.rpc('queue.leave');
+    expect(srv.hub.queues.waiting('team3')).toBe(0);
+    await p[0]!.rpc('queue.join', { mode: 'team3', ranked: false });
+    const s = Promise.all(p.map((c) => c.next('match.start')));
+    for (const c of p.slice(2)) await c.rpc('queue.join', { mode: 'team3', ranked: false });
+    const [m] = await s;
+    const t = (i: number) => m!.cfg.players.find((x) => x.id === p[i]!.me.id)!.team;
+    expect(t(0)).toBe(t(1));
+    expect(m!.cfg.players.filter((x) => x.team === 0).length).toBe(3);
+    for (const c of p) await c.rpc('match.leave');
+  });
+});
+
+describe('Freunde und Chat', () => {
+  it('Anfrage, Annahme, Status, Direktnachricht, Blockieren', async () => {
+    const [a, b] = [await guest('Freund1'), await guest('Freund2')];
+    expect((await a.try('chat.send', { ch: 'dm', to: b.me.id, text: 'hi' })).error).toBe('friends_only');
+    const inc = b.next('friends');
+    await a.rpc('friends.add', { query: b.me.friendCode });
+    expect((await inc)[0]).toMatchObject({ name: 'Freund1', status: 'incoming' });
+    await b.rpc('friends.accept', { id: a.me.id });
+    expect((await a.rpc('friends.list'))[0]).toMatchObject({ status: 'friend', presence: 'online' });
+    const pres = a.next('presence', (p) => p.presence === 'lobby');
+    await b.rpc('lobby.create', { mode: 'duel', isPublic: false });
+    expect((await pres).id).toBe(b.me.id);
+    const got = b.next('chat');
+    await a.rpc('chat.send', { ch: 'dm', to: b.me.id, text: '  Hallo\u0000  du ' });
+    expect((await got).text).toBe('Hallo du');
+    expect((await b.rpc('friends.list'))[0]!.unread).toBe(1);
+    expect((await b.rpc('chat.history', { ch: 'dm', to: a.me.id })).length).toBe(1);
+    expect((await b.rpc('friends.list'))[0]!.unread).toBe(0);
+    const inv = a.next('lobby.invite');
+    await b.rpc('lobby.invite', { id: a.me.id });
+    await a.rpc('lobby.join', { code: (await inv).code });
+    const off = a.next('presence', (p) => p.presence === 'offline');
+    b.close();
+    await off;
+    await b.open();
+    await b.rpc('friends.block', { id: a.me.id });
+    expect((await a.try('chat.send', { ch: 'dm', to: b.me.id, text: 'x' })).error).toBe('blocked');
+    expect((await a.try('friends.add', { query: 'Freund2' })).error).toBe('blocked');
+  });
+  it('globaler Chat erreicht andere und ist begrenzt', async () => {
+    const [a, b] = [await guest(), await guest()];
+    const got = b.next('chat', (m) => m.ch === 'global');
+    await a.rpc('chat.send', { ch: 'global', text: 'Moin' });
+    expect((await got).from.id).toBe(a.me.id);
+    const r = await Promise.all(Array.from({ length: 8 }, () => a.try('chat.send', { ch: 'global', text: 'spam' })));
+    expect(r.some((x) => x.error === 'rate')).toBe(true);
+  });
+  it('vermittelt WebRTC-Signale nur innerhalb der Lobby', async () => {
+    const [a, b, c] = [await guest(), await guest(), await guest()];
+    const l = await a.rpc('lobby.create', { mode: 'duel', isPublic: false });
+    await b.rpc('lobby.join', { code: l.code });
+    expect((await c.try('voice.join')).error).toBe('not_found');
+    const va = await a.rpc('voice.join');
+    const joined = a.next('voice.peer');
+    const vb = await b.rpc('voice.join');
+    expect(vb.peers[0]!.sid).toBe(va.self);
+    await joined;
+    await c.rpc('lobby.create', { mode: 'duel', isPublic: false });
+    await c.rpc('voice.join');
+    c.socket.emit('voice.signal', { to: va.self, data: { x: 1 } });
+    b.socket.emit('voice.signal', { to: va.self, data: { sdp: 'ok' } });
+    await until(() => a.log.some(([k]) => (k as string) === 'voice.signal'));
+    expect(a.log.filter(([k]) => (k as string) === 'voice.signal').map(([, d]) => d.data)).toEqual([{ sdp: 'ok' }]);
+  });
+});
