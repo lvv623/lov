@@ -53,8 +53,8 @@ test("Flashen ist unmöglich, auch wenn alles andere stimmt", () => {
 test("SP-Daten: nachgebaute Module werden benannt", () => {
   const e = (s) => [...new TextEncoder().encode(s), 0], swt = (id, n) => [0, 0, 1, 0, id, 0, ...e(n)];
   const fsw = leseSwt(Uint8Array.from([...swt(7, "TEST_FSW"), ...new Array(8).fill(0)])), psw = leseSwt(Uint8Array.from([...swt(1, "aktiv"), ...swt(2, "nicht_aktiv"), ...new Array(8).fill(0)]));
-  const w = (id, d) => [0, 0, 0x10, 0, id, 0, 1, 1, d];
+  const w = (id, d) => [0, 0, 0x10, 0, id, 0, 1, 0, d];
   const m = leseCxx(Uint8Array.from([0, 0, 0x12, 0, 0, 5, 0, 0, 0, 1, 0, 7, 0, 0, 1, 0, 0x04, 0, 0, ...w(1, 4), ...w(2, 0), ...new Array(24).fill(0)]));
   assert.equal(m.length, 1);
-  const [f] = benenne(m, fsw, psw); assert.equal(f.name, "TEST_FSW"); assert.equal(f.wort, 5); assert.equal(f.byte, 1); assert.equal(f.maske, 4); assert.deepEqual(f.werte.map((x) => [x.name, x.daten]), [["aktiv", 4], ["nicht_aktiv", 0]]);
+  const [f] = benenne(m, fsw, psw); assert.equal(f.name, "TEST_FSW"); assert.equal(f.block, 0); assert.equal(f.stelle, 5); assert.deepEqual(f.maske, [4]); assert.deepEqual(f.werte.map((x) => [x.name, x.daten]), [["aktiv", [4]], ["nicht_aktiv", [0]]]);
 });

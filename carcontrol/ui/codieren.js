@@ -6,8 +6,10 @@ import { passt, beschreibe, leseWert } from "../kern/definition.js";
 import { leseCodierung, vergleiche, byteUnterschiede, freigabe, codiere, sichere } from "../kern/codierung.js";
 import { leseKandidaten } from "../kern/fahrzeug.js";
 import { hex, adr } from "../kern/hex.js";
+import { blockeVon } from "../import/spdaten.js";
+import { gedeutet } from "./daten.js";
 
-let modus = "basic", kat = "licht", ziel = null, roh = {};
+let modus = "basic", kat = "licht", ziel = null, modul = "", roh = {};
 export const ladeCodierung = async (app, d) => { const c = await leseCodierung(app.elm, d); app.cod[d.adresse] = { d, basis: c.bloecke, ident: c.ident }; app.auswahl[d.adresse] = {}; };
 const offen = (app) => Object.values(app.cod).map((c) => ({ c, ...vergleiche(c.d, c.basis, app.auswahl[c.d.adresse] ?? {}) })).filter((x) => x.liste.length);
 
@@ -21,7 +23,10 @@ export function baue(w, app) {
   const fehlend = defs.filter((d) => !app.cod[d.adresse]);
   if (fehlend.length && !app.leseFehler) {
     rein(w, h("p", "Codierdaten werden zweimal gelesen und verglichen …"), h("progress"));
-    app.tu(async () => { try { for (const d of fehlend) await ladeCodierung(app, d); } catch (e) { app.leseFehler = e.message; throw e; } finally { if (app.seite === "codieren") app.neu(); } });
+    if (app.laedt) return; // läuft schon, zum Beispiel nach einem Reiterwechsel
+    if (app.beschaeftigt) { setTimeout(() => app.seite === "codieren" && app.neu(), 300); return; }
+    app.laedt = true;
+    app.tu(async () => { try { for (const d of fehlend) await ladeCodierung(app, d); } catch (e) { app.leseFehler = e.message; throw e; } finally { app.laedt = false; if (app.seite === "codieren") app.neu(); } });
     return;
   }
   if (app.leseFehler) rein(w, hinweis("fehler", `Lesen fehlgeschlagen: ${app.leseFehler}`, knopf("Nochmal lesen", () => { app.leseFehler = null; app.neu(); })));
@@ -64,11 +69,13 @@ function expert(w, app) {
       h("h2", "Codierdaten"), ...c.d.bloecke.flatMap((b) => [h("p.klein.leise", `Block ${adr(b.did, 4)}, ${b.laenge} Byte${byteUnterschiede(c.basis[b.did], neu[b.did]).length ? ". Rot: wird geändert" : ""}`), hexAnsicht(c.basis[b.did], neu[b.did])]),
       knopf("Backup jetzt anlegen", () => app.tu(async () => { await sichere(app.speicher, { adresse: ziel, kennung: c.ident.kennung, bloecke: c.basis, fahrzeug: app.fahrzeug, anlass: "Von Hand", simulation: app.elm.simulation }); melde("Backup liegt unter Verlauf"); })));
   } else {
-    const r = roh[ziel];
-    rein(w, h("p", "Für dieses Steuergerät gibt es keine Definition. Du kannst nachsehen, ob es Rohdaten herausgibt."),
-      h("p.klein.leise", "Gelesen werden die Blöcke 0x3000 und 0x3005. Beim E61 sind sie nachgewiesen, beim E9x nicht."),
-      knopf("Rohdaten lesen", () => app.tu(async () => { roh[ziel] = await leseKandidaten(app.elm, ziel); app.neu(); })),
-      r && h("ul.liste", { style: "margin-top:12px" }, r.map((b) => h("li", h("b", adr(b.did, 4)), b.daten ? h("pre.hex.um", hex(b.daten, " ")) : h("div.leise", b.fehler)))));
+    const r = roh[ziel], mod = app.importe.filter((y) => y.art === "Modul"), m = mod.find((y) => y.id === modul) ?? null, dids = m ? blockeVon(m.daten).filter((b) => b > 0) : undefined;
+    const lies = () => app.tu(async () => { roh[ziel] = { modul: m?.modul, l: await leseKandidaten(app.elm, ziel, dids) }; app.neu(); });
+    rein(w, h("p", "Für dieses Steuergerät gibt es keine geprüfte Definition. Du kannst die Rohdaten lesen und mit deinen SP-Daten deuten."),
+      mod.length ? feld("Blöcke aus Moduldatei", wahl([["", "Keine, nur 0x3000 und 0x3005 versuchen"], ...mod.map((y) => [y.id, `${y.name}, ${blockeVon(y.daten).length} Blöcke`])], modul, (v) => { modul = v; app.neu(); })) : null,
+      h("p.klein.leise", "Nur lesen. Dass die Blocknummer beim E9x auch die Diagnosekennung ist, ist abgeleitet und nicht bestätigt."),
+      knopf("Rohdaten lesen", lies),
+      r && [h("h2", "Gelesen"), h("ul.liste", r.l.map((b) => h("li", h("b", adr(b.did, 4)), b.daten ? h("pre.hex.um", hex(b.daten, " ")) : h("div.leise", b.fehler)))), r.l.some((b) => b.daten) && gedeutet(app, new Map(r.l.filter((b) => b.daten).flatMap((b) => Array.from(b.daten, (v, k) => [b.did * 256 + k, v]))), r.modul)]);
   }
 }
 function pruefe(app, o) {

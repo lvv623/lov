@@ -39,9 +39,9 @@ export async function leseBlock(elm, adresse, did) {
   if (a[1] !== did >> 8 || a[2] !== (did & 255)) throw new Error("Falscher Datenblock in der Antwort");
   return a.slice(3);
 }
-export async function leseKandidaten(elm, adresse) {
+export async function leseKandidaten(elm, adresse, dids = BLOCK_KANDIDATEN) {
   const r = [];
-  for (const did of BLOCK_KANDIDATEN) {
+  for (const did of dids) {
     try { r.push({ did, daten: await leseBlock(elm, adresse, did) }); }
     catch (f) { if (elm.tot) throw f; r.push({ did, fehler: f.message }); }
   }

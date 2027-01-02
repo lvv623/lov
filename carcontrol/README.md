@@ -13,7 +13,7 @@ python3 -m http.server      # dann http://localhost:8000
 | | Simulator | Echtes Auto |
 |---|---|---|
 | Steuergeräte suchen, Fehler und Live-Werte lesen | ja | ja, **noch nie am Auto getestet** |
-| Codierdaten lesen | ja | nur mit passender Definition |
+| Codierdaten lesen | ja | roh, mit deinen SP-Daten auch gedeutet. Kennung der Blöcke ist abgeleitet, nicht bestätigt |
 | Codieren, Backup zurückschreiben | ja | gesperrt |
 | Motorsteuerung flashen | nein | nein, kein Befehl vorhanden |
 
@@ -32,7 +32,7 @@ Echtes Auto: D-CAN ab März 2007. Der Browser braucht Web Bluetooth (Chrome und 
 |---|---|
 | `daten/` | E9x-Datenbank mit Quelle und Status je Eintrag, Aufzeichnung eines E90 |
 | `kern/` | Adapter, ELM-Sprache, ISO-TP, Codierung, Debugger, Simulator |
-| `import/` | PRG, GRP, TRC, MAN, SP-Daten |
+| `import/` | PRG, GRP, FSW_PSW, NETTODAT, SP-Daten |
 | `tuning/` | Rechenmodell, XDF, Dateivergleich, Live-Werte |
 | `ui/` | Oberfläche |
 

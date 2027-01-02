@@ -14,17 +14,25 @@ Jeder Datenbankeintrag in `daten/e9x.js` nennt Quelle und Status (belegt, sekund
 
 Weitere Listen stehen in der App unter Daten, Quellen. Schrift der Ziffern: Share, OFL, siehe `anzeige-LIZENZ.txt`.
 
-## Nicht erreichbar
+## Vom Nutzer genannte Webseiten, gelesen am 2. Januar 2027
 
-Die Netzsperre der Entwicklungsumgebung hat diese Seiten blockiert. Aus ihnen stammt **keine** Angabe: wgsoft.de, revtor.be (NCS-Dummy-Handbuch), bimmercode.app, obdtester.com.
+| Quelle | Was sie belegt | Was sie nicht enthält |
+|---|---|---|
+| [WGSoft, UCSI-2100](https://www.wgsoft.de/unicarscan-ucsi-2100) | Protokolle (D-CAN, KWP2000, UDS), 255 Byte, ELM327-Befehle, iPhone ohne Kopplung | Bluetooth-UUIDs. Die Entwicklerdokumentation gibt es auf Anfrage |
+| [NCS Dummy 0.6.10, Handbuch](https://revtor.be/ncsdummy/ncsdummy.pdf), 48 Seiten | Aufbau von FSW_PSW und NETTODAT, Adresse, Maske, Felder der Moduldatei, Jobnamen | Byte für Byte Aufbau der .Cxx-Datei, Lage beim E9x |
+| [BimmerCode, E90](https://bimmercode.app/de/fahrzeuge/e90/) | Welche Funktion es mit welcher Modulvariante gibt. Viele Kennungen der Seite gleichen den BMW-Namen | Adressen, Blöcke, Bitlage |
+| [OBDTester, E90](https://obdtester.com/bimcom-eculist/bmw/3/2006_e90_e91_e92_e93) | Welche Steuergeräte es über D-CAN gibt | Adressen, Parameter |
+
+Aus der BimmerCode-Liste (171 Einträge) stehen hier nur Namen, die auch in den TRC-Dateien vorkommen. Die ganze Liste zu übernehmen wäre eine Kopie einer fremden Datenbank. Titel und Texte sind selbst geschrieben.
 
 ## Offene Lücken
 
-- Lage der Codierfunktionen (Block, Byte, Maske) am E9x: in keiner gelesenen Quelle. Sie muss aus eigenen SP-Daten kommen.
-- Blöcke 0x3000 und 0x3005: nur am E61 aufgezeichnet.
+- Lage der Codierfunktionen (Block, Stelle, Maske) am E9x: in keiner gelesenen Quelle. Sie kommt aus eigenen SP-Daten.
+- Dass die Blocknummer beim E9x zugleich die Kennung für Dienst 22 ist: abgeleitet, am Auto zu prüfen.
 - Ob UCSI-2000 und UCSI-2100 beide den BLE-Kanal FFF0 nutzen: Der Quellcode nennt nur „WgSoft“.
-- SP-Daten (.Cxx, SWT): Leser nach BimmerDaten, nur mit nachgebauten Daten getestet.
-- NETTODAT, SGFAM, IPO: werden erkannt, aber nicht gedeutet.
+- Moduldateien (.Cxx, SWT): nur mit nachgebauten Daten nach den Zahlen des Handbuchs getestet. Was nicht passt, lässt der Leser weg.
+- AT.000, CVT.000, SGFAM, IPO: werden erkannt, aber nicht ausgewertet.
+- Versorgung: Das NCS-Handbuch empfiehlt für längere Sitzungen ein Netzteil mit 13,8 V. Die Grenzen der App (12,5 bis 15,0 V) sind eigene Werte.
 
 ## Protokolle
 
