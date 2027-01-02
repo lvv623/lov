@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Für Tacho, Messungen, Fahrtenbuch, Parkplatz und Geschwindigkeit im Dashcam-Video.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Damit Fahrten automatisch erkannt und bei gesperrtem iPhone weiter aufgezeichnet werden.</string>
+	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
+	<dict>
+		<key>Messung</key>
+		<string>Geschwindigkeit und Strecke lassen sich nur mit dem genauen Standort messen.</string>
+	</dict>
+	<key>NSMotionUsageDescription</key>
+	<string>Für G-Kraft, Höhe, Erschütterungen und die automatische Erkennung von Autofahrten.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Für Dashcam, Fahrzeugfotos und das Fotografieren von Rechnungen.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Für die Analyse des Motorgeräuschs und, falls eingeschaltet, den Ton im Dashcam-Video.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Um exportierte Videos in deiner Fotomediathek zu sichern.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>de.lvv623.e90control.backup</string>
+			<key>UTTypeDescription</key>
+			<string>E90 CONTROL Backup</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.data</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>e90backup</string></array>
+			</dict>
+		</dict>
+	</array>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+</dict>
+</plist>

@@ -12,15 +12,53 @@ concurrency:
   group: e90control-${{ github.ref }}
   cancel-in-progress: true
 
+defaults:
+  run:
+    working-directory: E90Control
+
 jobs:
   core:
     name: Rechenlogik
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Umgebung
-        run: sw_vers; xcodebuild -version; ls -d /Applications/Xcode*; xcrun simctl list devices available | grep -E "iOS|iPhone" | head -40
-      - name: Unit-Tests
-        working-directory: E90Control/E90Core
-        run: swift test 2>&1 | tail -80; exit ${PIPESTATUS[0]}
+      - run: set -o pipefail; cd E90Core && swift test 2>&1 | grep -vE "^\[|passed \(|started at|started\.$"
+
+  build:
+    name: Geraetebuild
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Für iPhone bauen (ohne Signatur)
+        run: |
+          set -o pipefail; xcodebuild -version
+          xcodebuild build -project E90Control.xcodeproj -scheme E90Control -configuration Release -destination 'generic/platform=iOS' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO 2>&1 | tee /tmp/build.log | grep -E "error:|warning:|BUILD" | sort -u
+      - name: Unsignierte IPA packen
+        run: |
+          mkdir -p /tmp/ipa/Payload && cp -R /tmp/dd/Build/Products/Release-iphoneos/E90Control.app /tmp/ipa/Payload/
+          cd /tmp/ipa && zip -qr E90Control-unsigniert.ipa Payload && ls -l
+      - uses: actions/upload-artifact@v4
+        with: { name: E90Control-unsigniert, path: /tmp/ipa/E90Control-unsigniert.ipa }
+
+  test:
+    name: Simulator
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests im Simulator
+        run: |
+          set -o pipefail
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone') and 'Pro' in x['name'] and 'Max' not in x['name']][-1])")
+          xcrun simctl boot $ID; xcrun simctl bootstatus $ID
+          xcodebuild test -project E90Control.xcodeproj -scheme E90Control -destination "id=$ID" -resultBundlePath /tmp/r.xcresult CODE_SIGNING_ALLOWED=NO -parallel-testing-enabled NO 2>&1 | tee /tmp/test.log | grep -E "error:|TEST|BUILD|Test [Cc]ase.*(passed|failed)|Executed|Fatal" 
+      - name: Bildschirmfotos
+        if: always()
+        run: |
+          mkdir -p /tmp/shots; xcrun xcresulttool export attachments --path /tmp/r.xcresult --output-path /tmp/shots || true
+          cp /tmp/test.log /tmp/shots/ || true; ls /tmp/shots | head -50
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: Bildschirmfotos, path: /tmp/shots }
