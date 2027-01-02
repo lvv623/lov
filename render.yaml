@@ -1,0 +1,21 @@
+# Render-Blueprint für STICKMAN: AFTERVERSE (Ordner afterverse/).
+# Kostenloser Tarif: Der Server schläft nach Leerlauf ein, und die eingebaute Datenbank wird bei jedem Neustart geleert.
+# Für dauerhafte Konten SUPABASE_URL, SUPABASE_ANON_KEY und DATABASE_URL im Render-Dashboard setzen.
+services:
+  - type: web
+    name: stickman-afterverse
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: claude/jolly-cannon-vuhzlc
+    rootDir: afterverse
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: GUEST_LIMIT
+        value: "300"
